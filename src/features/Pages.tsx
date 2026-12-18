@@ -1,0 +1,275 @@
+import { useState } from 'react'
+import { Controls } from '@/components/Controls'
+import { Detail } from '@/components/Inspector'
+import { demo } from '@/engine/demo'
+import { speeds } from '@/engine/contracts'
+import {
+  useSelection,
+  select,
+  useWorld,
+  useDrafts,
+  saveDraft,
+  usePrefs,
+  preferences,
+  command,
+} from '@/state'
+export function Explorer() {
+  const [q, Q] = useState(''),
+    [sort, S] = useState('ID'),
+    [speed, V] = useState(0),
+    [energy, E] = useState(0)
+  const id = useSelection((s) => s.id)
+  const data = demo.organisms
+    .filter(
+      (o) =>
+        o.id.toLowerCase().includes(q.toLowerCase()) &&
+        o.energy >= energy &&
+        o.genome.speed >= speed,
+    )
+    .sort((a, b) =>
+      sort === 'Energy'
+        ? b.energy - a.energy
+        : sort === 'Speed'
+          ? b.genome.speed - a.genome.speed
+          : a.id.localeCompare(b.id),
+    )
+  const o = demo.organisms.find((o) => o.id === id)
+  return (
+    <>
+      <p>Demonstration specimens · {data.length} matches</p>
+      <div className="filters">
+        <label>
+          Search
+          <input
+            type="search"
+            placeholder="Organism ID"
+            value={q}
+            onChange={(e) => Q(e.target.value)}
+          />
+        </label>
+        <label>
+          Sort by
+          <select value={sort} onChange={(e) => S(e.target.value)}>
+            <option>ID</option>
+            <option>Energy</option>
+            <option>Speed</option>
+          </select>
+        </label>
+        <label>
+          Min. speed
+          <input
+            type="number"
+            min="0"
+            max="5"
+            step=".1"
+            value={speed}
+            onChange={(e) => V(+e.target.value)}
+          />
+        </label>
+        <label>
+          Min. energy (%)
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={energy}
+            onChange={(e) => E(+e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="split">
+        <section className="box">
+          <div className="spec">
+            <span>Organism</span>
+            <span>Energy</span>
+            <span>Speed</span>
+            <span>Vision</span>
+          </div>
+          {data.map((a) => (
+            <button
+              className="spec"
+              key={a.id}
+              aria-pressed={id === a.id}
+              onClick={() => select(a.id)}
+            >
+              {a.id}
+              <span>{a.energy}%</span>
+              <span>{a.genome.speed}</span>
+              <span>{a.genome.vision}</span>
+            </button>
+          ))}
+        </section>
+        <section className="box">
+          <h3>Organism Inspector</h3>
+          {o ? <Detail o={o} /> : <p>Select a specimen to inspect its traits.</p>}
+        </section>
+      </div>
+    </>
+  )
+}
+export function Experiments() {
+  const [config, set] = useState(useWorld.getState),
+    [message, M] = useState('')
+  return (
+    <>
+      <p>Save a local draft. Experiment execution is unavailable in preview mode.</p>
+      <form
+        className="split"
+        onChange={() => M('')}
+        onSubmit={(e) => {
+          e.preventDefault()
+          const f = new FormData(e.currentTarget),
+            name = String(f.get('name')).trim()
+          if (!name) return M('Enter an experiment name.')
+          try {
+            saveDraft({
+              version: 1,
+              name,
+              description: String(f.get('description')),
+              duration: Number(f.get('duration')),
+              runs: Number(f.get('runs')),
+              world: config,
+            })
+            M('Draft saved to Evolution History.')
+          } catch {
+            M('Unable to save to local storage.')
+          }
+        }}
+      >
+        <section className="box space-y-5">
+          <h3>Experiment details</h3>
+          <label>
+            Experiment name
+            <input name="name" required maxLength={100} />
+          </label>
+          <label>
+            Description
+            <textarea name="description" rows={4} />
+          </label>
+          <label>
+            Duration (ticks)
+            <input type="number" name="duration" required min="1" defaultValue="1000" />
+          </label>
+          <label>
+            Number of runs
+            <input name="runs" type="number" min="1" defaultValue="1" required />
+          </label>
+          <button className="primary">Save draft</button>
+          <p role="status">{message}</p>
+        </section>
+        <section className="box">
+          <h3>World configuration</h3>
+          <Controls
+            config={config}
+            set={(c) => {
+              set(c)
+              M('')
+            }}
+          />
+        </section>
+      </form>
+    </>
+  )
+}
+export function Archive() {
+  const items = useDrafts((s) => s.items),
+    [q, Q] = useState(''),
+    [filter, F] = useState('All')
+  const matches = items.filter((d) => d.name.toLowerCase().includes(q.toLowerCase()))
+  return (
+    <>
+      <div className="filters">
+        <input
+          aria-label="Filter by name"
+          placeholder="Filter by name"
+          value={q}
+          onChange={(e) => Q(e.target.value)}
+        />
+        <select aria-label="Status" value={filter} onChange={(e) => F(e.target.value)}>
+          <option>All</option>
+          <option>Drafts</option>
+          <option>Runs</option>
+        </select>
+      </div>
+      {filter !== 'Runs' && (
+        <section className="box">
+          <h3>Local drafts</h3>
+          {matches.map((d, i) => (
+            <details key={i}>
+              <summary>{d.name} · Draft</summary>
+              <p>{d.description}</p>
+              <code>
+                {d.runs} runs · {d.duration} ticks · Seed {d.world.seed}
+              </code>
+              <p>
+                Population {d.world.population} · Food {d.world.abundance}% · Regeneration{' '}
+                {d.world.regeneration}/s · Mutation {d.world.mutation}% · {d.world.temperature}°C
+              </p>
+            </details>
+          ))}
+          {!matches.length && <p>No matching drafts.</p>}
+        </section>
+      )}
+      {filter !== 'Drafts' && (
+        <section className="box">
+          <h3>Run history</h3>
+          <p>No experiments have run.</p>
+        </section>
+      )}
+    </>
+  )
+}
+export function SettingsPage() {
+  const p = usePrefs()
+  function speed(n: number) {
+    usePrefs.setState({ speed: n })
+    command({ type: 'SET_SPEED', speed: n })
+  }
+  return (
+    <section className="box max-w-xl space-y-6">
+      <h3>Display & playback</h3>
+      <label className="row">
+        Reduce motion
+        <input
+          type="checkbox"
+          checked={p.reduced}
+          onChange={() => usePrefs.setState({ reduced: !p.reduced })}
+        />
+      </label>
+      <label className="row">
+        Coordinate grid
+        <input
+          type="checkbox"
+          checked={p.grid}
+          onChange={() => usePrefs.setState({ grid: !p.grid })}
+        />
+      </label>
+      <label>
+        Canvas quality
+        <select value={p.quality} onChange={(e) => usePrefs.setState({ quality: e.target.value })}>
+          <option>High</option>
+          <option>Standard</option>
+        </select>
+      </label>
+      <label>
+        Default simulation speed
+        <select value={p.speed} onChange={(e) => speed(+e.target.value)}>
+          {speeds.map((n) => (
+            <option value={n} key={n}>
+              {n}×
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        className="outlineBtn"
+        onClick={() => {
+          usePrefs.setState(preferences)
+          speed(1)
+        }}
+      >
+        Reset preferences
+      </button>
+    </section>
+  )
+}
