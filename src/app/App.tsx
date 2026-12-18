@@ -17,12 +17,12 @@ import { Explorer, Experiments, Archive, SettingsPage } from '@/features/Pages'
 import { connect, usePlayback } from '@/state'
 const Analytics = lazy(() => import('@/features/Analytics'))
 export const routes = [
-  ['/', 'Simulation Lab', Microscope, Lab],
-  ['/analytics', 'Evolution Analytics', ChartNoAxesCombined, Analytics],
-  ['/organisms', 'Organism Explorer', ScanSearch, Explorer],
-  ['/experiments', 'Experiment Lab', FlaskConical, Experiments],
-  ['/history', 'Evolution History', History, Archive],
-  ['/settings', 'Settings', Settings2, SettingsPage],
+  ['/', 'ห้องจำลอง', Microscope, Lab],
+  ['/analytics', 'วิเคราะห์วิวัฒนาการ', ChartNoAxesCombined, Analytics],
+  ['/organisms', 'สำรวจสิ่งมีชีวิต', ScanSearch, Explorer],
+  ['/experiments', 'ห้องทดลอง', FlaskConical, Experiments],
+  ['/history', 'ประวัติการทดลอง', History, Archive],
+  ['/settings', 'ตั้งค่า', Settings2, SettingsPage],
 ] as const
 export default function App() {
   const [open, set] = useState(false),
@@ -30,7 +30,7 @@ export default function App() {
   const path = useLocation().pathname
   useEffect(connect, [])
   useEffect(() => {
-    document.title = 'EVOLVIA · ' + (routes.find((r) => r[0] === path)?.[1] ?? 'Lab')
+    document.title = 'EVOLVIA · ' + (routes.find((r) => r[0] === path)?.[1] ?? 'ห้องจำลอง')
   }, [path])
   return (
     <>
@@ -45,14 +45,14 @@ export default function App() {
         <i />
         <span className="experiment">
           <FlaskConical size={17} />
-          {import.meta.env.VITE_EXPERIMENT_NAME || 'Genesis Basin'}
+          {import.meta.env.VITE_EXPERIMENT_NAME || 'แอ่งกำเนิดชีวิต'}
         </span>
         <span className={'status ' + (playing ? 'running' : '')}>
           <b />
-          Preview mode · {playing ? 'Playing' : 'Paused'}
+          โหมดตัวอย่าง · {playing ? 'กำลังเล่น' : 'หยุดชั่วคราว'}
         </span>
         <i />
-        <NavLink to="/settings" title="Settings">
+        <NavLink to="/settings" title="ตั้งค่า">
           <Settings size={20} />
         </NavLink>
       </header>
@@ -64,13 +64,13 @@ export default function App() {
               {open && name}
             </NavLink>
           ))}
-          <button title="Toggle navigation" aria-expanded={open} onClick={() => set(!open)}>
+          <button title="เปิดหรือปิดเมนู" aria-expanded={open} onClick={() => set(!open)}>
             <PanelLeft />
-            {open && 'Collapse'}
+            {open && 'ย่อเมนู'}
           </button>
         </nav>
         <main>
-          <Suspense fallback={<p>Loading…</p>}>
+          <Suspense fallback={<p>กำลังโหลด…</p>}>
             <Routes>
               {routes.map(([path, name, , Page]) => (
                 <Route

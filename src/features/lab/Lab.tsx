@@ -39,7 +39,7 @@ function World() {
   return (
     <canvas
       ref={ref}
-      aria-label="Demonstration habitat. Drag to pan, scroll to zoom, click to inspect. Use Organism Explorer for keyboard selection."
+      aria-label="โลกตัวอย่าง ลากเพื่อเลื่อนมุมมอง หมุนล้อเมาส์เพื่อซูม คลิกเพื่อดูรายละเอียด หากใช้แป้นพิมพ์ ให้เลือกสิ่งมีชีวิตจากหน้าสำรวจสิ่งมีชีวิต"
     />
   )
 }
@@ -49,11 +49,11 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
   return (
     <footer>
       <code>
-        Tick <b>{String(tick).padStart(6, '0')}</b>
+        รอบที่ <b>{String(tick).padStart(6, '0')}</b>
       </code>
       <div className="group">
         <button
-          title="Reset preview"
+          title="เริ่มตัวอย่างใหม่"
           onClick={() => {
             command({ type: 'RESET' })
             select('')
@@ -64,17 +64,17 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
         </button>
         <button
           className="primary play"
-          title={playing ? 'Pause' : 'Play'}
+          title={playing ? 'หยุดชั่วคราว' : 'เล่น'}
           onClick={() => command({ type: playing ? 'PAUSE' : 'START' })}
         >
           {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
         </button>
-        <button title="Step" onClick={() => command({ type: 'STEP' })}>
+        <button title="เดินหน้า 1 รอบ" onClick={() => command({ type: 'STEP' })}>
           <StepForward />
         </button>
         <i />
         <select
-          aria-label="Preview speed"
+          aria-label="ความเร็วในการเล่น"
           value={speed}
           onChange={(e) => command({ type: 'SET_SPEED', speed: +e.target.value })}
         >
@@ -86,18 +86,18 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
         </select>
       </div>
       <div className="group">
-        <button title="Zoom out" onClick={() => zoom(-0.1)}>
+        <button title="ซูมออก" onClick={() => zoom(-0.1)}>
           <Minus />
         </button>
         <code>{Math.round(z * 100)}%</code>
-        <button title="Zoom in" onClick={() => zoom(0.1)}>
+        <button title="ซูมเข้า" onClick={() => zoom(0.1)}>
           <Plus />
         </button>
-        <button title="Reset camera" onClick={() => useCamera.setState(home)}>
+        <button title="คืนค่ามุมมอง" onClick={() => useCamera.setState(home)}>
           <Scan />
         </button>
         <i />
-        <button title={full ? 'Exit fullscreen' : 'Fullscreen'} onClick={toggle}>
+        <button title={full ? 'ออกจากโหมดเต็มจอ' : 'เต็มจอ'} onClick={toggle}>
           {full ? <Minimize /> : <Maximize />}
         </button>
       </div>
@@ -144,16 +144,16 @@ export default function Lab() {
             <div className="row heading">
               <h3>
                 <SlidersHorizontal />
-                World Controls
+                ตั้งค่าโลก
               </h3>
-              <button title="Hide controls" onClick={() => L(false)}>
+              <button title="ซ่อนแผงควบคุม" onClick={() => L(false)}>
                 <PanelLeftClose />
               </button>
             </div>
             <Controls config={config} set={(c) => useWorld.setState(c)} />
             <p className="note">
               <Info size={15} />
-              Preview only. Changes are staged for future simulations.
+              การตั้งค่านี้ยังไม่มีผลต่อโลกตัวอย่าง
             </p>
           </aside>
         )}
@@ -163,7 +163,7 @@ export default function Lab() {
             <div className="group">
               {!left && (
                 <button
-                  title="Show controls"
+                  title="แสดงแผงควบคุม"
                   onClick={() => {
                     L(true)
                     if (innerWidth <= 1020) R(false)
@@ -174,20 +174,20 @@ export default function Lab() {
               )}
               <span>
                 <Layers size={15} />
-                World Preview
+                โลกตัวอย่าง
               </span>
             </div>
             <div className="group">
               <button
                 aria-pressed={grid}
-                title="Toggle grid"
+                title="เปิดหรือปิดเส้นตาราง"
                 onClick={() => usePrefs.setState({ grid: !grid })}
               >
                 <Grid2X2 />
               </button>
               {!right && (
                 <button
-                  title="Show inspector"
+                  title="แสดงแผงข้อมูล"
                   onClick={() => {
                     R(true)
                     if (innerWidth <= 1020) L(false)
@@ -202,15 +202,15 @@ export default function Lab() {
           <div className="bottomOverlay row">
             <span>
               <em />
-              Organisms <em />
-              Food
+              สิ่งมีชีวิต <em />
+              อาหาร
             </span>
-            <code>0–100 units</code>
+            <code>0–100 หน่วย</code>
           </div>
         </section>
         {right && (
           <aside className="right">
-            <button className="close" title="Hide inspector" onClick={() => R(false)}>
+            <button className="close" title="ซ่อนแผงข้อมูล" onClick={() => R(false)}>
               <PanelRightClose />
             </button>
             <Inspector />

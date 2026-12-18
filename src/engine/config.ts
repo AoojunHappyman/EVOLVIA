@@ -9,10 +9,10 @@ export const defaults: WorldConfig = {
   seed: 48291,
 }
 export const presets: Record<string, WorldConfig> = {
-  'Balanced Ecosystem': defaults,
-  'Resource Scarcity': { ...defaults, abundance: 15, regeneration: 1 },
-  'High Mutation': { ...defaults, mutation: 18 },
-  'Harsh Environment': { ...defaults, temperature: 48, abundance: 25 },
+  ระบบนิเวศสมดุล: defaults,
+  ทรัพยากรขาดแคลน: { ...defaults, abundance: 15, regeneration: 1 },
+  การกลายพันธุ์สูง: { ...defaults, mutation: 18 },
+  สภาพแวดล้อมรุนแรง: { ...defaults, temperature: 48, abundance: 25 },
 }
 export const bounds = {
   population: [10, 500],

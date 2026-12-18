@@ -49,12 +49,12 @@ export function connect() {
         usePlayback.setState({ metrics: data.metrics })
         break
       case 'ERROR':
-        usePlayback.setState({ error: data.message })
+        usePlayback.setState({ error: 'คำสั่งสำหรับโหมดตัวอย่างไม่ถูกต้อง' })
         break
     }
   }
   instance.onerror = () =>
-    usePlayback.setState({ error: 'Preview worker unavailable', playing: false })
+    usePlayback.setState({ error: 'ไม่สามารถเริ่มระบบแสดงตัวอย่างได้', playing: false })
   command({ type: 'INIT' })
   command({ type: 'SET_SPEED', speed: usePrefs.getState().speed })
   const unsubscribe = useWorld.subscribe((config) => command({ type: 'UPDATE_CONFIG', config }))

@@ -14,11 +14,12 @@
   --text: #e2e8f0;
   --muted: #94a3b8;
   --line: #24333d;
-  --heading: 'Space Grotesk Variable', sans-serif;
-  --mono: 'JetBrains Mono Variable', monospace;
+  --heading: 'Space Grotesk Variable', 'Noto Sans Thai Variable', sans-serif;
+  --mono: 'JetBrains Mono Variable', 'Noto Sans Thai Variable', monospace;
   --pad: 20px;
   font:
-    13px 'Inter Variable',
+    14px 'Inter Variable',
+    'Noto Sans Thai Variable',
     sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -232,8 +233,8 @@ h3 svg {
   top: 14px;
 }
 small {
-  font: 10px var(--mono);
-  letter-spacing: 1px;
+  font: 12px var(--mono);
+  letter-spacing: normal;
   color: var(--muted);
   border: 1px solid var(--line);
   padding: 3px 6px;
@@ -716,7 +717,7 @@ summary {
     height: 36px;
   }
   .brand {
-    letter-spacing: 1px;
+    letter-spacing: normal;
   }
   .bottomOverlay code {
     display: none;

@@ -24,15 +24,15 @@ export function Detail({ o }: { o: Organism }) {
     <div className="detail">
       <div className="row">
         <h3 className="text-emerald-300">{o.id}</h3>
-        <button title="Clear selection" onClick={() => select('')}>
+        <button title="ยกเลิกการเลือก" onClick={() => select('')}>
           <X />
         </button>
       </div>
       {Object.entries({
-        Age: o.age + ' ticks',
-        Generation: o.generation,
-        Position: o.x + ', ' + o.y,
-        Energy: o.energy + '%',
+        อายุ: o.age + ' รอบ',
+        รุ่นที่: o.generation,
+        ตำแหน่ง: o.x + ', ' + o.y,
+        พลังงาน: o.energy + '%',
       }).map(([k, v]) => (
         <div className="row" key={k}>
           {k}
@@ -40,12 +40,12 @@ export function Detail({ o }: { o: Organism }) {
         </div>
       ))}
       <progress value={o.energy} max="100" />
-      <h3>Genome traits</h3>
+      <h3>ลักษณะทางพันธุกรรม</h3>
       {Object.entries({
-        Speed: [o.genome.speed, 5],
-        'Vision range': [o.genome.vision, 100],
-        Metabolism: [o.genome.metabolism, 3],
-        'Body size': [o.genome.size, 24],
+        ความเร็ว: [o.genome.speed, 5],
+        ระยะการมองเห็น: [o.genome.vision, 100],
+        อัตราเผาผลาญ: [o.genome.metabolism, 3],
+        ขนาดตัว: [o.genome.size, 24],
       }).map(([k, [v, max]]) => (
         <div key={k}>
           <div className="row">
@@ -84,12 +84,12 @@ export function Inspector() {
   const m = usePlayback((s) => s.metrics),
     tick = usePlayback((s) => s.tick)
   const rows = [
-    ['Population', m.population, UsersRound, 'green'],
-    ['Available food', m.food, Leaf, 'lime'],
-    ['Average energy', m.energy + '%', Zap, 'amber'],
-    ['Births', m.births, Sprout, 'cyan'],
-    ['Deaths', m.deaths, Skull, 'coral'],
-    ['Genetic diversity', m.diversity, Dna, 'purple'],
+    ['จำนวนประชากร', m.population, UsersRound, 'green'],
+    ['อาหารที่มีอยู่', m.food, Leaf, 'lime'],
+    ['พลังงานเฉลี่ย', m.energy + '%', Zap, 'amber'],
+    ['จำนวนเกิด', m.births, Sprout, 'cyan'],
+    ['จำนวนตาย', m.deaths, Skull, 'coral'],
+    ['ความหลากหลายทางพันธุกรรม', m.diversity, Dna, 'purple'],
   ] as const
   return (
     <>
@@ -97,7 +97,7 @@ export function Inspector() {
         <div className="inspect selected">
           <h3>
             <ScanSearch />
-            Organism Inspector
+            ข้อมูลสิ่งมีชีวิต
           </h3>
           <Detail o={o} />
         </div>
@@ -106,9 +106,9 @@ export function Inspector() {
         <div className="row">
           <h3>
             <Activity />
-            Metrics
+            ตัวชี้วัด
           </h3>
-          <small>DEMO</small>
+          <small>ตัวอย่าง</small>
         </div>
         {rows.map(([k, v, Icon, color], i) => (
           <div className="metric row" key={k} style={{ color: 'var(--' + color + ')' }}>
@@ -125,7 +125,7 @@ export function Inspector() {
         <div className="metric">
           <label>
             <Clock3 />
-            Simulation time
+            เวลาจำลอง
           </label>
           <strong>{clock(tick)}</strong>
         </div>
@@ -134,11 +134,11 @@ export function Inspector() {
         <div className="inspect">
           <h3>
             <ScanSearch />
-            Organism Inspector
+            ข้อมูลสิ่งมีชีวิต
           </h3>
           <div className="hint">
             <MousePointerClick size={25} />
-            Select an organism in the world to inspect its traits.
+            เลือกสิ่งมีชีวิตเพื่อดูรายละเอียด
           </div>
         </div>
       )}

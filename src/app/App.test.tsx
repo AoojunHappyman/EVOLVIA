@@ -47,7 +47,7 @@ describe('workspace', () => {
   for (const [path, name] of routes)
     it('renders ' + name, async () => {
       mount(path)
-      expect(await screen.findByText(path === '/' ? 'World Preview' : name)).toBeTruthy()
+      expect(await screen.findByText(path === '/' ? 'โลกตัวอย่าง' : name)).toBeTruthy()
       expect(
         within(screen.getByRole('navigation'))
           .getByRole('link', { name })
@@ -56,7 +56,7 @@ describe('workspace', () => {
     })
   it('disconnects resources on navigation and shutdown', () => {
     const view = mount()
-    fireEvent.click(screen.getByTitle('Evolution History'))
+    fireEvent.click(screen.getByTitle('ประวัติการทดลอง'))
     expect(disconnect).toHaveBeenCalled()
     view.unmount()
     expect(terminate).toHaveBeenCalled()
@@ -65,30 +65,30 @@ describe('workspace', () => {
     mount('/organisms')
     fireEvent.click(screen.getByText('ORG-1001'))
     expect(useSelection.getState().id).toBe('ORG-1001')
-    expect(screen.getByText('Genome traits')).toBeTruthy()
+    expect(screen.getByText('ลักษณะทางพันธุกรรม')).toBeTruthy()
   })
   it('stores preferences between sessions', async () => {
     mount('/settings')
-    fireEvent.click(screen.getByLabelText('Coordinate grid'))
+    fireEvent.click(screen.getByLabelText('เส้นตารางพิกัด'))
     expect(JSON.parse(localStorage.getItem('evolvia.prefs')!).state.grid).toBe(true)
     expect(usePrefs.getState().grid).toBe(true)
   })
   it('creates a draft with the chosen world', () => {
     mount('/experiments')
-    fireEvent.change(screen.getByLabelText('Experiment name'), { target: { value: 'Trial A' } })
-    fireEvent.change(screen.getByLabelText('World preset'), { target: { value: 'High Mutation' } })
-    fireEvent.click(screen.getByText('Save draft'))
+    fireEvent.change(screen.getByLabelText('ชื่อการทดลอง'), { target: { value: 'การทดลอง ก' } })
+    fireEvent.change(screen.getByLabelText('รูปแบบโลก'), { target: { value: 'การกลายพันธุ์สูง' } })
+    fireEvent.click(screen.getByText('บันทึกฉบับร่าง'))
     expect(useDrafts.getState().items[0]).toMatchObject({
-      name: 'Trial A',
+      name: 'การทดลอง ก',
       world: { mutation: 18 },
     })
-    expect(localStorage.getItem('evolvia.drafts')).toContain('Trial A')
+    expect(localStorage.getItem('evolvia.drafts')).toContain('การทดลอง ก')
   })
   it('clamps numeric configuration and resets defaults', () => {
     mount()
-    fireEvent.blur(screen.getByLabelText('Initial population'), { target: { value: '999' } })
+    fireEvent.blur(screen.getByLabelText('ประชากรเริ่มต้น'), { target: { value: '999' } })
     expect(useWorld.getState().population).toBe(500)
-    fireEvent.click(screen.getByText('Reset defaults'))
+    fireEvent.click(screen.getByText('คืนค่าเริ่มต้น'))
     expect(useWorld.getState()).toEqual(defaults)
   })
 })

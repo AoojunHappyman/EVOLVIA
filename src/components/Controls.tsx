@@ -2,12 +2,12 @@ import { Dices, UsersRound, Leaf, RefreshCw, Dna, Thermometer, RotateCcw } from 
 import { bounds, defaults, fields, presets, type Field } from '@/engine/config'
 import type { WorldConfig } from '@/engine/contracts'
 const names = {
-  population: 'Initial population',
-  abundance: 'Food abundance',
-  regeneration: 'Food regeneration',
-  mutation: 'Mutation rate',
-  temperature: 'Temperature',
-  seed: 'Environmental seed',
+  population: 'ประชากรเริ่มต้น',
+  abundance: 'ปริมาณอาหาร',
+  regeneration: 'อัตราเพิ่มอาหาร',
+  mutation: 'อัตราการกลายพันธุ์',
+  temperature: 'อุณหภูมิ',
+  seed: 'ค่าเริ่มต้นการสุ่ม',
 }
 const icons = {
   population: UsersRound,
@@ -20,7 +20,7 @@ const icons = {
 const units = {
   population: '',
   abundance: '%',
-  regeneration: '/s',
+  regeneration: '/วินาที',
   mutation: '%',
   temperature: '°C',
   seed: '',
@@ -36,10 +36,10 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
   return (
     <div className="controls">
       <label className="preset">
-        World preset
+        รูปแบบโลก
         <select value={preset ?? ''} onChange={(e) => set(presets[e.target.value])}>
           <option value="" disabled>
-            Custom
+            กำหนดเอง
           </option>
           {Object.keys(presets).map((n) => (
             <option key={n}>{n}</option>
@@ -81,7 +81,7 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
                 {k === 'seed' && (
                   <button
                     type="button"
-                    title="Randomize seed"
+                    title="สุ่มค่าใหม่"
                     onClick={() => update(k, Math.floor(Math.random() * max))}
                   >
                     <Dices />
@@ -91,7 +91,7 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
             </div>
             {k !== 'seed' && (
               <input
-                aria-label={names[k] + ' slider'}
+                aria-label={'แถบเลื่อน' + names[k]}
                 type="range"
                 min={min}
                 max={max}
@@ -110,7 +110,7 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
       })}
       <button type="button" className="outlineBtn" onClick={() => set(defaults)}>
         <RotateCcw />
-        Reset defaults
+        คืนค่าเริ่มต้น
       </button>
     </div>
   )

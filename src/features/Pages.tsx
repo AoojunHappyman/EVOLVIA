@@ -36,27 +36,27 @@ export function Explorer() {
   const o = demo.organisms.find((o) => o.id === id)
   return (
     <>
-      <p>Demonstration specimens · {data.length} matches</p>
+      <p>สิ่งมีชีวิตตัวอย่าง · พบ {data.length} รายการ</p>
       <div className="filters">
         <label>
-          Search
+          ค้นหา
           <input
             type="search"
-            placeholder="Organism ID"
+            placeholder="รหัสสิ่งมีชีวิต"
             value={q}
             onChange={(e) => Q(e.target.value)}
           />
         </label>
         <label>
-          Sort by
+          เรียงตาม
           <select value={sort} onChange={(e) => S(e.target.value)}>
-            <option>ID</option>
-            <option>Energy</option>
-            <option>Speed</option>
+            <option value="ID">รหัส</option>
+            <option value="Energy">พลังงาน</option>
+            <option value="Speed">ความเร็ว</option>
           </select>
         </label>
         <label>
-          Min. speed
+          ความเร็วขั้นต่ำ
           <input
             type="number"
             min="0"
@@ -67,7 +67,7 @@ export function Explorer() {
           />
         </label>
         <label>
-          Min. energy (%)
+          พลังงานขั้นต่ำ (%)
           <input
             type="number"
             min="0"
@@ -80,10 +80,10 @@ export function Explorer() {
       <div className="split">
         <section className="box">
           <div className="spec">
-            <span>Organism</span>
-            <span>Energy</span>
-            <span>Speed</span>
-            <span>Vision</span>
+            <span>สิ่งมีชีวิต</span>
+            <span>พลังงาน</span>
+            <span>ความเร็ว</span>
+            <span>การมองเห็น</span>
           </div>
           {data.map((a) => (
             <button
@@ -100,8 +100,8 @@ export function Explorer() {
           ))}
         </section>
         <section className="box">
-          <h3>Organism Inspector</h3>
-          {o ? <Detail o={o} /> : <p>Select a specimen to inspect its traits.</p>}
+          <h3>ข้อมูลสิ่งมีชีวิต</h3>
+          {o ? <Detail o={o} /> : <p>เลือกสิ่งมีชีวิตเพื่อดูรายละเอียด</p>}
         </section>
       </div>
     </>
@@ -112,7 +112,7 @@ export function Experiments() {
     [message, M] = useState('')
   return (
     <>
-      <p>Save a local draft. Experiment execution is unavailable in preview mode.</p>
+      <p>บันทึกฉบับร่างไว้ในอุปกรณ์นี้ได้ โหมดตัวอย่างยังไม่รองรับการทดลองจริง</p>
       <form
         className="split"
         onChange={() => M('')}
@@ -120,7 +120,7 @@ export function Experiments() {
           e.preventDefault()
           const f = new FormData(e.currentTarget),
             name = String(f.get('name')).trim()
-          if (!name) return M('Enter an experiment name.')
+          if (!name) return M('กรุณาระบุชื่อการทดลอง')
           try {
             saveDraft({
               version: 1,
@@ -130,35 +130,35 @@ export function Experiments() {
               runs: Number(f.get('runs')),
               world: config,
             })
-            M('Draft saved to Evolution History.')
+            M('บันทึกฉบับร่างแล้ว ดูได้ที่หน้าประวัติการทดลอง')
           } catch {
-            M('Unable to save to local storage.')
+            M('บันทึกลงในอุปกรณ์นี้ไม่ได้')
           }
         }}
       >
         <section className="box space-y-5">
-          <h3>Experiment details</h3>
+          <h3>รายละเอียดการทดลอง</h3>
           <label>
-            Experiment name
+            ชื่อการทดลอง
             <input name="name" required maxLength={100} />
           </label>
           <label>
-            Description
+            คำอธิบาย
             <textarea name="description" rows={4} />
           </label>
           <label>
-            Duration (ticks)
+            ระยะเวลา (รอบจำลอง)
             <input type="number" name="duration" required min="1" defaultValue="1000" />
           </label>
           <label>
-            Number of runs
+            จำนวนครั้งที่ทดลอง
             <input name="runs" type="number" min="1" defaultValue="1" required />
           </label>
-          <button className="primary">Save draft</button>
+          <button className="primary">บันทึกฉบับร่าง</button>
           <p role="status">{message}</p>
         </section>
         <section className="box">
-          <h3>World configuration</h3>
+          <h3>ตั้งค่าโลก</h3>
           <Controls
             config={config}
             set={(c) => {
@@ -180,40 +180,41 @@ export function Archive() {
     <>
       <div className="filters">
         <input
-          aria-label="Filter by name"
-          placeholder="Filter by name"
+          aria-label="ค้นหาตามชื่อ"
+          placeholder="ค้นหาตามชื่อ"
           value={q}
           onChange={(e) => Q(e.target.value)}
         />
-        <select aria-label="Status" value={filter} onChange={(e) => F(e.target.value)}>
-          <option>All</option>
-          <option>Drafts</option>
-          <option>Runs</option>
+        <select aria-label="สถานะ" value={filter} onChange={(e) => F(e.target.value)}>
+          <option value="All">ทั้งหมด</option>
+          <option value="Drafts">ฉบับร่าง</option>
+          <option value="Runs">การทดลอง</option>
         </select>
       </div>
       {filter !== 'Runs' && (
         <section className="box">
-          <h3>Local drafts</h3>
+          <h3>ฉบับร่างในอุปกรณ์นี้</h3>
           {matches.map((d, i) => (
             <details key={i}>
-              <summary>{d.name} · Draft</summary>
+              <summary>{d.name} · ฉบับร่าง</summary>
               <p>{d.description}</p>
               <code>
-                {d.runs} runs · {d.duration} ticks · Seed {d.world.seed}
+                {d.runs} ครั้ง · {d.duration} รอบจำลอง · ค่าเริ่มต้นการสุ่ม {d.world.seed}
               </code>
               <p>
-                Population {d.world.population} · Food {d.world.abundance}% · Regeneration{' '}
-                {d.world.regeneration}/s · Mutation {d.world.mutation}% · {d.world.temperature}°C
+                ประชากร {d.world.population} · อาหาร {d.world.abundance}% · อัตราเพิ่มอาหาร{' '}
+                {d.world.regeneration}/วินาที · อัตราการกลายพันธุ์ {d.world.mutation}% ·{' '}
+                {d.world.temperature}°C
               </p>
             </details>
           ))}
-          {!matches.length && <p>No matching drafts.</p>}
+          {!matches.length && <p>ไม่พบฉบับร่างที่ตรงกับเงื่อนไข</p>}
         </section>
       )}
       {filter !== 'Drafts' && (
         <section className="box">
-          <h3>Run history</h3>
-          <p>No experiments have run.</p>
+          <h3>ประวัติการดำเนินการทดลอง</h3>
+          <p>ยังไม่มีการทดลอง</p>
         </section>
       )}
     </>
@@ -227,9 +228,9 @@ export function SettingsPage() {
   }
   return (
     <section className="box max-w-xl space-y-6">
-      <h3>Display & playback</h3>
+      <h3>การแสดงผลและการเล่น</h3>
       <label className="row">
-        Reduce motion
+        ลดการเคลื่อนไหว
         <input
           type="checkbox"
           checked={p.reduced}
@@ -237,7 +238,7 @@ export function SettingsPage() {
         />
       </label>
       <label className="row">
-        Coordinate grid
+        เส้นตารางพิกัด
         <input
           type="checkbox"
           checked={p.grid}
@@ -245,14 +246,14 @@ export function SettingsPage() {
         />
       </label>
       <label>
-        Canvas quality
+        คุณภาพการแสดงผล
         <select value={p.quality} onChange={(e) => usePrefs.setState({ quality: e.target.value })}>
-          <option>High</option>
-          <option>Standard</option>
+          <option value="High">สูง</option>
+          <option value="Standard">มาตรฐาน</option>
         </select>
       </label>
       <label>
-        Default simulation speed
+        ความเร็วเริ่มต้นของการจำลอง
         <select value={p.speed} onChange={(e) => speed(+e.target.value)}>
           {speeds.map((n) => (
             <option value={n} key={n}>
@@ -268,7 +269,7 @@ export function SettingsPage() {
           speed(1)
         }}
       >
-        Reset preferences
+        คืนค่าเริ่มต้น
       </button>
     </section>
   )
