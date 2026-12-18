@@ -1,5 +1,7 @@
 # Phase 2 performance benchmark
 
+This is the historical Phase 2 baseline. See the [Phase 2.5 report](phase-2.5-report.md) for the updated engine and timing measurements.
+
 Run `npm run benchmark` at the repository root after installation. The script uses Vite's module loader and Node's monotonic clock. It creates a separate 100-tick warmup world for each size, then times 300 steps of a fresh engine. The measured window covers 10 simulated seconds. P95 is sorted sample 285. Mean divides loop wall time by 300. Total excludes initialization, warmup, module loading and final JSON serialization.
 
 ## Environment and configuration

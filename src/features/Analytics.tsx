@@ -52,7 +52,7 @@ export default function Analytics() {
             <LineChart
               responsive
               style={{ width: '100%', height: 230 }}
-              data={history}
+              data={history.at(-1)?.tick === m.tick ? history : [...history, m]}
               margin={{ top: 24, right: 12 }}
             >
               <CartesianGrid stroke="var(--line)" vertical={false} />

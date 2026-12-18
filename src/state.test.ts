@@ -63,7 +63,8 @@ it('retains final selected state and bounds event and metric history', () => {
   for (const event of e.events) port.reply({ type: 'EVENT', event })
   for (let tick = 0; tick < 1100; tick++) {
     port.reply({ type: 'EVENT', event: { version: 1, tick, type: 'SIMULATION_PAUSED' } })
-    port.reply({ type: 'METRICS', metrics: { ...collect(e), tick } })
+    const metrics = { ...collect(e), tick: tick * 30 }
+    port.reply({ type: 'METRICS', metrics, samples: [metrics] })
   }
   expect(useSelection.getState().final?.cause).toBe('STARVATION')
   expect(events).toHaveLength(1000)

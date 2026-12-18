@@ -16,7 +16,7 @@ App owns a single module worker across seven React Router routes. Controls send 
 | usePrefs and useDrafts | Local storage for preferences and independent draft configurations                            |
 | Canvas mount           | Cached terrain, previous positions, interpolation, displayed hit areas and gestures           |
 
-Worker messages are structured clones. A single entity snapshot reference feeds canvas. Explorer and inspector receive a sampled reference at most every 250 ms during continuous playback, with final refresh on pause. The explorer renders 15 rows per page. React never advances physics. Death events retain the selected organism even after removal from the living set. The adapter holds at most 1,000 events and indexes recently deceased specimens for clicks on delayed UI rows.
+Worker messages are structured clones. A single entity snapshot reference feeds canvas. Explorer and inspector receive a sampled reference at most every 250 ms during continuous playback, with final refresh on pause. The explorer renders 15 rows per page. React never advances physics. Death events retain the selected organism even after removal from the living set. The worker separately tracks one lineage record per founder or birth for this run. A request for a selected ID returns its ancestry and direct child IDs. Reset and reload clear this registry. The adapter holds at most 1,000 events and indexes recently deceased specimens for clicks on delayed UI rows.
 
 ## Rendering
 

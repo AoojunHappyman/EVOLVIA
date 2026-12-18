@@ -49,6 +49,17 @@ export interface Organism extends V1, Point {
   reproductionCooldown: number
   target?: Point
 }
+export interface LineageRecord {
+  id: string
+  founderId: string
+  parentIds: string[]
+  childIds: string[]
+  generation: number
+  birthTick: number
+  deathTick?: number
+  cause?: Death
+  genome: Genome
+}
 export interface FoodResource extends V1, Point {
   id: string
   energy: number
@@ -105,16 +116,18 @@ export interface SimulationStatus extends V1 {
 export const speeds = [0.5, 1, 2, 5]
 export const hz = 30
 export type Action =
+  | { type: 'REQUEST_LINEAGE'; id: string }
   | { type: 'START' | 'PAUSE' | 'STEP' | 'REQUEST_SNAPSHOT' }
   | { type: 'SET_SPEED'; speed: number }
   | { type: 'INIT' | 'RESET' | 'UPDATE_CONFIG'; config: WorldConfig }
 export type Envelope = V1 & { epoch: number }
 export type SimulationCommand = Envelope & Action
 export type Reply =
+  | { type: 'LINEAGE'; id: string; path: LineageRecord[] }
   | { type: 'READY'; config: WorldConfig }
   | { type: 'ERROR'; message: string }
   | { type: 'STATUS'; status: SimulationStatus }
   | { type: 'EVENT'; event: SimulationEvent }
-  | { type: 'METRICS'; metrics: SimulationMetrics }
+  | { type: 'METRICS'; metrics: SimulationMetrics; samples?: SimulationMetrics[] }
   | { type: 'SNAPSHOT'; snapshot: WorldSnapshot }
 export type SimulationResponse = Envelope & Reply

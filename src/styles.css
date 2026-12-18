@@ -742,6 +742,25 @@ summary {
 .locate {
   margin-top: 14px;
 }
+.ancestry {
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.ancestry h4 {
+  margin-top: 12px;
+}
+.ancestry li {
+  border-left: 2px solid var(--line);
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ancestry strong {
+  color: var(--text);
+}
+.ancestry summary {
+  padding: 5px 0;
+}
 .distribution progress {
   margin: 5px 0;
 }

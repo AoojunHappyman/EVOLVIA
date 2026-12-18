@@ -1,6 +1,8 @@
 import { valid } from './config'
 import {
   speeds,
+  hz,
+  type SimulationMetrics,
   type Reply,
   type SimulationCommand,
   type SimulationResponse,
@@ -21,6 +23,8 @@ export function isCommand(input: unknown): input is SimulationCommand {
   const c = input as SimulationCommand
   if (c.version !== 1 || !Number.isSafeInteger(c.epoch) || c.epoch < 0) return false
   switch (c.type) {
+    case 'REQUEST_LINEAGE':
+      return typeof c.id === 'string' && /^ORG-\d+$/.test(c.id)
     case 'START':
     case 'PAUSE':
     case 'STEP':
@@ -42,7 +46,13 @@ export class Runtime {
   epoch = 0
   private clock = new Clock()
   private frame = 0
-  private sample = 0
+  private publishMs = 0
+  private pending: SimulationMetrics[] = []
+  private step() {
+    const e = this.engine!
+    e.step()
+    if (e.tick % hz === 0) this.pending.push(collect(e))
+  }
   private lastSnapshotTick = -1
   private emit: (message: SimulationResponse) => void
   constructor(emit: (message: SimulationResponse) => void) {
@@ -66,8 +76,11 @@ export class Runtime {
       this.frame = 0
     }
     if (metrics) {
-      this.send({ type: 'METRICS', metrics: collect(e) })
-      this.sample = 0
+      const last = this.pending.at(-1)
+      const current = last?.tick === e.tick ? last : collect(e)
+      this.send({ type: 'METRICS', metrics: current, samples: this.pending })
+      this.pending = []
+      this.publishMs = 0
     }
     this.send({ type: 'STATUS', status: { ...this.status } })
   }
@@ -92,6 +105,7 @@ export class Runtime {
     if (c.type === 'INIT' || c.type === 'RESET') {
       this.epoch = c.epoch
       this.engine = new Engine(c.config)
+      this.pending = [collect(this.engine)]
       this.status = { ...initial, speed: this.status.speed }
       this.clock = new Clock()
       if (c.type === 'RESET') this.engine.log('SIMULATION_RESET')
@@ -105,6 +119,9 @@ export class Runtime {
       return
     }
     switch (c.type) {
+      case 'REQUEST_LINEAGE':
+        this.send({ type: 'LINEAGE', id: c.id, path: e.lineage.trace(c.id) })
+        return
       case 'UPDATE_CONFIG':
         e.config.temperature = c.config.temperature
         e.config.regeneration = c.config.regeneration
@@ -127,7 +144,7 @@ export class Runtime {
         if (this.status.playing) e.log('SIMULATION_PAUSED')
         this.status.playing = false
         this.status.phase = 'PAUSED'
-        if (c.type === 'STEP') e.step()
+        if (c.type === 'STEP' && e.organisms.length) this.step()
         this.flush(true, true)
         return
     }
@@ -138,10 +155,10 @@ export class Runtime {
     const e = this.engine!,
       n = this.clock.advance(ms, this.status.speed)
     this.frame += ms
-    this.sample += ms
-    for (let i = 0; i < n && e.organisms.length; i++) e.step()
+    this.publishMs += ms
+    for (let i = 0; i < n && e.organisms.length; i++) this.step()
     const done = !e.organisms.length
     if ((this.frame >= 50 && e.tick !== this.lastSnapshotTick) || done)
-      this.flush(true, this.sample >= 1000 || done)
+      this.flush(true, this.publishMs >= 1000 || done)
   }
 }

@@ -12,6 +12,7 @@ import type {
   SimulationStatus,
   Organism,
   SimulationEvent,
+  LineageRecord,
 } from '@/engine/contracts'
 export const preferences = { grid: false, debug: false, reduced: false, quality: 'High', speed: 1 }
 export const usePrefs = create(persist(() => preferences, { name: 'evolvia.prefs' }))
@@ -26,12 +27,14 @@ export const useWorld = create(() => defaults)
 export const useSelection = create(() => ({
   id: '',
   final: undefined as Organism | undefined,
+  path: [] as LineageRecord[],
   follow: false,
 }))
 export function select(id: string) {
   // The explorer can lag the last worker frame by up to 250 ms.
   const final = id ? recentDeaths.get(id) : undefined
-  useSelection.setState({ id, final, follow: false })
+  useSelection.setState({ id, final, follow: false, path: [] })
+  if (id) command({ type: 'REQUEST_LINEAGE', id })
 }
 export const home = { zoom: 1, x: 0, y: 0 }
 export const useCamera = create(() => home)
@@ -112,20 +115,26 @@ export function connect() {
               usePlayback.setState({ snapshot: data.snapshot })
             }
             break
+          case 'LINEAGE':
+            if (data.id === useSelection.getState().id) useSelection.setState({ path: data.path })
+            break
           case 'METRICS':
             usePlayback.setState((s) => ({
               metrics: data.metrics,
-              history: [
-                ...(s.history.at(-1)?.tick === data.metrics.tick
-                  ? s.history.slice(0, -1)
-                  : s.history
-                ).slice(-599),
-                data.metrics,
-              ],
+              history: data.samples?.length
+                ? [...s.history, ...data.samples].slice(-600)
+                : s.history,
             }))
             break
           case 'EVENT': {
             const ev = data.event
+            const { id, path } = useSelection.getState()
+            if (
+              id &&
+              ((ev.type === 'ORGANISM_REPRODUCED' && ev.id === id) ||
+                (ev.final && (ev.id === id || path.some((a) => a.id === ev.id))))
+            )
+              command({ type: 'REQUEST_LINEAGE', id })
             if (ev.final && ev.id === useSelection.getState().id)
               useSelection.setState({ final: ev.final, follow: false })
             if (ev.final) recentDeaths.set(ev.final.id, ev.final)

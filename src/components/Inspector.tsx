@@ -21,6 +21,8 @@ function clock(t: number) {
 }
 export function Detail({ o }: { o: Organism }) {
   const follow = useSelection((s) => s.follow)
+  const path = useSelection((s) => s.path)
+  const record = path[0]
   return (
     <div className="detail">
       <div className="row">
@@ -55,6 +57,36 @@ export function Detail({ o }: { o: Organism }) {
         </div>
       ))}
       <progress aria-label="พลังงาน" value={o.energy} max={o.maxEnergy} />
+      {record && (
+        <details className="ancestry">
+          <summary>สายเลือด · รุ่นที่ {record.generation}</summary>
+          <div>
+            ผู้ก่อตั้งสาย <code>{record.founderId}</code>
+          </div>
+          <div>ลูก {record.childIds.length} ตัว</div>
+          {record.childIds.length > 0 && <code>{record.childIds.join(', ')}</code>}
+          <h4>ย้อนจากตัวที่เลือกถึงรุ่นแรก</h4>
+          <ol>
+            {path.map((a) => (
+              <li key={a.id}>
+                <strong>
+                  {a.id} · รุ่นที่ {a.generation}
+                </strong>
+                <div>
+                  เกิดรอบ {a.birthTick} ·{' '}
+                  {a.deathTick === undefined ? 'ยังมีชีวิต' : 'ตายรอบ ' + a.deathTick}
+                </div>
+                <details>
+                  <summary>ลักษณะเมื่อเกิด</summary>
+                  ความเร็ว {a.genome.speed.toFixed(2)} · ระยะมองเห็น {a.genome.vision.toFixed(2)} ·
+                  อัตราเผาผลาญ {a.genome.metabolism.toFixed(2)} · ขนาด {a.genome.size.toFixed(2)} ·
+                  ความจุพลังงาน {a.genome.capacity}
+                </details>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       <h3>ลักษณะทางพันธุกรรม</h3>
       {Object.entries({
         ความเร็ว: [o.genome.speed, 80],

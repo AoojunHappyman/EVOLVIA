@@ -15,7 +15,7 @@ Default size is 2,400 × 1,600. The world starts with 100 founders, a population
 
 Seeded sinusoidal bands and one circular lake define terrain. Entities are points for boundary and water tests. Whole movement segments are checked against the lake. On collision the agent tries the reverse direction and other headings at 45° intervals. Invalid positions are reassigned to valid land.
 
-Regeneration adds eight items per second by default. Fractional credits carry between ticks. Attempts at capacity are discarded. Candidate positions are uniform with terrain-weighted acceptance and a safe land fallback after 64 attempts. Each item has one serving worth 32 energy. Consumption removes it from the grid and map immediately.
+Regeneration adds eight items per second by default. Fractional credits carry between ticks. Attempts at capacity are discarded. Candidate positions are uniform with terrain-weighted acceptance and a safe land fallback after 64 attempts. Each item has one serving worth 32 energy. Each agent first chooses an action against the same supply. A deterministic priority keyed by seed, tick and agent serial orders execution. The first valid claimant consumes the item and removes it from the grid and map. Other claimants rest until the next tick. The same ranking decides conflicts over the final population slot.
 
 ## Perception and actions
 
