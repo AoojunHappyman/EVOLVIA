@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import {
+  BookOpen,
   Dna,
   FlaskConical,
   Settings2,
@@ -12,6 +13,7 @@ import {
   Hexagon,
   ScanSearch,
 } from 'lucide-react'
+import Guide from '@/features/Guide'
 import Lab from '@/features/lab/Lab'
 import { Explorer, Experiments, Archive, SettingsPage } from '@/features/Pages'
 import { connect, usePlayback } from '@/state'
@@ -22,6 +24,7 @@ export const routes = [
   ['/organisms', 'สำรวจสิ่งมีชีวิต', ScanSearch, Explorer],
   ['/experiments', 'ห้องทดลอง', FlaskConical, Experiments],
   ['/history', 'ประวัติการทดลอง', History, Archive],
+  ['/guide', 'คู่มือการใช้งาน', BookOpen, Guide],
   ['/settings', 'ตั้งค่า', Settings2, SettingsPage],
 ] as const
 export default function App() {
@@ -69,7 +72,7 @@ export default function App() {
             {open && 'ย่อเมนู'}
           </button>
         </nav>
-        <main>
+        <main key={path}>
           <Suspense fallback={<p>กำลังโหลด…</p>}>
             <Routes>
               {routes.map(([path, name, , Page]) => (

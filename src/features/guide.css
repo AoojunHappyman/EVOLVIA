@@ -1,0 +1,102 @@
+.guide {
+  line-height: 1.75;
+}
+.guide h2 {
+  font: 600 19px/1.5 var(--heading);
+}
+.guide > .box {
+  margin-bottom: 28px;
+}
+.guide .row {
+  flex-wrap: wrap;
+}
+.guide ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 22px 0;
+}
+.guide strong,
+.guide dt,
+.guide dt span,
+.guide summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide code,
+.guide dt span,
+.guide dt a {
+  color: var(--green);
+}
+.guide li p {
+  margin: 6px 0 0;
+}
+.guide p.notice {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.guide b {
+  color: var(--amber);
+  margin-right: 6px;
+}
+.guide details {
+  border-bottom: 1px solid var(--line);
+}
+.guide summary {
+  justify-content: space-between;
+  list-style: none;
+  font-size: 16px;
+  font-weight: 500;
+}
+.guide summary::-webkit-details-marker {
+  display: none;
+}
+.guide details[open] summary svg {
+  transform: rotate(180deg);
+}
+.guide dl {
+  padding: 0 18px;
+  background: var(--panel);
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(260px, 30%) 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.guide dl > div + div {
+  border-top: 1px solid var(--line);
+}
+.guide dt {
+  font-weight: 500;
+}
+.guide dt span {
+  width: 50px;
+  justify-content: center;
+  font-family: var(--mono);
+}
+.guide dd {
+  color: #b9c8d5;
+}
+@media (max-width: 850px) {
+  .guide ol,
+  .guide dl > div {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .guide dt span {
+    justify-content: start;
+    width: auto;
+  }
+  .guide h2 {
+    font-size: 17px;
+  }
+  .guide .primary {
+    padding: 8px 10px;
+  }
+}

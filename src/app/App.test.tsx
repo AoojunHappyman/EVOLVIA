@@ -54,6 +54,15 @@ describe('workspace', () => {
           .getAttribute('aria-current'),
       ).toBe('page')
     })
+  it('opens the Thai guide and returns to the preview', () => {
+    mount()
+    fireEvent.click(screen.getByTitle('คู่มือการใช้งาน'))
+    expect(screen.getByText('เดินหน้า 1 รอบ')).toBeTruthy()
+    fireEvent.click(screen.getByText('ตั้งค่าโลกและคืนค่าเริ่มต้น'))
+    expect(screen.getByText('สุ่มค่าใหม่').closest('details')?.open).toBe(true)
+    fireEvent.click(screen.getByRole('link', { name: 'ไปห้องจำลอง' }))
+    expect(screen.getByText('โลกตัวอย่าง')).toBeTruthy()
+  })
   it('disconnects resources on navigation and shutdown', () => {
     const view = mount()
     fireEvent.click(screen.getByTitle('ประวัติการทดลอง'))

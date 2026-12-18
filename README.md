@@ -23,14 +23,15 @@ Open the local URL printed by Vite. The lab starts paused. Press Play to animate
 
 ## Workspace
 
-| Route        | Contents                                           |
-| ------------ | -------------------------------------------------- |
-| /            | Canvas 2D preview, presets, playback and inspector |
-| /analytics   | Four illustrative Recharts charts                  |
-| /organisms   | Searchable specimen list and genome traits         |
-| /experiments | Draft editor initialized from the lab settings     |
-| /history     | Local drafts and an empty run history              |
-| /settings    | Motion, grid, quality and default speed            |
+| Route        | Contents                                                        |
+| ------------ | --------------------------------------------------------------- |
+| /            | Canvas 2D preview, presets, playback and inspector              |
+| /guide       | Thai quick start, control reference and links to each workspace |
+| /analytics   | Four illustrative Recharts charts                               |
+| /organisms   | Searchable specimen list and genome traits                      |
+| /experiments | Draft editor initialized from the lab settings                  |
+| /history     | Local drafts and an empty run history                           |
+| /settings    | Motion, grid, quality and default speed                         |
 
 React and React Router provide the UI. Vite builds the application and worker. Zustand stores UI state. Tailwind CSS, semantic CSS tokens, bundled variable fonts and Lucide icons define the visual system. A versioned message protocol separates the browser worker from React.
 
