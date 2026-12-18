@@ -44,7 +44,7 @@ label,
 .experiment,
 footer,
 .topOverlay span,
-.bottomOverlay span {
+.bottomOverlay .legend {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -404,6 +404,7 @@ input {
   margin-top: 2px;
 }
 .world {
+  container-type: inline-size;
   position: relative;
   background: var(--world);
   overflow: hidden;
@@ -423,9 +424,10 @@ canvas {
 }
 .topOverlay button,
 .topOverlay span,
-.bottomOverlay span,
+.bottomOverlay .legend,
 .bottomOverlay code {
-  background: #071315e8;
+  background: #061315e8;
+  box-shadow: 0 3px 12px #04121540;
   border: 1px solid #92ccb633;
   border-radius: 6px;
   font-size: 12px;
@@ -441,7 +443,7 @@ canvas {
 .bottomOverlay {
   inset: auto 16px 16px;
 }
-.bottomOverlay span {
+.bottomOverlay .legend {
   font-size: 11px;
   color: #cfdbdb;
 }
@@ -449,9 +451,62 @@ em {
   color: var(--green);
   box-shadow: 0 0 6px currentColor;
 }
-em + em {
-  color: var(--lime);
-  margin-left: 7px;
+.bottomOverlay .legend {
+  margin: 0;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.legend em {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+  border: 1.5px solid;
+  box-shadow:
+    0 0 5px currentColor,
+    inset 0 0 3px currentColor;
+}
+.legend li:last-child {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+@container (max-width:660px) {
+  .bottomOverlay code {
+    display: none;
+  }
+}
+@container (max-width:520px) {
+  .bottomOverlay .legend {
+    gap: 4px 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .legend li:last-child {
+    padding: 0;
+    border: 0;
+  }
+}
+@container (max-width:340px) {
+  .bottomOverlay .legend {
+    gap: 3px 6px;
+    font-size: 10px;
+    padding: 6px;
+  }
+  .legend li {
+    gap: 4px;
+  }
+  .topOverlay span {
+    display: none;
+  }
+}
+.legend li:last-child em {
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
   width: 5px;
   height: 5px;
 }

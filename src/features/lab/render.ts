@@ -1,134 +1,25 @@
-import { random, landscape } from '@/engine/world'
-import type { WorldConfig, Organism } from '@/engine/contracts'
+import { makeCells, tint, flagellum } from './cells'
+import { habitat } from './habitat'
+import { Motion, turn } from './motion'
+import type { Organism, WorldSnapshot } from '@/engine/contracts'
 import { select, useFrame, useSelection, useCamera, usePrefs, usePlayback, zoom } from '@/state'
 const tau = 2 * Math.PI
-type C = CanvasRenderingContext2D
-function dot(c: C, x: number, y: number, r: number, color: string) {
-  c.fillStyle = color
-  c.beginPath()
-  c.arc(x, y, r, 0, tau)
-  c.fill()
-}
-function terrain(w: number, h: number, config: WorldConfig) {
-  const layer = document.createElement('canvas')
-  layer.width = w
-  layer.height = h
-  const c = layer.getContext('2d')!,
-    r = random(config.seed),
-    land = landscape(config)
-  const pixels = c.createImageData(w, h)
-  const noise = Array.from({ length: 65536 }, r)
-  function mix(a: number, b: number, t: number) {
-    return a + (b - a) * t * t * (3 - 2 * t)
-  }
-  function sample(x: number, y: number) {
-    const i = Math.floor(x),
-      j = Math.floor(y),
-      idx = i + j * 256
-    return mix(
-      mix(noise[idx], noise[idx + 1], x - i),
-      mix(noise[idx + 256], noise[idx + 257], x - i),
-      y - j,
-    )
-  }
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const u = (x / w) * 4,
-        v = (y / h) * 4
-      let n = 0
-      for (let f = 1; f <= 32; f *= 2) n += sample(u * f, v * f) / f
-      const a = Math.max(0, n - 0.72),
-        grain = r() * 5
-      const line = n > 1.03 && (n * 13) % 1 < 0.065 ? 10 : 0
-      const k = (y * w + x) * 4
-      const type = land.at((x / w) * config.width, (y / h) * config.height)
-      pixels.data[k] = (type === 'desert' ? 39 : 3) + grain + 6 * a
-      pixels.data[k + 1] =
-        (type === 'forest' ? 33 : type === 'desert' ? 29 : 20) + grain + 37 * a + line
-      pixels.data[k + 2] =
-        (type === 'water' ? 56 : type === 'desert' ? 11 : 22) + grain + 25 * a + line * 0.8
-      pixels.data[k + 3] = 255
-    }
-  c.putImageData(pixels, 0, 0)
-  for (let i = 0; i < (w * h) / 180; i++) dot(c, r() * w, r() * h, r() * 1.25, '#94efbb28')
-
-  return layer
-}
-function specimen(c: C, o: Organism, t: number, chosen: boolean, scale: number) {
-  const color =
-    o.energy < 0.25 * o.maxEnergy
-      ? '#ff7396'
-      : o.behavior === 'SEEKING_FOOD'
-        ? '#41dfff'
-        : o.behavior === 'RESTING'
-          ? '#bc9bff'
-          : o.behavior === 'REPRODUCING' || o.behavior === 'EATING'
-            ? '#ffb444'
-            : '#42ffa3'
-  const fast = o.genome.speed > 62
-  const s = o.genome.size * scale
-  if (chosen) {
-    c.strokeStyle = '#fff'
-    c.lineWidth = 1.5
-    c.setLineDash([5, 4])
-    c.beginPath()
-    c.arc(0, 0, s * 1.7 + 5, 0, tau)
-    c.stroke()
-    c.setLineDash([])
-  }
-  c.rotate(o.heading + Math.PI)
-  c.scale(s, s * (fast ? 0.65 : 0.9))
-  c.lineWidth = 0.054
-  c.strokeStyle = color + 'ae'
-  for (let j = 0; j < (fast ? 3 : 1); j++) {
-    const b = Math.sin(t * 1.4 + o.genome.size + j) * 0.6
-    c.beginPath()
-    c.moveTo(0.85, 0)
-    c.bezierCurveTo(1.5, b + j * 0.3, 1.65, -1 + b + j * 0.4, 2.5, b + j * 0.42 - 0.45)
-    c.stroke()
-  }
-  c.beginPath()
-  for (let i = 0; i <= 40; i++) {
-    const a = (i * tau) / 40,
-      r = 1 + 0.07 * Math.sin(3 * a + t) + 0.045 * Math.cos(5 * a + o.genome.size)
-    c.lineTo(r * Math.cos(a), r * Math.sin(a))
-  }
-  c.closePath()
-  c.shadowColor = color
-  c.shadowBlur = 7
-  const g = c.createRadialGradient(0, 0, 0.08, 0, 0, 1.1)
-  g.addColorStop(0, color + '55')
-  g.addColorStop(0.65, color + '22')
-  g.addColorStop(1, color + 'ad')
-  c.fillStyle = g
-  c.fill()
-  c.strokeStyle = color
-  c.lineWidth = 0.074
-  c.stroke()
-  c.shadowBlur = 0
-  c.scale(0.84, 0.84)
-  c.lineWidth = 0.035
-  c.stroke()
-  for (let i = 0; i < 18; i++) {
-    const a = i * 2.4 + o.genome.size,
-      r = 0.44 + i * 0.028
-    dot(c, r * Math.cos(a), r * Math.sin(a), 0.025 + (i % 4) * 0.018, color + 'c8')
-  }
-  c.shadowBlur = 7
-  dot(c, -0.13, 0.04, 0.37, color + '90')
-  dot(c, -0.14, 0, 0.245, color)
-  dot(c, -0.21, -0.07, 0.095, '#ffffffbd')
-}
-
 export function mountCanvas(canvas: HTMLCanvasElement) {
   const c = canvas.getContext('2d')!
+  const motion = new Motion()
+  let cells: ReturnType<typeof makeCells> | undefined
   let w = 0,
     h = 0,
-    layer: HTMLCanvasElement,
+    d = 1,
     frame = 0,
-    received = 0,
-    interval = 50,
-    last = 0
+    last = 0,
+    animation = 0,
+    visualZoom = useCamera.getState().zoom
+  let layer: HTMLCanvasElement | undefined
+  let terrainKey = ''
+  let indexed: WorldSnapshot | undefined
+  motion.push(useFrame.getState().snapshot)
+  let anchor: { x: number; y: number; target: number } | undefined
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   let previous = new Map<string, Organism>()
   const shown = new Map<string, { x: number; y: number; r: number }>()
@@ -139,28 +30,56 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
     w = canvas.clientWidth
     h = canvas.clientHeight
     if (!w || !h) return
-    const d = usePrefs.getState().quality === 'High' ? Math.min(devicePixelRatio, 2) : 1
+    d = usePrefs.getState().quality === 'High' ? Math.min(devicePixelRatio, 2) : 1
     canvas.width = w * d
     canvas.height = h * d
     c.setTransform(d, 0, 0, d, 0, 0)
-    layer = terrain(Math.min(w, 1400), Math.min(h, 1200), useFrame.getState().active)
+
     invalidate()
   }
   function draw(now: number) {
     frame = 0
     if (!w || !h) return
-    const { active, snapshot } = useFrame.getState(),
-      { grid, reduced, debug } = usePrefs.getState(),
-      { id, follow } = useSelection.getState()
-    const smooth = usePlayback.getState().playing && !reduced && !media.matches
-    const t = smooth ? Math.max(0, Math.min(1, (now - received) / interval)) : 1
-    if (t < 1) invalidate()
-    if (t < 1 && now - last < 16) return
+    cells ??= makeCells()
+    const { active, snapshot: latest } = useFrame.getState()
+    const { grid, reduced, debug } = usePrefs.getState()
+    const { id, follow } = useSelection.getState()
+    const { playing, speed } = usePlayback.getState()
+    const animate = !reduced && !media.matches
+    const smooth = playing && animate
+    const key = [active.seed, active.width, active.height].join(':')
+    if (!layer || terrainKey !== key) {
+      layer = habitat(active)
+      terrainKey = key
+    }
+    const delta = Math.min(60, Math.max(0, now - last))
     last = now
+    if (smooth) {
+      animation += delta * 0.001
+      invalidate()
+    }
+    const {
+      from,
+      to: snapshot,
+      t,
+    } = smooth ? motion.sample(now, speed) : { from: latest, to: latest, t: 1 }
+    if (indexed !== from) {
+      indexed = from
+      previous = new Map(from.organisms.map((o) => [o.id, o]))
+    }
     const u = w / active.width,
       v = h / active.height
-    const { zoom: z } = useCamera.getState()
-    let { x, y } = useCamera.getState()
+    const camera = useCamera.getState()
+    if (animate && Math.abs(camera.zoom - visualZoom) > 0.001) {
+      visualZoom += (camera.zoom - visualZoom) * (1 - Math.exp(-delta / 65))
+      invalidate()
+    } else visualZoom = camera.zoom
+    const z = visualZoom
+    let { x, y } = camera
+    if (anchor && anchor.target === camera.zoom && z !== camera.zoom) {
+      x = anchor.x + ((x - anchor.x) * z) / camera.zoom
+      y = anchor.y + ((y - anchor.y) * z) / camera.zoom
+    } else anchor = undefined
     const selected = snapshot.organisms.find((o) => o.id === id)
     if (follow && selected) {
       const old = previous.get(id) ?? selected
@@ -180,12 +99,18 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
       for (let i = 0; i < w; i += active.cellSize * u) c.fillRect(i, 0, 1 / z, h)
       for (let i = 0; i < h; i += active.cellSize * v) c.fillRect(0, i, w, 1 / z)
     }
-    c.shadowColor = '#76ff58'
-    c.shadowBlur = snapshot.food.length > 600 ? 0 : 4
-    for (const f of snapshot.food) dot(c, f.x * u, f.y * v, 1.9, '#b0fc69')
-    c.shadowBlur = 0
+    const foodRadius = Math.max(5, Math.min(8, Math.sqrt(u * v) * 16))
+    for (const f of snapshot.food)
+      c.drawImage(
+        cells.food,
+        f.x * u - foodRadius,
+        f.y * v - foodRadius,
+        foodRadius * 2,
+        foodRadius * 2,
+      )
     shown.clear()
-    const scale = Math.max(0.29, Math.min(0.82, Math.sqrt(u * v) * 1.5))
+    const scale = Math.max(0.32, Math.min(0.88, Math.sqrt(u * v) * 1.4))
+    let highlight: { x: number; y: number; r: number } | undefined
     for (const o of snapshot.organisms) {
       const from = previous.get(o.id) ?? o,
         px = (from.x + (o.x - from.x) * t) * u,
@@ -196,6 +121,7 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
       if (sx < -100 || sy < -100 || sx > w + 100 || sy > h + 100) continue
       c.save()
       c.translate(px, py)
+      const angle = turn(from.heading, o.heading, t)
       if (debug && o.id === id) {
         c.strokeStyle = '#83dfff'
         c.lineWidth = 1 / z
@@ -204,7 +130,7 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
         c.stroke()
         c.beginPath()
         c.moveTo(0, 0)
-        c.lineTo(Math.cos(o.heading) * 60 * u, Math.sin(o.heading) * 60 * v)
+        c.lineTo(Math.cos(angle) * 60 * u, Math.sin(angle) * 60 * v)
         c.stroke()
         if (o.target) {
           c.strokeStyle = '#fbbf24'
@@ -216,23 +142,29 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
           c.setLineDash([])
         }
       }
-      if (snapshot.organisms.length > 280 && id !== o.id && z < 2) {
-        dot(
-          c,
-          0,
-          0,
-          o.genome.size * scale * 0.7,
-          o.energy < 0.25 * o.maxEnergy
-            ? '#ff7396'
-            : o.behavior === 'SEEKING_FOOD'
-              ? '#41dfff'
-              : '#42ffa3',
-        )
-        c.rotate(o.heading)
-        c.fillStyle = '#d6fff0'
-        c.fillRect(0, 0, o.genome.size * scale, 1)
-      } else specimen(c, o, smooth ? now / 1000 : 0, o.id === id, scale)
+      const radius = o.genome.size * scale
+      c.rotate(Math.atan2(Math.sin(angle) * v, Math.cos(angle) * u))
+      const color = tint(o)
+      const shape = o.genome.speed > 67 ? 2 : o.genome.speed > 54 ? 1 : 0
+      const sprite = cells.sprite(color, shape, 2 * radius * z * d)
+      if (!previous.has(o.id) && smooth) c.globalAlpha = t
+      flagellum(c, o, radius, animation, color)
+      c.drawImage(sprite, -2 * radius, -2 * radius, 4 * radius, 4 * radius)
+      if (id === o.id) highlight = { x: px, y: py, r: radius * 1.3 + 5 / z }
       c.restore()
+    }
+    if (highlight) {
+      const { x, y, r } = highlight
+      c.strokeStyle = '#e8fff6'
+      c.lineWidth = 1.6 / z
+      c.lineCap = 'round'
+      c.beginPath()
+      for (let i = 0; i < 4; i++) {
+        const a = (i * tau) / 4 + 0.29
+        c.moveTo(x + r * Math.cos(a), y + r * Math.sin(a))
+        c.arc(x, y, r, a, a + 0.99)
+      }
+      c.stroke()
     }
     c.restore()
   }
@@ -240,6 +172,7 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
   observer.observe(canvas)
   let drag: { x: number; y: number; dx: number; dy: number } | undefined
   canvas.onpointerdown = (e) => {
+    anchor = undefined
     canvas.setPointerCapture(e.pointerId)
     drag = { x: e.clientX, y: e.clientY, dx: useCamera.getState().x, dy: useCamera.getState().y }
   }
@@ -271,25 +204,36 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
   }
   canvas.onwheel = (e) => {
     e.preventDefault()
+    const before = useCamera.getState()
     zoom(e.deltaY < 0 ? 0.1 : -0.1)
+    if (useSelection.getState().follow) return
+    const target = useCamera.getState().zoom
+    if (target === before.zoom) return
+    const x = e.offsetX - w / 2,
+      y = e.offsetY - h / 2
+    anchor = { x, y, target }
+    useCamera.setState({
+      x: x + ((before.x - x) * target) / before.zoom,
+      y: y + ((before.y - y) * target) / before.zoom,
+    })
   }
   const off = [
     usePrefs.subscribe((a, b) => (a.quality !== b.quality ? resize() : invalidate())),
     useCamera.subscribe(invalidate),
     useSelection.subscribe(invalidate),
     usePlayback.subscribe((a, b) => {
-      if (a.playing !== b.playing) invalidate()
+      if (a.playing !== b.playing || a.speed !== b.speed) {
+        motion.reset()
+        motion.push(useFrame.getState().snapshot)
+        invalidate()
+      }
     }),
     useFrame.subscribe((a, b) => {
       if (a.active !== b.active) {
-        previous.clear()
-        resize()
-        return
+        motion.reset()
+        animation = 0
       }
-      previous = new Map(b.snapshot.organisms.map((o) => [o.id, o]))
-      const now = performance.now()
-      interval = Math.max(16, Math.min(80, now - received))
-      received = now
+      motion.push(a.snapshot)
       invalidate()
     }),
   ]

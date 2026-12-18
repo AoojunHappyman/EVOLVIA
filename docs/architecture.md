@@ -20,9 +20,9 @@ Worker messages are structured clones. A single entity snapshot reference feeds 
 
 ## Rendering
 
-Canvas uses requestAnimationFrame to interpolate positions between worker snapshots. Terrain is redrawn on resize, quality change or replacement of the world. Food is dynamic. The renderer scales the two axes to fit the available area. Distances in the engine use world coordinates. Display circles may therefore appear elliptical. Selection uses the most recently drawn screen coordinates. Tracking follows the selected position until a drag, camera reset, deselection or death.
+Canvas uses requestAnimationFrame to interpolate positions between worker snapshots. A fixed-resolution terrain texture is reused until the world seed or dimensions change. Food is dynamic. The renderer scales the two axes to fit the available area. Distances in the engine use world coordinates. Display circles may therefore appear elliptical. Selection uses the most recently drawn screen coordinates. Tracking follows the selected position until a drag, camera reset, deselection or death.
 
-High quality caps backing resolution at twice CSS resolution. Reduced motion disables interpolation and ambient animation. Large populations above 280 use simpler heading markers below 2× zoom except for the selected organism. Offscreen agents are culled. Cleanup removes listeners and subscriptions, disconnects the resize observer and cancels pending frames.
+High quality caps backing resolution at twice CSS resolution. Reduced motion disables interpolation and ambient animation. All population sizes use cached cell textures at three resolutions with animated tails. A short buffer interpolates positions and heading in tick order, with a target delay of about 68 ms. Pause and single-step draw the latest available frame directly. Wheel zoom follows the pointer. Offscreen agents are culled. Cleanup removes listeners and subscriptions, disconnects the resize observer and cancels pending frames.
 
 ## Extension points
 

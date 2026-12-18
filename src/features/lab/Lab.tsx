@@ -33,6 +33,7 @@ import {
   home,
 } from '@/state'
 import { speeds } from '@/engine/contracts'
+import { palette } from './cells'
 import { mountCanvas } from './render'
 function World() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -229,11 +230,21 @@ export default function Lab() {
             </div>
           )}
           <div className="bottomOverlay row">
-            <span>
-              <em />
-              สิ่งมีชีวิต <em />
-              อาหาร
-            </span>
+            <ul className="legend" aria-label="สีของสิ่งมีชีวิตและอาหาร">
+              {[
+                [palette.explore, 'สำรวจ'],
+                [palette.seek, 'หาอาหาร'],
+                [palette.rest, 'พัก'],
+                [palette.active, 'กิน / แบ่งตัว'],
+                [palette.low, 'พลังงานต่ำ'],
+                ['#b0fc69', 'อาหาร'],
+              ].map(([color, label]) => (
+                <li key={label}>
+                  <em style={{ color }} />
+                  {label}
+                </li>
+              ))}
+            </ul>
             <code>
               {active.width} × {active.height}
             </code>
