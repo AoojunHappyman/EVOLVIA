@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Controls } from '@/components/Controls'
 import { Detail } from '@/components/Inspector'
-import { demo } from '@/engine/demo'
+import { behavior } from './labels'
+import { useSelected } from '@/components/Inspector'
+import { Link } from 'react-router-dom'
 import { speeds } from '@/engine/contracts'
 import {
   useSelection,
+  usePlayback,
   select,
   useWorld,
   useDrafts,
@@ -13,31 +16,43 @@ import {
   preferences,
   command,
 } from '@/state'
+
 export function Explorer() {
   const [q, Q] = useState(''),
     [sort, S] = useState('ID'),
     [speed, V] = useState(0),
-    [energy, E] = useState(0)
-  const id = useSelection((s) => s.id)
-  const data = demo.organisms
+    [energy, E] = useState(0),
+    [mode, M] = useState(''),
+    [gen, G] = useState(''),
+    [page, P] = useState(0)
+  const snap = usePlayback((s) => s.snapshot),
+    o = useSelected()
+  const data = snap.organisms
     .filter(
-      (o) =>
-        o.id.toLowerCase().includes(q.toLowerCase()) &&
-        o.energy >= energy &&
-        o.genome.speed >= speed,
+      (a) =>
+        a.id.toLowerCase().includes(q.toLowerCase()) &&
+        (a.energy * 100) / a.maxEnergy >= energy &&
+        a.genome.speed >= speed &&
+        (!mode || a.behavior === mode) &&
+        (!gen || a.generation === +gen),
     )
     .sort((a, b) =>
       sort === 'Energy'
-        ? b.energy - a.energy
+        ? b.energy / b.maxEnergy - a.energy / a.maxEnergy
         : sort === 'Speed'
           ? b.genome.speed - a.genome.speed
-          : a.id.localeCompare(b.id),
+          : sort === 'Age'
+            ? b.age - a.age
+            : a.id.localeCompare(b.id),
     )
-  const o = demo.organisms.find((o) => o.id === id)
+  const pages = Math.max(1, Math.ceil(data.length / 15)),
+    index = Math.min(page, pages - 1)
   return (
     <>
-      <p>สิ่งมีชีวิตตัวอย่าง · พบ {data.length} รายการ</p>
-      <div className="filters">
+      <p>
+        พบ {data.length} รายการ · รอบที่ {snap.tick}
+      </p>
+      <div className="filters" onChange={() => P(0)}>
         <label>
           ค้นหา
           <input
@@ -52,15 +67,39 @@ export function Explorer() {
           <select value={sort} onChange={(e) => S(e.target.value)}>
             <option value="ID">รหัส</option>
             <option value="Energy">พลังงาน</option>
+            <option value="Age">อายุ</option>
             <option value="Speed">ความเร็ว</option>
           </select>
+        </label>
+        <label>
+          พฤติกรรม
+          <select value={mode} onChange={(e) => M(e.target.value)}>
+            <option value="">ทั้งหมด</option>
+            {Object.entries(behavior)
+              .filter(([k]) => k !== 'DEAD')
+              .map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label>
+          รุ่นที่
+          <input
+            type="number"
+            min="1"
+            placeholder="ทุกรุ่น"
+            value={gen}
+            onChange={(e) => G(e.target.value)}
+          />
         </label>
         <label>
           ความเร็วขั้นต่ำ
           <input
             type="number"
             min="0"
-            max="5"
+            max="80"
             step=".1"
             value={speed}
             onChange={(e) => V(+e.target.value)}
@@ -80,28 +119,52 @@ export function Explorer() {
       <div className="split">
         <section className="box">
           <div className="spec">
-            <span>สิ่งมีชีวิต</span>
+            <span>รหัส</span>
             <span>พลังงาน</span>
-            <span>ความเร็ว</span>
-            <span>การมองเห็น</span>
+            <span>รุ่นที่</span>
+            <span>พฤติกรรม</span>
           </div>
-          {data.map((a) => (
+          {data.slice(index * 15, index * 15 + 15).map((a) => (
             <button
               className="spec"
               key={a.id}
-              aria-pressed={id === a.id}
+              aria-pressed={a.id === o?.id}
               onClick={() => select(a.id)}
             >
               {a.id}
-              <span>{a.energy}%</span>
-              <span>{a.genome.speed}</span>
-              <span>{a.genome.vision}</span>
+              <span>{Math.round((a.energy * 100) / a.maxEnergy)}%</span>
+              <span>{a.generation}</span>
+              <span>{behavior[a.behavior]}</span>
             </button>
           ))}
+          <div className="row">
+            <button disabled={!index} onClick={() => P(index - 1)}>
+              ก่อนหน้า
+            </button>
+            {index + 1} / {pages}
+            <button disabled={index >= pages - 1} onClick={() => P(index + 1)}>
+              ถัดไป
+            </button>
+          </div>
         </section>
         <section className="box">
           <h3>ข้อมูลสิ่งมีชีวิต</h3>
-          {o ? <Detail o={o} /> : <p>เลือกสิ่งมีชีวิตเพื่อดูรายละเอียด</p>}
+          {o ? (
+            <>
+              {o.alive && (
+                <Link
+                  className="primary locate"
+                  to="/"
+                  onClick={() => useSelection.setState({ follow: true })}
+                >
+                  ดูตำแหน่งในโลก
+                </Link>
+              )}
+              <Detail o={o} />
+            </>
+          ) : (
+            <p>เลือกสิ่งมีชีวิตเพื่อดูรายละเอียด</p>
+          )}
         </section>
       </div>
     </>
@@ -112,7 +175,7 @@ export function Experiments() {
     [message, M] = useState('')
   return (
     <>
-      <p>บันทึกฉบับร่างไว้ในอุปกรณ์นี้ได้ โหมดตัวอย่างยังไม่รองรับการทดลองจริง</p>
+      <p>บันทึกฉบับร่างไว้ในอุปกรณ์นี้ได้ การทดลองแบบหลายครั้งยังไม่เปิดใช้งาน</p>
       <form
         className="split"
         onChange={() => M('')}
@@ -214,7 +277,7 @@ export function Archive() {
       {filter !== 'Drafts' && (
         <section className="box">
           <h3>ประวัติการดำเนินการทดลอง</h3>
-          <p>ยังไม่มีการทดลอง</p>
+          <p>ยังไม่มีการทดลองแบบบันทึกผล</p>
         </section>
       )}
     </>

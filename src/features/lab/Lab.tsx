@@ -26,10 +26,11 @@ import {
   useSelection,
   usePlayback,
   command,
+  reset,
+  useFrame,
   useCamera,
   zoom,
   home,
-  select,
 } from '@/state'
 import { speeds } from '@/engine/contracts'
 import { mountCanvas } from './render'
@@ -39,12 +40,12 @@ function World() {
   return (
     <canvas
       ref={ref}
-      aria-label="โลกตัวอย่าง ลากเพื่อเลื่อนมุมมอง หมุนล้อเมาส์เพื่อซูม คลิกเพื่อดูรายละเอียด หากใช้แป้นพิมพ์ ให้เลือกสิ่งมีชีวิตจากหน้าสำรวจสิ่งมีชีวิต"
+      aria-label="โลกจำลอง ลากเพื่อเลื่อนมุมมอง หมุนล้อเมาส์เพื่อซูม คลิกเพื่อดูรายละเอียด หากใช้แป้นพิมพ์ ให้เลือกสิ่งมีชีวิตจากหน้าสำรวจสิ่งมีชีวิต"
     />
   )
 }
 function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
-  const { playing, speed, tick } = usePlayback(),
+  const { playing, speed, tick, phase } = usePlayback(),
     z = useCamera((s) => s.zoom)
   return (
     <footer>
@@ -52,24 +53,22 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
         รอบที่ <b>{String(tick).padStart(6, '0')}</b>
       </code>
       <div className="group">
-        <button
-          title="เริ่มตัวอย่างใหม่"
-          onClick={() => {
-            command({ type: 'RESET' })
-            select('')
-            useCamera.setState(home)
-          }}
-        >
+        <button title="เริ่มโลกใหม่" onClick={reset}>
           <RotateCcw />
         </button>
         <button
           className="primary play"
+          disabled={phase === 'EXTINCT' || phase === 'ERROR'}
           title={playing ? 'หยุดชั่วคราว' : 'เล่น'}
           onClick={() => command({ type: playing ? 'PAUSE' : 'START' })}
         >
           {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
         </button>
-        <button title="เดินหน้า 1 รอบ" onClick={() => command({ type: 'STEP' })}>
+        <button
+          disabled={phase === 'EXTINCT' || phase === 'ERROR'}
+          title="เดินหน้า 1 รอบ"
+          onClick={() => command({ type: 'STEP' })}
+        >
           <StepForward />
         </button>
         <i />
@@ -93,7 +92,13 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
         <button title="ซูมเข้า" onClick={() => zoom(0.1)}>
           <Plus />
         </button>
-        <button title="คืนค่ามุมมอง" onClick={() => useCamera.setState(home)}>
+        <button
+          title="คืนค่ามุมมอง"
+          onClick={() => {
+            useSelection.setState({ follow: false })
+            useCamera.setState(home)
+          }}
+        >
           <Scan />
         </button>
         <i />
@@ -105,6 +110,9 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
   )
 }
 export default function Lab() {
+  const active = useFrame((s) => s.active),
+    phase = usePlayback((s) => s.phase),
+    debug = usePrefs((s) => s.debug)
   const config = useWorld(),
     grid = usePrefs((s) => s.grid),
     error = usePlayback((s) => s.error)
@@ -123,8 +131,8 @@ export default function Lab() {
     mobile.addEventListener('change', resize)
     const sync = () => F(document.fullscreenElement === root.current)
     document.addEventListener('fullscreenchange', sync)
-    const off = useSelection.subscribe((s) => {
-      if (s.id) {
+    const off = useSelection.subscribe((s, prev) => {
+      if (s.id && (s.id !== prev.id || s.final !== prev.final)) {
         R(true)
         if (innerWidth <= 1020) L(false)
       }
@@ -153,8 +161,15 @@ export default function Lab() {
             <Controls config={config} set={(c) => useWorld.setState(c)} />
             <p className="note">
               <Info size={15} />
-              การตั้งค่านี้ยังไม่มีผลต่อโลกตัวอย่าง
+              อัตราเพิ่มอาหารและอุณหภูมิเปลี่ยนทันที ค่าอื่นใช้เมื่อเริ่มโลกใหม่
             </p>
+            {(active.seed !== config.seed ||
+              active.population !== config.population ||
+              active.abundance !== config.abundance) && (
+              <button className="primary applyWorld" onClick={reset}>
+                เริ่มโลกใหม่ด้วยค่านี้
+              </button>
+            )}
           </aside>
         )}
         <section className="world">
@@ -174,10 +189,17 @@ export default function Lab() {
               )}
               <span>
                 <Layers size={15} />
-                โลกตัวอย่าง
+                โลกจำลอง
               </span>
             </div>
             <div className="group">
+              <button
+                aria-pressed={debug}
+                title="แสดงระยะมองเห็น ทิศทาง และเป้าหมายของตัวที่เลือก"
+                onClick={() => usePrefs.setState({ debug: !debug })}
+              >
+                <Scan />
+              </button>
               <button
                 aria-pressed={grid}
                 title="เปิดหรือปิดเส้นตาราง"
@@ -198,14 +220,23 @@ export default function Lab() {
               )}
             </div>
           </div>
-          {error && <div role="alert">{error}</div>}
+          {(error || phase === 'EXTINCT') && (
+            <div className="worldMessage" role="alert">
+              {error || 'ประชากรสูญพันธุ์แล้ว'}
+              <button className="primary" onClick={reset}>
+                เริ่มโลกใหม่
+              </button>
+            </div>
+          )}
           <div className="bottomOverlay row">
             <span>
               <em />
               สิ่งมีชีวิต <em />
               อาหาร
             </span>
-            <code>0–100 หน่วย</code>
+            <code>
+              {active.width} × {active.height}
+            </code>
           </div>
         </section>
         {right && (

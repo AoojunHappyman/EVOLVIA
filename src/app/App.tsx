@@ -13,6 +13,7 @@ import {
   Hexagon,
   ScanSearch,
 } from 'lucide-react'
+import { phases } from '@/features/labels'
 import Guide from '@/features/Guide'
 import Lab from '@/features/lab/Lab'
 import { Explorer, Experiments, Archive, SettingsPage } from '@/features/Pages'
@@ -29,7 +30,7 @@ export const routes = [
 ] as const
 export default function App() {
   const [open, set] = useState(false),
-    playing = usePlayback((s) => s.playing)
+    phase = usePlayback((s) => s.phase)
   const path = useLocation().pathname
   useEffect(connect, [])
   useEffect(() => {
@@ -50,9 +51,9 @@ export default function App() {
           <FlaskConical size={17} />
           {import.meta.env.VITE_EXPERIMENT_NAME || 'แอ่งกำเนิดชีวิต'}
         </span>
-        <span className={'status ' + (playing ? 'running' : '')}>
+        <span className={'status ' + (phase === 'RUNNING' ? 'running' : '')}>
           <b />
-          โหมดตัวอย่าง · {playing ? 'กำลังเล่น' : 'หยุดชั่วคราว'}
+          {phases[phase]}
         </span>
         <i />
         <NavLink to="/settings" title="ตั้งค่า">

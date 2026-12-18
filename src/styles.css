@@ -723,3 +723,50 @@ summary {
     display: none;
   }
 }
+.worldMessage {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: 22px;
+  background: var(--panel);
+  color: var(--amber);
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.worldMessage button,
+.applyWorld {
+  margin: 12px auto;
+}
+.distribution,
+.locate {
+  margin-top: 14px;
+}
+.distribution progress {
+  margin: 5px 0;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.mutation {
+  color: var(--muted);
+}
+.number input[type='number'] {
+  width: 4ch;
+}
+.seed input[type='number'] {
+  width: auto;
+}
+.detail .row {
+  font-size: 13px;
+}
+@media (max-width: 400px) {
+  .topOverlay span {
+    padding: 6px;
+    gap: 3px;
+  }
+  .topOverlay button {
+    padding: 6px;
+  }
+}

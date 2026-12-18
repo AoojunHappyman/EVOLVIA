@@ -1,0 +1,34 @@
+# Simulation engine
+
+## Time and repeatability
+
+Engine.step() advances exactly one tick of 1/30 simulated second. A worker interval polls performance.now() roughly every 10 ms. Clock accumulates elapsed milliseconds multiplied by speed and 30. Each 1,000 accumulated units releases one tick. A poll accepts at most 100 ms, so at 5× a stall releases at most 15 ticks. Excess wall time is discarded. UI rendering has its own clock. Hiding the tab sends PAUSE and returning requires an explicit start.
+
+The same seed, configuration, engine build and commands applied at the same tick boundaries produce the same world in the tested runtime. The linear congruential generator uses 32-bit unsigned state, multiplier 1664525 and increment 1013904223. Terrain uses a separate stream seeded with the world seed XOR 789. Camera, rendering and metrics do not consume the simulation stream. Resource conflicts resolve in creation order. Spatial queries visit rows then columns and preserve insertion order within a cell.
+
+Wall-clock clicks can reach different ticks. No replay log is persisted. Different JavaScript engines may differ in trigonometric rounding. IDs are unique within a world and restart from the same sequence after reset.
+
+## Worker boundary
+
+Commands and responses carry version 1 and an integer epoch. INIT and RESET allocate a new world. The client advances its epoch before posting either and rejects replies from older epochs or terminated workers. The worker ignores older commands. Runtime checks command kind, configuration limits and allowed speeds. Invalid input produces ERROR. The UI exposes a world restart, which creates a fresh worker after failure.
+
+| Command          | Effect                                                                    |
+| ---------------- | ------------------------------------------------------------------------- |
+| INIT             | Return READY, initial SNAPSHOT, METRICS and STATUS                        |
+| START            | Enter RUNNING unless extinct, keeping one timer                           |
+| PAUSE            | Stop polling, publish final data and PAUSED status                        |
+| STEP             | Pause and advance one tick unless extinct                                 |
+| SET_SPEED        | Select 0.5×, 1×, 2× or 5×                                                 |
+| UPDATE_CONFIG    | Apply temperature and regeneration at the next tick boundary              |
+| REQUEST_SNAPSHOT | Return current snapshot, metrics and status without stepping              |
+| RESET            | Rebuild all state with supplied settings, preserve speed and return READY |
+
+Runtime sends snapshots at least 50 ms apart during normal playback when a tick has advanced. Metrics sample at roughly one wall second. Initialization, reset, explicit requests, pause, step and extinction force immediate publication. Analytics uses simulated seconds as its horizontal axis, retaining up to 600 samples and replacing duplicates at the same tick. Mean energy is the mean of individual percentages. Mean speed uses instantaneous velocity including stationary organisms. Generations and behaviors count living organisms. Births exclude founders. Death totals include both causes.
+
+EVENT messages report SIMULATION_STARTED, SIMULATION_PAUSED, SIMULATION_RESET, ORGANISM_REPRODUCED, ORGANISM_BORN, ORGANISM_DIED and POPULATION_EXTINCT. Death includes the final organism. Worker events drain on publication, with a 10,000-entry safety bound for undrained runs. Extinction freezes the clock and publishes the terminal counts. App teardown terminates the worker.
+
+## Spatial indexing
+
+Two spatial hash grids index food and living organisms. Each object records its previous bucket for removal or relocation. Queries visit the cells intersecting the bounding square then check squared distances. Food searches use individual vision. Offspring placement tests local occupancy. The default cell edge is 120 units. Dense cells can still be costly. Grid coordinates are bounded by validated dimensions and cell sizes.
+
+See [rules](simulation-rules.md) for equations and [measurements](performance-benchmark.md) for observed update costs.

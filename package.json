@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src",
     "preview": "vite preview",
-    "format": "prettier --write src docs"
+    "format": "prettier --write src docs",
+    "benchmark": "node scripts/benchmark.mjs"
   },
   "repository": {
     "type": "git",

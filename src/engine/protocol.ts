@@ -1,46 +1,147 @@
+import { valid } from './config'
 import {
   speeds,
+  type Reply,
   type SimulationCommand,
   type SimulationResponse,
   type SimulationStatus,
 } from './contracts'
-import { valid } from './config'
-import { demo, metrics } from './demo'
-export const initial: SimulationStatus = { version: 1, playing: false, speed: 1, tick: 0 }
-export function handle(status: SimulationStatus, c: SimulationCommand): SimulationResponse[] {
-  const error: SimulationResponse[] = [
-    { version: 1, type: 'ERROR', message: 'Invalid preview command' },
-  ]
-  if (c?.version !== 1) return error
-  const out: SimulationResponse[] = []
+import { Engine } from './engine'
+import { collect } from './metrics'
+import { Clock } from './world'
+export const initial: SimulationStatus = {
+  version: 1,
+  playing: false,
+  speed: 1,
+  tick: 0,
+  phase: 'READY',
+}
+export function isCommand(input: unknown): input is SimulationCommand {
+  if (!input || typeof input !== 'object') return false
+  const c = input as SimulationCommand
+  if (c.version !== 1 || !Number.isSafeInteger(c.epoch) || c.epoch < 0) return false
   switch (c.type) {
-    case 'INIT':
-      status = initial
-      out.push(
-        { version: 1, type: 'READY' },
-        { version: 1, type: 'SNAPSHOT', snapshot: demo },
-        { version: 1, type: 'METRICS', metrics },
-      )
-      break
-    case 'RESET':
-      status = { ...initial, speed: status.speed }
-      break
     case 'START':
     case 'PAUSE':
-      status = { ...status, playing: c.type === 'START' }
-      break
     case 'STEP':
-      status = { ...status, tick: status.tick + 1, playing: false }
-      break
-    case 'SET_SPEED':
-      if (!speeds.includes(c.speed)) return error
-      status = { ...status, speed: c.speed }
-      break
+    case 'REQUEST_SNAPSHOT':
+      return true
+    case 'INIT':
+    case 'RESET':
     case 'UPDATE_CONFIG':
-      if (!valid(c.config)) return error
-      break
+      return valid(c.config)
+    case 'SET_SPEED':
+      return speeds.includes(c.speed)
     default:
-      return error
+      return false
   }
-  return [...out, { version: 1, type: 'STATUS', status }]
+}
+export class Runtime {
+  engine?: Engine
+  status = { ...initial }
+  epoch = 0
+  private clock = new Clock()
+  private frame = 0
+  private sample = 0
+  private lastSnapshotTick = -1
+  private emit: (message: SimulationResponse) => void
+  constructor(emit: (message: SimulationResponse) => void) {
+    this.emit = emit
+  }
+  private send(reply: Reply) {
+    this.emit({ version: 1, epoch: this.epoch, ...reply })
+  }
+  private flush(full = false, metrics = false) {
+    const e = this.engine!
+    this.status.tick = e.tick
+    if (!e.organisms.length) {
+      this.status.phase = 'EXTINCT'
+      this.status.playing = false
+    }
+    for (const event of e.events) this.send({ type: 'EVENT', event })
+    e.events.length = 0
+    if (full) {
+      this.lastSnapshotTick = e.tick
+      this.send({ type: 'SNAPSHOT', snapshot: e.snapshot() })
+      this.frame = 0
+    }
+    if (metrics) {
+      this.send({ type: 'METRICS', metrics: collect(e) })
+      this.sample = 0
+    }
+    this.send({ type: 'STATUS', status: { ...this.status } })
+  }
+  fail() {
+    this.status.phase = 'ERROR'
+    this.status.playing = false
+    this.send({ type: 'ERROR', message: 'เกิดข้อผิดพลาดในการจำลอง กรุณาเริ่มโลกใหม่' })
+  }
+  handle(input: unknown) {
+    if (!isCommand(input)) {
+      const epoch = (input as Partial<SimulationCommand> | null)?.epoch
+      this.emit({
+        version: 1,
+        epoch: typeof epoch === 'number' && Number.isSafeInteger(epoch) ? epoch : this.epoch,
+        type: 'ERROR',
+        message: 'คำสั่งหรือการตั้งค่าโลกไม่ถูกต้อง',
+      })
+      return
+    }
+    const c = input
+    if (c.epoch < this.epoch) return
+    if (c.type === 'INIT' || c.type === 'RESET') {
+      this.epoch = c.epoch
+      this.engine = new Engine(c.config)
+      this.status = { ...initial, speed: this.status.speed }
+      this.clock = new Clock()
+      if (c.type === 'RESET') this.engine.log('SIMULATION_RESET')
+      this.send({ type: 'READY', config: c.config })
+      this.flush(true, true)
+      return
+    }
+    const e = this.engine
+    if (!e || c.epoch !== this.epoch) {
+      this.fail()
+      return
+    }
+    switch (c.type) {
+      case 'UPDATE_CONFIG':
+        e.config.temperature = c.config.temperature
+        e.config.regeneration = c.config.regeneration
+        return
+      case 'SET_SPEED':
+        this.status.speed = c.speed
+        break
+      case 'REQUEST_SNAPSHOT':
+        this.flush(true, true)
+        return
+      case 'START':
+        if (!this.status.playing && e.organisms.length) {
+          this.status.playing = true
+          this.status.phase = 'RUNNING'
+          e.log('SIMULATION_STARTED')
+        }
+        break
+      case 'STEP':
+      case 'PAUSE':
+        if (this.status.playing) e.log('SIMULATION_PAUSED')
+        this.status.playing = false
+        this.status.phase = 'PAUSED'
+        if (c.type === 'STEP') e.step()
+        this.flush(true, true)
+        return
+    }
+    this.flush()
+  }
+  advance(ms: number) {
+    if (!this.status.playing) return
+    const e = this.engine!,
+      n = this.clock.advance(ms, this.status.speed)
+    this.frame += ms
+    this.sample += ms
+    for (let i = 0; i < n && e.organisms.length; i++) e.step()
+    const done = !e.organisms.length
+    if ((this.frame >= 50 && e.tick !== this.lastSnapshotTick) || done)
+      this.flush(true, this.sample >= 1000 || done)
+  }
 }

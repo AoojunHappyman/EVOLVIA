@@ -1,15 +1,19 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { defaults } from '@/engine/config'
-import { initial } from '@/engine/protocol'
-import { demo, metrics } from '@/engine/demo'
+import { collect } from '@/engine/metrics'
 import type {
   Action,
   ExperimentConfig,
   SimulationCommand,
   SimulationResponse,
+  WorldSnapshot,
+  SimulationMetrics,
+  SimulationStatus,
+  Organism,
+  SimulationEvent,
 } from '@/engine/contracts'
-export const preferences = { grid: false, reduced: false, quality: 'High', speed: 1 }
+export const preferences = { grid: false, debug: false, reduced: false, quality: 'High', speed: 1 }
 export const usePrefs = create(persist(() => preferences, { name: 'evolvia.prefs' }))
 export const useDrafts = create(
   persist(() => ({ items: [] as ExperimentConfig[] }), { name: 'evolvia.drafts' }),
@@ -18,8 +22,17 @@ export function saveDraft(draft: ExperimentConfig) {
   useDrafts.setState((s) => ({ items: [draft, ...s.items] }))
 }
 export const useWorld = create(() => defaults)
-export const useSelection = create(() => ({ id: '' }))
-export const select = (id: string) => useSelection.setState({ id })
+
+export const useSelection = create(() => ({
+  id: '',
+  final: undefined as Organism | undefined,
+  follow: false,
+}))
+export function select(id: string) {
+  // The explorer can lag the last worker frame by up to 250 ms.
+  const final = id ? recentDeaths.get(id) : undefined
+  useSelection.setState({ id, final, follow: false })
+}
 export const home = { zoom: 1, x: 0, y: 0 }
 export const useCamera = create(() => home)
 export function zoom(delta: number) {
@@ -27,40 +40,128 @@ export function zoom(delta: number) {
     zoom: Math.min(4, Math.max(0.5, Math.round((c.zoom + delta) * 10) / 10)),
   }))
 }
-export const usePlayback = create(() => ({ ...initial, error: '', snapshot: demo, metrics }))
-let worker: Worker | undefined
+const empty: WorldSnapshot = { version: 1, tick: 0, organisms: [], food: [] }
+const initial: SimulationStatus = { version: 1, phase: 'READY', speed: 1, tick: 0, playing: false }
+export const useFrame = create(() => ({ snapshot: empty, active: defaults }))
+export const usePlayback = create(() => ({
+  ...initial,
+  error: '',
+  snapshot: empty,
+  metrics: collect(),
+  history: [] as SimulationMetrics[],
+}))
+export const events: SimulationEvent[] = []
+const recentDeaths = new Map<string, Organism>()
+let worker: Worker | undefined,
+  epoch = 0,
+  restart: undefined | (() => void)
 export function command(action: Action) {
-  worker?.postMessage({ version: 1, ...action } satisfies SimulationCommand)
-}
-export function connect() {
-  const instance = new Worker(new URL('./engine/preview.worker.ts', import.meta.url), {
-    type: 'module',
-  })
-  worker = instance
-  instance.onmessage = ({ data }: MessageEvent<SimulationResponse>) => {
-    switch (data.type) {
-      case 'STATUS':
-        usePlayback.setState(data.status)
-        break
-      case 'SNAPSHOT':
-        usePlayback.setState({ snapshot: data.snapshot })
-        break
-      case 'METRICS':
-        usePlayback.setState({ metrics: data.metrics })
-        break
-      case 'ERROR':
-        usePlayback.setState({ error: 'คำสั่งสำหรับโหมดตัวอย่างไม่ถูกต้อง' })
-        break
+  if (action.type === 'RESET' || action.type === 'INIT') {
+    epoch++
+    select('')
+    useCamera.setState(home)
+    events.length = 0
+    recentDeaths.clear()
+    if (action.type === 'RESET' && usePlayback.getState().error) {
+      restart?.()
+      return
     }
   }
-  instance.onerror = () =>
-    usePlayback.setState({ error: 'ไม่สามารถเริ่มระบบแสดงตัวอย่างได้', playing: false })
-  command({ type: 'INIT' })
-  command({ type: 'SET_SPEED', speed: usePrefs.getState().speed })
+  worker?.postMessage({ version: 1, epoch, ...action } satisfies SimulationCommand)
+}
+export function reset() {
+  command({ type: 'RESET', config: useWorld.getState() })
+}
+export function connect() {
+  let lastUI = -Infinity
+  function fail(error: string) {
+    usePlayback.setState({ phase: 'ERROR', error, playing: false })
+    worker?.terminate()
+    worker = undefined
+  }
+  function launch() {
+    worker?.terminate()
+    try {
+      const instance = new Worker(new URL('./engine/simulation.worker.ts', import.meta.url), {
+        type: 'module',
+      })
+      worker = instance
+      instance.onmessage = ({ data }: MessageEvent<SimulationResponse>) => {
+        if (instance !== worker || data.epoch !== epoch) return
+        switch (data.type) {
+          case 'READY':
+            useFrame.setState({ active: data.config, snapshot: empty })
+            usePlayback.setState({
+              ...initial,
+              error: '',
+              history: [],
+              metrics: collect(),
+              snapshot: empty,
+            })
+            lastUI = -Infinity
+            break
+          case 'STATUS':
+            usePlayback.setState(data.status)
+            if (!data.status.playing)
+              usePlayback.setState({ snapshot: useFrame.getState().snapshot })
+            break
+          case 'SNAPSHOT':
+            useFrame.setState({ snapshot: data.snapshot })
+            if (performance.now() - lastUI >= 250 || !usePlayback.getState().playing) {
+              lastUI = performance.now()
+              usePlayback.setState({ snapshot: data.snapshot })
+            }
+            break
+          case 'METRICS':
+            usePlayback.setState((s) => ({
+              metrics: data.metrics,
+              history: [
+                ...(s.history.at(-1)?.tick === data.metrics.tick
+                  ? s.history.slice(0, -1)
+                  : s.history
+                ).slice(-599),
+                data.metrics,
+              ],
+            }))
+            break
+          case 'EVENT': {
+            const ev = data.event
+            if (ev.final && ev.id === useSelection.getState().id)
+              useSelection.setState({ final: ev.final, follow: false })
+            if (ev.final) recentDeaths.set(ev.final.id, ev.final)
+            if (events.length >= 1000) {
+              const old = events.shift()
+              if (old?.final) recentDeaths.delete(old.final.id)
+            }
+            events.push(ev)
+            break
+          }
+          case 'ERROR':
+            fail(data.message)
+            break
+        }
+      }
+      instance.onerror = instance.onmessageerror = () => {
+        if (instance === worker) fail('ระบบจำลองขัดข้อง กรุณาเริ่มโลกใหม่')
+      }
+      command({ type: 'INIT', config: useWorld.getState() })
+      command({ type: 'SET_SPEED', speed: usePrefs.getState().speed })
+    } catch {
+      fail('ไม่สามารถเปิดระบบจำลองได้')
+    }
+  }
+  restart = launch
+  launch()
   const unsubscribe = useWorld.subscribe((config) => command({ type: 'UPDATE_CONFIG', config }))
+  function visibility() {
+    if (document.hidden) command({ type: 'PAUSE' })
+  }
+  document.addEventListener('visibilitychange', visibility)
   return () => {
     unsubscribe()
-    instance.terminate()
+    document.removeEventListener('visibilitychange', visibility)
+    worker?.terminate()
     worker = undefined
+    restart = undefined
   }
 }

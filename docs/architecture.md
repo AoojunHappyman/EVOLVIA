@@ -1,40 +1,31 @@
 # Architecture
 
-## Composition and ownership
+## Data flow
 
-The entry point mounts BrowserRouter and the application shell. The shell owns the worker across route changes. Analytics loads separately to keep chart code out of the initial lab bundle. A future static host must serve index.html for deep links.
+App owns a single module worker across seven React Router routes. Controls send commands through the adapter in `src/state.ts`. The worker calls Runtime, which owns the clock and Engine. The engine depends only on TypeScript modules. Browser timers, DOM calls and React stay outside the model.
 
-| Owner        | Responsibility                                              | Lifetime      |
-| ------------ | ----------------------------------------------------------- | ------------- |
-| useWorld     | Validated form values and seed                              | Session       |
-| usePlayback  | Latest worker status, error, metrics and snapshot reference | Session       |
-| useSelection | Specimen identifier shared by the lab and explorer          | Session       |
-| useCamera    | Screen-space pan and zoom                                   | Session       |
-| usePrefs     | Quality, grid, reduced motion and default speed             | Local storage |
-| useDrafts    | Versioned experiment configurations                         | Local storage |
-| Renderer     | Terrain bitmap, pointer gesture and animation phase         | Canvas mount  |
+| Owner                  | Responsibility                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| Engine                 | Current world, seeded generator, entities, spatial indices, event queue and cumulative counts |
+| Runtime                | Epoch, validated commands, playback status, clock, response cadence                           |
+| useWorld               | Editable configuration, including changes pending a restart                                   |
+| useFrame               | Latest worker snapshot and terrain configuration used directly by canvas                      |
+| usePlayback            | Status, error, metrics, last 600 samples and a slower snapshot for UI consumers               |
+| useSelection           | Selected ID, retained terminal state and camera follow flag                                   |
+| useCamera              | Screen-space pan and zoom                                                                     |
+| usePrefs and useDrafts | Local storage for preferences and independent draft configurations                            |
+| Canvas mount           | Cached terrain, previous positions, interpolation, displayed hit areas and gestures           |
 
-Experiment editing starts with a copy of the current immutable world configuration. Editing the draft leaves the lab unchanged. Saving persists the full configuration including its seed. A draft never creates a run.
-
-## Engine boundary
-
-Modules under src/engine have no React or Zustand dependencies. Contracts carry version 1. The browser adapter in src/state.ts posts commands and consumes typed responses. The pure handler in protocol.ts validates the command version, configuration and supported speeds. The worker owns timer creation and cancellation.
-
-1. INIT returns READY, SNAPSHOT, METRICS and STATUS. The client sends the saved default speed.
-2. START and PAUSE control a timer at one tick per second multiplied by speed. STEP advances once and pauses. RESET restores tick zero and preserves speed.
-3. SET_SPEED reschedules a running timer. UPDATE_CONFIG validates staged inputs without modifying the demonstration. Invalid commands produce ERROR. EVENT is reserved for future engine events.
-4. The shell unsubscribes and terminates the worker on unmount.
-
-The fixed sample is also available synchronously to the explorer and initial render. The 32 visible specimens represent a sample. The illustrative population of 120, sparklines and chart series are independent fixtures. Only the preview clock advances.
+Worker messages are structured clones. A single entity snapshot reference feeds canvas. Explorer and inspector receive a sampled reference at most every 250 ms during continuous playback, with final refresh on pause. The explorer renders 15 rows per page. React never advances physics. Death events retain the selected organism even after removal from the living set. The adapter holds at most 1,000 events and indexes recently deceased specimens for clicks on delayed UI rows.
 
 ## Rendering
 
-The renderer subscribes directly to the stores and schedules a frame when invalidated. It reuses a seeded terrain and food bitmap, applies the camera transform and draws each specimen with local membrane and flagellum animation. Positions span 0 to 100 on each axis. Hit testing inverts the camera transform. ResizeObserver updates the backing buffer at up to twice CSS resolution in High quality and once in Standard.
+Canvas uses requestAnimationFrame to interpolate positions between worker snapshots. Terrain is redrawn on resize, quality change or replacement of the world. Food is dynamic. The renderer scales the two axes to fit the available area. Distances in the engine use world coordinates. Display circles may therefore appear elliptical. Selection uses the most recently drawn screen coordinates. Tracking follows the selected position until a drag, camera reset, deselection or death.
 
-Motion is capped near 30 frames per second. Either the system or application reduced-motion preference suppresses ambient motion. The preview clock remains available. Cleanup cancels pending frames, disconnects the observer and removes handlers and subscriptions.
+High quality caps backing resolution at twice CSS resolution. Reduced motion disables interpolation and ambient animation. Large populations above 280 use simpler heading markers below 2× zoom except for the selected organism. Offscreen agents are culled. Cleanup removes listeners and subscriptions, disconnects the resize observer and cancels pending frames.
 
 ## Extension points
 
-For larger worlds, keep entity storage in the worker. Deliver bounded snapshots to a renderer-owned buffer and publish only small UI projections through Zustand. Measure structured clone costs before adopting transferable buffers. Separate simulation time from the browser timer and record seed, engine version and tick for repeatability.
+The [worker protocol](simulation-engine.md) carries typed versioned messages. The controller interface accepts a local observation and returns an action. Keep inheritance changes in offspring creation and future policy inference behind that interface. Profile clone costs before introducing packed buffers.
 
-A later FastAPI service can validate versioned drafts, assign run identifiers and persist metadata, snapshots and events in PostgreSQL. Introduce a repository adapter and explicit migration of local drafts before switching persistence. No network service is required today.
+A future FastAPI service could validate versioned drafts, assign run IDs and persist metadata and snapshots in PostgreSQL. Existing local drafts require migration before execution if fields are missing. A future static host should serve index.html for client-side routes.

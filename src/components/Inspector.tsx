@@ -11,15 +11,16 @@ import {
   Zap,
   ScanSearch,
 } from 'lucide-react'
-import { random } from '@/engine/demo'
 import { usePlayback, useSelection, select } from '@/state'
-import type { Organism } from '@/engine/contracts'
-export function clock(t: number) {
-  return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60]
+import { behavior, causes } from '@/features/labels'
+import { hz, type Organism } from '@/engine/contracts'
+function clock(t: number) {
+  return [Math.floor(t / 3600), Math.floor(t / 60) % 60, Math.floor(t % 60)]
     .map((n) => String(n).padStart(2, '0'))
     .join(':')
 }
 export function Detail({ o }: { o: Organism }) {
+  const follow = useSelection((s) => s.follow)
   return (
     <div className="detail">
       <div className="row">
@@ -28,68 +29,85 @@ export function Detail({ o }: { o: Organism }) {
           <X />
         </button>
       </div>
+      {o.cause ? (
+        <p role="status">ตายแล้ว · {causes[o.cause]}</p>
+      ) : (
+        <button
+          aria-pressed={follow}
+          className="outlineBtn"
+          onClick={() => useSelection.setState({ follow: !follow })}
+        >
+          {follow ? 'หยุดติดตาม' : 'ติดตามด้วยกล้อง'}
+        </button>
+      )}
       {Object.entries({
-        อายุ: o.age + ' รอบ',
+        พฤติกรรม: behavior[o.behavior],
+        อายุ: (o.age / hz).toFixed(1) + ' วินาที',
         รุ่นที่: o.generation,
-        ตำแหน่ง: o.x + ', ' + o.y,
-        พลังงาน: o.energy + '%',
+        ต้นกำเนิด: o.parentIds[0] ?? 'รุ่นแรก',
+        เวลาเกิด: (o.birthTick / hz).toFixed(2) + ' วินาที',
+        ตำแหน่ง: Math.round(o.x) + ', ' + Math.round(o.y),
+        พลังงาน: o.energy.toFixed(1) + ' / ' + o.maxEnergy,
       }).map(([k, v]) => (
         <div className="row" key={k}>
           {k}
           <code>{v}</code>
         </div>
       ))}
-      <progress value={o.energy} max="100" />
+      <progress aria-label="พลังงาน" value={o.energy} max={o.maxEnergy} />
       <h3>ลักษณะทางพันธุกรรม</h3>
       {Object.entries({
-        ความเร็ว: [o.genome.speed, 5],
-        ระยะการมองเห็น: [o.genome.vision, 100],
-        อัตราเผาผลาญ: [o.genome.metabolism, 3],
-        ขนาดตัว: [o.genome.size, 24],
+        ความเร็ว: [o.genome.speed, 80],
+        ระยะการมองเห็น: [o.genome.vision, 170],
+        อัตราเผาผลาญ: [o.genome.metabolism, 1.2],
+        ขนาดตัว: [o.genome.size, 21],
       }).map(([k, [v, max]]) => (
         <div key={k}>
           <div className="row">
             {k}
-            <code>{v}</code>
+            <code>{v.toFixed(2)}</code>
           </div>
-          <progress value={v} max={max} />
+          <progress aria-label={k} value={v} max={max} />
         </div>
       ))}
     </div>
   )
 }
-function Spark({ i }: { i: number }) {
-  const r = random(20 + i * 500)
-  const points = Array.from(
-    { length: 28 },
-    (_, j) =>
-      j * 3 + ',' + (15 + Math.sin(j * 0.56 + i) * 4 - r() * 10 + (i % 2 ? 0 : 6 - j * 0.33)),
-  ).join(' ')
+function Spark({ values }: { values: number[] }) {
+  if (values.length < 2) return null
+  const low = Math.min(...values),
+    range = Math.max(...values) - low
   return (
-    <svg width="76" height="30" viewBox="0 0 82 30" aria-hidden>
-      <defs>
-        <linearGradient id={'fill' + i} x2="0" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".35" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points={'0,30 ' + points + ' 81,30'} fill={'url(#fill' + i + ')'} />
-      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <svg width="72" height="30" viewBox="0 0 72 30" aria-hidden>
+      <polyline
+        points={values
+          .map(
+            (v, i) =>
+              (i * 71) / (values.length - 1) + ',' + (range ? 26 - (22 * (v - low)) / range : 15),
+          )
+          .join(' ')}
+        stroke="currentColor"
+        fill="none"
+        strokeWidth="1.6"
+      />
     </svg>
   )
 }
+export function useSelected() {
+  const { id, final } = useSelection()
+  return usePlayback((s) => final ?? s.snapshot.organisms.find((o) => o.id === id))
+}
 export function Inspector() {
-  const id = useSelection((s) => s.id),
-    o = usePlayback((s) => s.snapshot.organisms.find((a) => a.id === id))
-  const m = usePlayback((s) => s.metrics),
-    tick = usePlayback((s) => s.tick)
+  const o = useSelected(),
+    m = usePlayback((s) => s.metrics),
+    history = usePlayback((s) => s.history)
   const rows = [
-    ['จำนวนประชากร', m.population, UsersRound, 'green'],
-    ['อาหารที่มีอยู่', m.food, Leaf, 'lime'],
-    ['พลังงานเฉลี่ย', m.energy + '%', Zap, 'amber'],
-    ['จำนวนเกิด', m.births, Sprout, 'cyan'],
-    ['จำนวนตาย', m.deaths, Skull, 'coral'],
-    ['ความหลากหลายทางพันธุกรรม', m.diversity, Dna, 'purple'],
+    ['จำนวนประชากร', 'population', UsersRound, 'green'],
+    ['อาหารที่มีอยู่', 'food', Leaf, 'lime'],
+    ['พลังงานเฉลี่ย', 'energy', Zap, 'amber'],
+    ['จำนวนเกิด', 'births', Sprout, 'cyan'],
+    ['จำนวนตาย', 'deaths', Skull, 'coral'],
+    ['รุ่นสูงสุดที่ยังมีชีวิต', 'generation', Dna, 'purple'],
   ] as const
   return (
     <>
@@ -108,18 +126,20 @@ export function Inspector() {
             <Activity />
             ตัวชี้วัด
           </h3>
-          <small>ตัวอย่าง</small>
         </div>
-        {rows.map(([k, v, Icon, color], i) => (
-          <div className="metric row" key={k} style={{ color: 'var(--' + color + ')' }}>
+        {rows.map(([label, key, Icon, color]) => (
+          <div className="metric row" key={key} style={{ color: 'var(--' + color + ')' }}>
             <div>
               <label>
                 <Icon color={'var(--' + color + ')'} />
-                {k}
+                {label}
               </label>
-              <strong>{v}</strong>
+              <strong>
+                {m[key]}
+                {key === 'energy' ? '%' : ''}
+              </strong>
             </div>
-            <Spark i={i} />
+            <Spark values={history.slice(-60).map((v) => v[key])} />
           </div>
         ))}
         <div className="metric">
@@ -127,7 +147,7 @@ export function Inspector() {
             <Clock3 />
             เวลาจำลอง
           </label>
-          <strong>{clock(tick)}</strong>
+          <strong>{clock(m.elapsed)}</strong>
         </div>
       </div>
       {!o && (

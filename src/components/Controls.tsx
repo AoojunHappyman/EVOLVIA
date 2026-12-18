@@ -9,6 +9,14 @@ const names = {
   temperature: 'อุณหภูมิ',
   seed: 'ค่าเริ่มต้นการสุ่ม',
 }
+const tips = {
+  population: 'จำนวนเริ่มต้น 1–1,000 ตัว ใช้เมื่อเริ่มโลกใหม่',
+  abundance: 'สัดส่วนอาหารเริ่มต้นจากจำนวนสูงสุด ใช้เมื่อเริ่มโลกใหม่',
+  regeneration: 'จำนวนอาหารที่เพิ่มต่อวินาทีจำลอง มีผลทันที',
+  mutation: 'ยังไม่รองรับการกลายพันธุ์',
+  temperature: 'ยิ่งห่างจาก 24°C ยิ่งใช้พลังงานมาก มีผลทันที',
+  seed: 'ใช้ค่าเดิมและการตั้งค่าเดิมเพื่อสร้างโลกซ้ำเมื่อเริ่มโลกใหม่',
+}
 const icons = {
   population: UsersRound,
   abundance: Leaf,
@@ -50,8 +58,15 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
         const Icon = icons[k],
           [min, max] = bounds[k],
           value = config[k]
+        if (k === 'mutation')
+          return (
+            <div className="row mutation" title={tips[k]} key={k}>
+              <span>{names[k]}</span>
+              <small>Phase 3</small>
+            </div>
+          )
         return (
-          <div className={'field ' + k} key={k}>
+          <div title={tips[k]} className={'field ' + k} key={k}>
             <div className="row">
               <label htmlFor={k}>
                 <Icon size={16} />
@@ -82,7 +97,7 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
                   <button
                     type="button"
                     title="สุ่มค่าใหม่"
-                    onClick={() => update(k, Math.floor(Math.random() * max))}
+                    onClick={() => update(k, crypto.getRandomValues(new Uint32Array(1))[0] % max)}
                   >
                     <Dices />
                   </button>
