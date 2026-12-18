@@ -1,43 +1,91 @@
 # EVOLVIA
 
-EVOLVIA is a Thai-language artificial-life laboratory. Phase 2.5 runs a bounded, seeded ecosystem in a dedicated browser worker. Autonomous agents follow explicit rules for movement, feeding, energy use, rest, clonal reproduction and death. The numerical rules are illustrative and have no biological calibration.
+ห้องทดลองสิ่งมีชีวิตจำลองภาษาไทยบนเบราว์เซอร์ ลองเปลี่ยนอุณหภูมิหรือปริมาณอาหาร แล้วดูว่าเซลล์หาอาหาร แบ่งตัว และอยู่รอดได้นานแค่ไหน ติดตามเซลล์ทีละตัวหรือดูแนวโน้มของทั้งประชากรผ่านกราฟสดได้ในโลกเดียวกัน
 
-## Getting started
+**สถานะโครงการ · Phase 2.5** เซลล์ตัดสินใจตามกฎและแบ่งตัวแบบโคลน ลูกได้รับลักษณะเหมือนตัวแม่ การกลายพันธุ์และการทดลองเรื่องการคัดเลือกโดยธรรมชาติอยู่ในแผน [Phase 3](docs/roadmap.md) ค่าต่าง ๆ ในแบบจำลองยังไม่ได้สอบเทียบกับข้อมูลทางชีววิทยา
 
-Use Node.js 24 and npm. No environment variables are required. To rename the world in the header, copy `.env.example` to `.env.local` and edit `VITE_EXPERIMENT_NAME`.
+![ห้องจำลอง EVOLVIA แสดงแผงตั้งค่าโลก เซลล์ที่กำลังหาอาหาร และตัวชี้วัดประชากร](docs/simulation-lab.png)
+
+## ติดตั้งและเปิดใช้งาน
+
+ใช้ **Node.js 24**, npm และ Git หากมีโค้ดในเครื่องแล้ว ให้เปิดเทอร์มินัลในโฟลเดอร์โครงการและเริ่มจาก `npm install`
 
 ```sh
+git clone https://github.com/AoojunHappyman/EVOLVIA.git
+cd EVOLVIA
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. Press **เล่น** to start or **เดินหน้า 1 รอบ** for a single 1/30 second update. Drag to pan, scroll to zoom and click a cell to inspect it. Select **ติดตามด้วยกล้อง** to track its position. Open **สายเลือด** to inspect founder identity, children, birth traits and the chain of ancestors. Use the upper scan icon to see its vision radius, heading, target and spatial grid. The lower scan icon resets the camera.
+เปิด URL ที่ Vite แสดงในเทอร์มินัล ปกติคือ [http://localhost:5173](http://localhost:5173) ระบบทำงานได้โดยไม่ต้องตั้งค่าฐานข้อมูลหรือเซิร์ฟเวอร์ส่วนหลัง หากต้องการเปลี่ยนชื่อโลกในแถบด้านบน ให้คัดลอก [`.env.example`](.env.example) เป็น `.env.local` แก้ค่า `VITE_EXPERIMENT_NAME` แล้วเริ่ม Vite ใหม่
 
-Temperature and food regeneration change immediately. After editing population, starting food or seed, press **เริ่มโลกใหม่ด้วยค่านี้**. Restarting clears the current history. For a reproducible comparison, restart with the same configuration, use single steps and change settings at the same tick numbers. Switching away from the browser tab pauses playback.
+## ลองจำลองครั้งแรก
 
-| Command           | Purpose                                         |
-| ----------------- | ----------------------------------------------- |
-| npm run build     | Strict TypeScript and Vite production build     |
-| npm run preview   | Serve the production build locally              |
-| npm run lint      | Check source with ESLint                        |
-| npm run test      | Run Vitest and React Testing Library            |
-| npm run benchmark | Measure 300 ticks at three starting populations |
-| npm run format    | Format source and documentation                 |
+1. เปิด **ห้องจำลอง** แล้วกด **เล่น** โลกเริ่มต้นมีสิ่งมีชีวิต 100 ตัวและอาหาร 300 ชิ้น ที่ความเร็ว 1× ระบบคำนวณ 30 รอบต่อวินาที เลือกความเร็วได้ตั้งแต่ 0.5× ถึง 5×
+2. คลิกหรือแตะเซลล์เพื่อดูพลังงาน อายุ และพฤติกรรม กด **ติดตามด้วยกล้อง** เพื่อเลื่อนตามเซลล์ หรือเปิด **สายเลือด** เพื่อดูผู้ก่อตั้งสาย ลูก และลักษณะเมื่อเกิดของแต่ละรุ่น
+3. ลากเพื่อเลื่อนมุมมอง หมุนล้อเมาส์เพื่อซูมตรงตำแหน่งที่ชี้ หรือใช้ปุ่ม **− / +** ปุ่มกรอบสี่มุมด้านบนแสดงระยะมองเห็น ทิศทาง และเป้าหมายอาหาร ส่วนปุ่มกรอบสี่มุมด้านล่างใช้คืนค่ามุมมอง
+4. เปิด **วิเคราะห์วิวัฒนาการ** เพื่อดูจำนวนประชากร อาหาร พลังงาน การเกิดและการตาย การเปลี่ยนหน้าในแอปยังคงใช้โลกเดิม หากสลับไปแท็บอื่น ระบบจะหยุดชั่วคราว ให้กด **เล่น** เมื่อกลับมา
 
-## Workspace
+**อ่านสีในโลกจำลอง** — เขียวคือสำรวจ ฟ้าคือหาอาหาร ม่วงคือพัก ทองคือกินหรือแบ่งตัว และชมพูเตือนว่าพลังงานต่ำกว่า 25% จุดเล็กสีเขียวอ่อนคืออาหาร
 
-| Route        | Contents                                                      |
-| ------------ | ------------------------------------------------------------- |
-| /            | Canvas 2D world, playback, live metrics and inspector         |
-| /guide       | Thai instructions, controls and survival rules                |
-| /analytics   | Four time series and three distributions for the active world |
-| /organisms   | Live search, filters, sorting, selection and camera tracking  |
-| /experiments | Local experiment draft editor seeded from the current form    |
-| /history     | Saved drafts and an empty batch-run history                   |
-| /settings    | Reduced motion, grid, quality and default speed               |
+### เปลี่ยนค่าอะไรได้บ้าง
 
-React Router keeps the worker alive across routes. Zustand connects the worker to the renderer and UI. Recharts loads on demand. Tailwind CSS, Lucide and locally bundled fonts provide the visual system.
+| การตั้งค่า                                             | มีผลเมื่อใด                          |
+| --------------------------------------------------- | --------------------------------- |
+| อุณหภูมิและอัตราเพิ่มอาหาร                                | ทันทีในโลกที่กำลังจำลอง                |
+| ประชากรเริ่มต้น ปริมาณอาหารเริ่มต้น และค่าเริ่มต้นการสุ่ม (Seed) | เมื่อกด **เริ่มโลกใหม่ด้วยค่านี้**         |
+| ความเร็วในการเล่น                                     | ทันที โดยคงระยะเวลาจำลองต่อรอบเท่าเดิม |
 
-Only preferences and draft configurations persist in browser storage. Reloading starts a fresh world. Batch execution, persistent run history, genetic mutation, neural policies and backend services remain outside Phase 2.5.
+> **ก่อนเริ่มโลกใหม่** ให้จดผลที่ต้องการเปรียบเทียบไว้ก่อน การเริ่มโลกใหม่หรือโหลดหน้าใหม่จะล้างกราฟและสายเลือดของโลกเดิม เบราว์เซอร์เก็บเฉพาะการตั้งค่าส่วนตัวและฉบับร่างการทดลอง ยังไม่มีการรันหลายการทดลองอัตโนมัติหรือบันทึกผลถาวร
 
-Read the [architecture](docs/architecture.md), [engine](docs/simulation-engine.md), [rules](docs/simulation-rules.md), [benchmark](docs/performance-benchmark.md), [Phase 2.5 report](docs/phase-2.5-report.md) and [roadmap](docs/roadmap.md).
+## ตัวอย่างการทดลองเรื่องอาหาร
+
+ลองดูว่าประชากรเปลี่ยนไปอย่างไรเมื่ออาหารเกิดใหม่น้อยลง
+
+1. เลือก **ระบบนิเวศสมดุล** ใช้ Seed `48291` และอัตราเพิ่มอาหาร 8 ชิ้นต่อวินาที กด **เริ่มโลกใหม่** แล้วเล่นจนครบ 60 วินาทีจำลอง (1,800 รอบ)
+2. จดจำนวนประชากร อาหารคงเหลือ และพลังงานเฉลี่ย หากต้องการหยุดให้ตรงรอบ ให้หยุดก่อนถึงเป้าหมายแล้วกด **เดินหน้า 1 รอบ** ทีละครั้ง
+3. เปลี่ยนเฉพาะอัตราเพิ่มอาหารเป็น 1 ชิ้นต่อวินาที กด **เริ่มโลกใหม่** แล้วเปรียบเทียบค่าที่รอบ 1,800 อีกครั้ง
+
+**ผลอ้างอิงที่รอบ 1,800** จากการรันเอนจิน Phase 2.5 ด้วย Node.js 24 และ Seed ข้างต้น
+
+| อาหารที่เพิ่มต่อวินาที | ประชากรที่เหลือ | อาหารคงเหลือ | พลังงานเฉลี่ย |
+| --------------- | -----------: | ----------: | ---------: |
+| 8 ชิ้น            |       107 ตัว |       16 ชิ้น |     34.90% |
+| 1 ชิ้น            |        12 ตัว |       13 ชิ้น |     25.64% |
+
+ผลนี้มาจาก Seed เดียว หากต้องการดูว่าแนวโน้มเกิดซ้ำหรือไม่ ให้ลองอีกหลาย Seed โดยใช้ Seed เดียวกันในแต่ละคู่เปรียบเทียบ
+
+เมื่อต้องการทำซ้ำ ให้ใช้โค้ดรุ่นเดียวกัน ค่าโลกและ Seed เดิม รวมถึงเปลี่ยนค่าที่รอบเดียวกัน ระบบเก็บสถิติทุก 30 รอบจำลองที่ทุกความเร็ว และเก็บตัวอย่างล่าสุด 600 จุด
+
+## หน้าต่าง ๆ ในแอป
+
+| เส้นทาง         | หน้า             | ใช้ทำอะไร                                                    |
+| -------------- | --------------- | ----------------------------------------------------------- |
+| `/`            | ห้องจำลอง        | ตั้งค่าโลก ควบคุมเวลา และติดตามเซลล์                              |
+| `/guide`       | คู่มือการใช้งาน     | ดูวิธีเล่น ไอคอนปุ่ม และกฎการอยู่รอด                                |
+| `/analytics`   | วิเคราะห์วิวัฒนาการ | ดูกราฟตามเวลาและการกระจายของพฤติกรรม สาเหตุการตาย และรุ่นที่ยังมีชีวิต |
+| `/organisms`   | สำรวจสิ่งมีชีวิต     | ค้นหารหัส กรองตามรุ่นหรือพฤติกรรม และดูตำแหน่งในโลก                 |
+| `/experiments` | ห้องทดลอง        | เตรียมและบันทึกฉบับร่างพร้อมค่าโลก                                 |
+| `/history`     | ประวัติการทดลอง   | ค้นหาและตรวจค่าของฉบับร่างที่บันทึกไว้                               |
+| `/settings`    | ตั้งค่า            | ลดการเคลื่อนไหว เปิดเส้นตาราง ปรับคุณภาพการแสดงผลและความเร็วเริ่มต้น  |
+
+## สำหรับนักพัฒนา
+
+- **ระบบจำลอง** — [เอนจิน TypeScript](src/engine/engine.ts) ทำงานใน Web Worker แยกจาก React ใช้ Spatial Hash Grid ค้นหาอาหารและสิ่งมีชีวิตใกล้เคียง แยกแหล่งสุ่มตามหน้าที่ และให้ทุกตัวตัดสินใจก่อนจัดสรรทรัพยากร
+- **การแสดงผล** — [Canvas 2D](src/features/lab/render.ts) ใช้ภาพเซลล์ที่เตรียมไว้หลายความละเอียด จึงยังเห็นเยื่อหุ้ม นิวเคลียส และหางเมื่อประชากรหนาแน่น ระบบคำนวณตำแหน่งและมุมหมุนระหว่างภาพจาก Worker เพื่อให้การเคลื่อนไหวต่อเนื่องโดยไม่เปลี่ยนกฎจำลอง
+- **ส่วนติดต่อผู้ใช้** — React, React Router และ Zustand เชื่อมข้อมูลกับหน้าจอ ใช้ Recharts สำหรับกราฟ และ Tailwind CSS, Lucide กับฟอนต์ที่รวมในโครงการสำหรับหน้าตาแอป
+
+| คำสั่ง                | หน้าที่                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`       | เปิดเซิร์ฟเวอร์สำหรับพัฒนา                                                     |
+| `npm run build`     | ตรวจ TypeScript แบบเข้มงวดและสร้างไฟล์ใน `dist/`                            |
+| `npm run preview`   | เปิดดูผลจากการ Build ในเครื่อง                                               |
+| `npm run lint`      | ตรวจโค้ดด้วย ESLint                                                        |
+| `npm run test`      | รันชุดทดสอบด้วย Vitest และ React Testing Library                            |
+| `npm run benchmark` | วัดเวลาคำนวณ 300 รอบที่ประชากรเริ่มต้น 100, 500 และ 1,000 ตัว โดยไม่รวมการวาดภาพ |
+| `npm run format`    | จัดรูปแบบไฟล์ใน `src/` และ `docs/` ด้วย Prettier                             |
+
+## เอกสารเพิ่มเติม
+
+- [สถาปัตยกรรม](docs/architecture.md) · [การทำงานของเอนจินและ Worker](docs/simulation-engine.md) · [กฎการจำลองและสมการพลังงาน](docs/simulation-rules.md)
+- [รายงานและผลวัดประสิทธิภาพ Phase 2.5](docs/phase-2.5-report.md) · [วิธีวัดและผลเดิมของ Phase 2](docs/performance-benchmark.md) · [แผนพัฒนา](docs/roadmap.md)
