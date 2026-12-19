@@ -1,3 +1,5 @@
+import { hz } from '@/engine/contracts'
+import { intervalRates } from './timeline'
 import { useState } from 'react'
 import { ReferenceLine } from 'recharts'
 import { events } from '@/state'
@@ -30,26 +32,36 @@ export default function Analytics() {
   const [gene, G] = useState<Gene>('speed'),
     g = registry[gene],
     initial = usePlayback((s) => s.baseline)
+  const [page, setPage] = useState(0)
+  const timeline = usePlayback((s) => s.markers)
   const history = usePlayback((s) => s.history),
     m = usePlayback((s) => s.metrics)
   if (!m.tick) return <p>กดเล่นหรือเดินหน้า 1 รอบในห้องจำลองเพื่อเริ่มเก็บข้อมูล</p>
   const data = history.map((h, i) => ({
     ...h,
+    ...intervalRates(h, history[i - 1]),
+    diversity: h.population ? h.diversity : null,
+    distance: h.population ? h.distance : null,
+    energy: h.population ? h.energy : null,
     motion: h.activity.move,
     steering: h.activity.steer,
     rested: h.activity.paused,
     brain: h.activity.neural,
     diverse: h.activity.diversity,
-    changed: h.activity.controller === 'neural' ? h.activity.perBirth : null,
+    changed: h.activity.controller === 'neural' && h.births ? h.activity.perBirth : null,
     meals: h.activity.meals,
     band: h.population ? [h.traits[gene].p10, h.traits[gene].p90] : null,
     mean: h.population ? h.traits[gene].mean : null,
     p10: h.population ? h.traits[gene].p10 : null,
     p90: h.population ? h.traits[gene].p90 : null,
-    born: i ? h.births - history[i - 1].births : null,
-    died: i ? h.deaths - history[i - 1].deaths : null,
   }))
-  const markers = events.filter((e) => e.type === 'ENVIRONMENT').slice(-16)
+  const changes = timeline.filter((e) => e.type === 'ENVIRONMENT')
+  const pages = Math.max(1, Math.ceil(changes.length / 16))
+  const current = Math.min(pages - 1, page)
+  const stop = changes.length - current * 16
+  const markers = changes
+    .slice(Math.max(0, stop - 16), stop)
+    .concat(timeline.filter((e) => e.type === 'POPULATION_EXTINCT'))
   const unit =
     gene === 'speed'
       ? 'หน่วย/วิ'
@@ -106,8 +118,9 @@ export default function Analytics() {
   return (
     <>
       <p>
-        เวลา {m.elapsed.toFixed(1)} วินาที · อายุเฉลี่ย {m.age} วินาที · ความเร็วเฉลี่ย {m.speed} หน่วย/วินาที ·
-        ระยะมองเห็นเฉลี่ย {m.vision} หน่วย
+        เวลา {m.elapsed.toFixed(2)} วินาที · อายุเฉลี่ย {m.population ? m.age : '—'} วินาที · ความเร็วเฉลี่ย{' '}
+        {m.population ? m.speed : '—'} หน่วย/วินาที · ระยะมองเห็นเฉลี่ย {m.population ? m.vision : '—'}{' '}
+        หน่วย
       </p>
       <section className="box evo">
         <h3>พฤติกรรม · {a.controller}</h3>
@@ -180,14 +193,29 @@ export default function Analytics() {
           </select>
         </label>
         <p>
-          {g.description} · รุ่นเฉลี่ย {m.meanGeneration.toFixed(2)} · เคยมีลูก{' '}
+          {g.description} · รุ่นเฉลี่ย {m.population ? m.meanGeneration.toFixed(2) : '—'} · เคยมีลูก{' '}
           {(m.success * 100).toFixed(1)}% ของทุกตัวตั้งแต่เริ่ม
         </p>
-        <p>กราฟตามเวลาจำลอง (วินาที) ทุก 1 วินาที · เส้นประแสดงการเปลี่ยนค่า 16 ครั้งล่าสุดที่ยังเก็บไว้</p>
+        <p>
+          กราฟตามเวลาจำลอง (วินาที) ทุก 1 วินาทีและจุดสูญพันธุ์ · เส้นเหลืองแสดงการเปลี่ยนค่าตามรายการด้านล่าง
+          เส้นแดงแสดงการสูญพันธุ์
+        </p>
         {data.length < 2 && <p>รอข้อมูลครบหนึ่งวินาทีจำลอง</p>}
+        {pages > 1 && (
+          <div className="row">
+            <button disabled={current === pages - 1} onClick={() => setPage(current + 1)}>
+              เก่ากว่า
+            </button>
+            เหตุการณ์ {current + 1} / {pages}
+            <button disabled={!current} onClick={() => setPage(current - 1)}>
+              ใหม่กว่า
+            </button>
+          </div>
+        )}
         {markers.map((e, i) => (
           <div key={i}>
-            {(e.tick / 30).toFixed(2)} วิ · {e.detail}
+            {(e.tick / hz).toFixed(2)} วิ ·{' '}
+            {e.type === 'POPULATION_EXTINCT' ? 'สูญพันธุ์รอบ ' + e.tick : e.detail}
           </div>
         ))}
         <details>
@@ -321,8 +349,8 @@ export default function Analytics() {
                 {markers.map((e, i) => (
                   <ReferenceLine
                     key={i}
-                    x={e.tick / 30}
-                    stroke="var(--amber)"
+                    x={e.tick / hz}
+                    stroke={e.type === 'POPULATION_EXTINCT' ? 'var(--coral)' : 'var(--amber)'}
                     strokeDasharray="4 3"
                   />
                 ))}
@@ -332,7 +360,12 @@ export default function Analytics() {
                     dataKey={k}
                     name={labels[k]}
                     stroke={i === 2 ? 'var(--cyan)' : i ? 'var(--coral)' : 'var(--green)'}
-                    dot={false}
+                    type={
+                      k === 'population' || k === 'births' || k === 'deaths'
+                        ? 'stepAfter'
+                        : 'linear'
+                    }
+                    dot={data.length <= 2}
                     isAnimationActive={false}
                     strokeWidth={2}
                   />

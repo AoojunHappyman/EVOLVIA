@@ -7,6 +7,7 @@ import {
   forward,
   perceive,
   parameters,
+  validate,
   type Network,
   type Intent,
   type Brain,
@@ -41,6 +42,31 @@ function rates(c: Counts) {
   const t = c.ticks || 1
   return [c.move / t, c.steer / t, c.eat / t, c.paused / t, c.breed / t]
 }
+// Canonicalize by parameter values so the same multiset yields the same draw.
+export function sampleFounders(source: Network[], count: number, random: () => number) {
+  if (!source.length) throw Error('Empty transfer cohort')
+  source.forEach(validate)
+  const pool = source.slice().sort((a, b) => {
+    for (let i = 0; i < parameters; i++) {
+      const delta = a.values[i] - b.values[i]
+      if (delta) return delta
+    }
+    return 0
+  })
+  function shuffle(values: Network[]) {
+    for (let i = values.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1))
+      const saved = values[i]
+      values[i] = values[j]
+      values[j] = saved
+    }
+  }
+  shuffle(pool)
+  const selected = Array.from({ length: count }, (_, i) => pool[i % pool.length])
+  // Balance multiplicities, then randomize the pairing with physical founders.
+  shuffle(selected)
+  return selected
+}
 export class Activity {
   private agents = new Map<string, Agent>()
   private dead = new Map<string, Detail>()
@@ -59,15 +85,13 @@ export class Activity {
   constructor(config: WorldConfig, rng: ReturnType<typeof streams>, source?: Network[]) {
     this.config = config
     this.rng = rng
-    this.source = source
+    this.source = source ? sampleFounders(source, config.population, rng.transfer()) : undefined
   }
   birth(o: Organism, serial: number) {
     const parent = o.parentIds[0]
     const agent: Agent = { id: o.id, parent, counts: counters(), window: counters(), previous: 0 }
     if (this.config.controller === 'neural') {
-      const original = parent
-        ? this.agents.get(parent)?.net?.network
-        : this.source?.[(serial - 1001) % this.source.length]
+      const original = parent ? this.agents.get(parent)?.net?.network : this.source?.[serial - 1001]
       if ((parent || this.source) && !original) throw Error('Missing parent brain')
       const net = brain(
         !parent && original ? { ...this.config, brainRate: 0 } : this.config,
@@ -236,8 +260,8 @@ export class Activity {
       absorbed,
       mealInterval: this.intervals ? this.mealGap / this.intervals / hz : null,
       efficiency: spent ? t.meals / spent : null,
-      diversity: this.diversity,
-      observed: this.observed,
+      diversity: pop.length ? this.diversity : null,
+      observed: pop.length ? this.observed : 0,
       neural: pairs ? dist / pairs : null,
       bins,
       mutations: this.mutations,

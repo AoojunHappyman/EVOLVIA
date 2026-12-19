@@ -94,3 +94,37 @@ it('replaces already published same-tick settings without duplicating history', 
   expect(usePlayback.getState().baseline.temperature).toBe(58)
   stop()
 })
+it('keeps pressure and extinction markers beyond general event eviction and trims to the oldest sample', () => {
+  const stop = setup(),
+    port = ports[0]
+  port.reply({ type: 'READY', config: defaults })
+  const metrics = collect(new Engine(defaults))
+  const event = (tick: number, detail: string) =>
+    port.reply({
+      type: 'EVENT',
+      event: { tick, version: 1, type: 'ENVIRONMENT', environment: 'settings', detail },
+    })
+  event(0, 'old')
+  event(0, 'final')
+  event(30, 'retained')
+  for (let i = 0; i < 1100; i++)
+    port.reply({ type: 'EVENT', event: { tick: 31, version: 1, type: 'ORGANISM_BORN' } })
+  expect(events.some((v) => v.type === 'ENVIRONMENT')).toBe(false)
+  expect(usePlayback.getState().markers.map((v) => v.detail)).toEqual(['old', 'final', 'retained'])
+  const samples = Array.from({ length: 601 }, (_, i) => ({ ...metrics, tick: i * 30 }))
+  port.reply({ type: 'METRICS', metrics: samples[600], samples })
+  expect(usePlayback.getState().markers.map((v) => v.tick)).toEqual([30])
+  port.reply({
+    type: 'EVENT',
+    event: { tick: 18001, version: 1, type: 'ENVIRONMENT', environment: 'bottleneck' },
+  })
+  port.reply({ type: 'EVENT', event: { tick: 18001, version: 1, type: 'POPULATION_EXTINCT' } })
+  expect(usePlayback.getState().markers.map((v) => v.type)).toEqual([
+    'ENVIRONMENT',
+    'ENVIRONMENT',
+    'POPULATION_EXTINCT',
+  ])
+  reset()
+  expect(usePlayback.getState().markers).toEqual([])
+  stop()
+})

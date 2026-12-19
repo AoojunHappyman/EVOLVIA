@@ -128,9 +128,15 @@ export class Engine {
       this.log('ORGANISM_BORN', o.id, undefined, changes.map((c) => c.gene).join(', '))
     }
   }
-  log(type: SimulationEvent['type'], id?: string, final?: Organism, detail?: string) {
+  log(
+    type: SimulationEvent['type'],
+    id?: string,
+    final?: Organism,
+    detail?: string,
+    environment?: SimulationEvent['environment'],
+  ) {
     if (this.events.length >= 10000) this.events.splice(0, 1000)
-    this.events.push({ version: 1, tick: this.tick, type, id, final, detail })
+    this.events.push({ version: 1, tick: this.tick, type, id, final, detail, environment })
   }
   private grow() {
     if (this.food.size >= this.config.maxFood) return
@@ -212,7 +218,7 @@ export class Engine {
     this.neighbors.remove(o)
     this.log('ORGANISM_DIED', o.id, o)
   }
-  private decide(o: Organism) {
+  private prepare(o: Organism) {
     const c = this.config
     o.age = this.tick - o.birthTick
     if (o.energy <= 0) return this.die(o, 'STARVATION')
@@ -222,8 +228,12 @@ export class Engine {
       Object.assign(o, this.world.spawn(this.rng.organism(serial)))
       this.neighbors.put(o)
     }
-    const land = this.world.at(o.x, o.y)
     o.reproductionCooldown = Math.max(0, o.reproductionCooldown - 1)
+  }
+  private decide(o: Organism) {
+    const c = this.config,
+      serial = Number(o.id.slice(4))
+    const land = this.world.at(o.x, o.y)
     const { food, foods } = this.nearest(o)
     const canClone =
       o.age >= c.maturity * hz &&
@@ -268,14 +278,11 @@ export class Engine {
     }
   }
   private resolve() {
-    // All decisions see the same food supply. Rank is independent of array order.
-    const intents = []
-    for (const o of this.organisms) {
-      const intent = this.decide(o)
-      if (intent) intents.push(intent)
-    }
-    intents.sort((a, b) => a.priority - b.priority)
+    // Resolve lifecycle changes for everyone before anyone can sense neighbors.
+    for (const o of this.organisms) this.prepare(o)
     this.organisms = this.organisms.filter((o) => o.alive)
+    const intents = this.organisms.map((o) => this.decide(o))
+    intents.sort((a, b) => a.priority - b.priority)
     for (const { o, food, behavior, canClone, land, intent } of intents) {
       const heading = o.heading
       o.behavior = behavior
@@ -328,6 +335,7 @@ export class Engine {
           '% × ' +
           strength +
           '%',
+        'settings',
       )
     }
   }
@@ -353,6 +361,7 @@ export class Engine {
         undefined,
         undefined,
         `คอขวด ${pool.length} → ${pool.length - loss} ตัว (ลดลง ${loss} ตัว)`,
+        'bottleneck',
       )
       this.organisms = this.organisms.filter((o) => o.alive)
     }

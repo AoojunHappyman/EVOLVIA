@@ -200,9 +200,13 @@ it('runs generalization with new paired worlds and mutation disabled', () => {
   batch({ id: 1, preset: 'AI E · ทดสอบสภาพใหม่', seed: 123, runs: 1, ticks: 450 }, (v) => {
     if ('results' in v) rows = v.results
   })
-  expect(rows.map((r) => r.seed)).toEqual([123, 100123, 100123])
+  expect(rows.map((r) => r.seed)).toEqual([123, 100123, 100123, 100123, 100123])
   expect(rows[1].initial.activity.bins).toEqual(rows[2].initial.activity.bins)
-  expect(rows[1].end.activity.mutations).toBe(0)
+  expect(rows[3].initial.activity.bins).toEqual(rows[4].initial.activity.bins)
+  expect(rows[3].initial.activity.bins).not.toEqual(rows[1].initial.activity.bins)
+  expect(rows[1].transfer?.available).toBe(rows[0].end.population)
+  expect(rows[3].transfer).toBeNull()
+  expect(rows.slice(1).every((r) => r.end.activity.mutations === 0)).toBe(true)
 })
 it('keeps physical mutation and parameter inheritance independent with a population cap', () => {
   const e = new Engine({ ...c, mutation: 100, brainRate: 0, maxPopulation: 101 })

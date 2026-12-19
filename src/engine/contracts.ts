@@ -129,6 +129,7 @@ export interface SimulationEvent extends V1 {
     | 'SIMULATION_RESET'
     | 'POPULATION_EXTINCT'
   id?: string
+  environment?: 'settings' | 'bottleneck'
   detail?: string
   final?: Organism
 }

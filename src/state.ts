@@ -1,3 +1,4 @@
+import { hz } from '@/engine/contracts'
 import type { Detail } from '@/engine/activity'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -73,6 +74,7 @@ export const usePlayback = create(() => ({
   baseline: collect(),
   metrics: collect(),
   history: [] as SimulationMetrics[],
+  markers: [] as SimulationEvent[],
 }))
 export const events: SimulationEvent[] = []
 export const recentDeaths = new Map<string, Organism>()
@@ -86,6 +88,7 @@ export function command(action: Action) {
     select('')
     useCamera.setState(home)
     events.length = 0
+    usePlayback.setState({ markers: [] })
     recentDeaths.clear()
     if (action.type === 'RESET' && usePlayback.getState().error) {
       restart?.()
@@ -120,6 +123,7 @@ export function connect() {
               ...initial,
               error: '',
               history: [],
+              markers: [],
               metrics: collect(),
               snapshot: empty,
             })
@@ -150,21 +154,47 @@ export function connect() {
               })
             break
           case 'METRICS':
-            usePlayback.setState((s) => ({
-              baseline: data.metrics.tick === 0 ? data.metrics : s.baseline,
-              metrics: data.metrics,
-              ...(useFrame.getState().snapshot.tick === data.metrics.tick
-                ? { snapshot: useFrame.getState().snapshot }
-                : {}),
-              history: data.samples?.length
+            usePlayback.setState((s) => {
+              const history = data.samples?.length
                 ? [...s.history, ...data.samples].slice(-600)
                 : s.history.at(-1)?.tick === data.metrics.tick
                   ? [...s.history.slice(0, -1), data.metrics]
-                  : s.history,
-            }))
+                  : s.history
+              const earliest = history[0]?.tick ?? 0
+              return {
+                history,
+                markers:
+                  s.markers.length && s.markers[0].tick < earliest
+                    ? s.markers.filter((v) => v.tick >= earliest)
+                    : s.markers,
+                baseline: data.metrics.tick === 0 ? data.metrics : s.baseline,
+                metrics: data.metrics,
+                ...(useFrame.getState().snapshot.tick === data.metrics.tick
+                  ? { snapshot: useFrame.getState().snapshot }
+                  : {}),
+              }
+            })
             break
           case 'EVENT': {
             const ev = data.event
+            if (ev.type === 'ENVIRONMENT' || ev.type === 'POPULATION_EXTINCT') {
+              usePlayback.setState(({ markers }) => {
+                // Keep separate edits made while paused, but bound bursts at a single tick.
+                const next = markers.slice()
+                if (ev.type === 'ENVIRONMENT' && ev.environment !== 'bottleneck') {
+                  const first = next.length - 16
+                  if (
+                    first >= 0 &&
+                    next[first].tick === ev.tick &&
+                    next[first].type === 'ENVIRONMENT' &&
+                    next[first].environment !== 'bottleneck'
+                  )
+                    next.splice(first, 1)
+                }
+                next.push(ev)
+                return { markers: next.slice(-(600 * hz * 16 + 2)) }
+              })
+            }
             const { id, path } = useSelection.getState()
             if (
               id &&

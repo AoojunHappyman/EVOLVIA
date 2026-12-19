@@ -38,10 +38,14 @@ try {
             perSec: a.meals / 180,
             perEnergy: a.efficiency,
             births: m.births,
-            physical: m.diversity,
+            physical: m.population ? m.diversity : null,
             neural: a.neural,
             behavior: r.behavior,
             changes: a.mutations,
+            available: r.transfer?.available,
+            selected: r.transfer?.selected,
+            copies: r.transfer?.copies,
+            populationTicks: r.populationTicks.join('/'),
             population: r.population.join('/'),
           })
         }
@@ -49,7 +53,7 @@ try {
     }
     const keys = Object.keys(data[0])
     writeFileSync(
-      'docs/controller-runs.csv',
+      'docs/controller-runs-4.5.csv',
       [keys.join(','), ...data.map((row) => keys.map((k) => row[k] ?? '').join(','))].join('\n') +
         '\n',
     )

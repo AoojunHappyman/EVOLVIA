@@ -6,14 +6,13 @@ import { hz, type SimulationMetrics } from './contracts'
 import type { Engine } from './engine'
 const emptyActivity = new Activity(defaults, streams(defaults.seed))
 export function collect(e?: Engine): SimulationMetrics {
+  // Pair sampling must not depend on storage order.
+  const population =
+    e?.organisms.slice().sort((a, b) => Number(a.id.slice(4)) - Number(b.id.slice(4))) ?? []
   const m: SimulationMetrics = {
     version: 1,
-    activity: (e?.activity ?? emptyActivity).summary(
-      e?.organisms ?? [],
-      e?.spent ?? 0,
-      e?.absorbed ?? 0,
-    ),
-    ...stats(e?.organisms ?? [], e?.tick ?? 0),
+    activity: (e?.activity ?? emptyActivity).summary(population, e?.spent ?? 0, e?.absorbed ?? 0),
+    ...stats(population, e?.tick ?? 0),
     mutations: e?.mutations ?? 0,
     frequency: e ? e.mutations / (e.births || 1) : 0,
     meanGeneration: 0,
@@ -35,7 +34,7 @@ export function collect(e?: Engine): SimulationMetrics {
     causes: e ? { ...e.causes } : { BOTTLENECK: 0, OLD_AGE: 0, STARVATION: 0 },
     generations: {},
   }
-  for (const o of e?.organisms ?? []) {
+  for (const o of population) {
     m.meanGeneration += o.generation / m.population
     m.energy += (100 * o.energy) / o.maxEnergy
     m.age += o.age / hz

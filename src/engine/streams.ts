@@ -8,6 +8,7 @@ const domains = {
   behavior: 0x720c24ad,
   brain: 0xe158af31,
   action: 0x44af12ce,
+  transfer: 0xe49f35a1,
   competition: 0x95b3542d,
 }
 function mix(n: number) {
@@ -19,6 +20,7 @@ export function streams(seed: number) {
   const key = (domain: keyof typeof domains, id: number, tick = 0) =>
     mix(mix(seed ^ domains[domain]) ^ mix(id) ^ Math.imul(tick, 0x9e3779b1))
   return {
+    transfer: () => random(key('transfer', 0)),
     brain: (id: number) => random(key('brain', id)),
     action: (id: number, tick: number) => random(key('action', id, tick)),
     food: random(key('food', 0)),

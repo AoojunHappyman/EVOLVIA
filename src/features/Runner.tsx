@@ -60,8 +60,8 @@ export function Runner() {
     <section className="box evo">
       <h3>เปรียบเทียบโลกจำลอง</h3>
       <p>
-        ชุด AI ปิดการกลายพันธุ์กายภาพ · AI E นำสมองที่รอดไปทดสอบโดยปิดการกลายพันธุ์ และข้ามการทดสอบถ้าต้นทางสูญพันธุ์
-        ใช้ค่ามาตรฐานและ Seed ต่อเนื่องชุดเดียวกันทุกกลุ่ม เหตุการณ์เกิดกลางการทดลอง
+        ชุด AI ปิดการกลายพันธุ์กายภาพ · AI E นำสมองที่รอดไปทดสอบโดยปิดการกลายพันธุ์ เทียบกับสมองสุ่มในโลกคู่เดียวกัน
+        ข้ามคู่ทดสอบถ้าต้นทางสูญพันธุ์ ใช้ค่ามาตรฐานและ Seed ต่อเนื่องชุดเดียวกันทุกกลุ่ม เหตุการณ์เกิดกลางการทดลอง
         ออกจากหน้านี้เพื่อปิดการทดลองและล้างผล
       </p>
       <form
@@ -178,10 +178,24 @@ export function Runner() {
                               : 'รอบ ' + r.before.tick + ' → ' + r.after.tick}{' '}
                             · ประชากร {r.before.population} → {r.after.population} · สาย{' '}
                             {r.before.founders} → {r.after.founders} · ดัชนี{' '}
-                            {r.before.diversity.toFixed(4)} → {r.after.diversity.toFixed(4)}
+                            {r.before.population ? r.before.diversity.toFixed(4) : '—'} →{' '}
+                            {r.after.population ? r.after.diversity.toFixed(4) : '—'}
                           </p>
                         )}
-                        <p>ประชากรทุก 10 วินาที · {r.population.join(' → ')}</p>ค่าเฉลี่ย ± SD เริ่ม → จบ
+                        {r.transfer && (
+                          <p>
+                            ผู้รอดต้นทาง {r.transfer.available} · เลือก {r.transfer.selected} · สำเนาเพิ่ม{' '}
+                            {r.transfer.copies}
+                          </p>
+                        )}
+                        {r.arm === 'ต้นทาง' && !r.end.population && (
+                          <p>ข้ามการทดสอบในโลกใหม่เพราะไม่มีผู้รอด</p>
+                        )}
+                        <p>ประชากรทุก 10 วินาทีและจุดจบ · {r.population.join(' → ')}</p>
+                        <p>
+                          จบที่รอบ {r.end.tick} · {(r.end.tick / 30).toFixed(2)} วินาที
+                        </p>
+                        ค่าเฉลี่ย ± SD เริ่ม → จบ
                         {genes.map((k) => (
                           <div key={k}>
                             {registry[k].name}{' '}
@@ -204,7 +218,7 @@ export function Runner() {
                     <td>{(100 * r.end.success).toFixed(1)}</td>
                     <td>{r.lifespan?.toFixed(2) ?? '—'}</td>
                     <td>{r.efficiency?.toFixed(2) ?? '—'}</td>
-                    <td>{r.end.diversity.toFixed(4)}</td>
+                    <td>{r.end.population ? r.end.diversity.toFixed(4) : '—'}</td>
                     <td>{r.end.founders}</td>
                     <td>{r.recovery?.toFixed(2) ?? '—'}</td>
                     <td>{(r.end.activity.meals / (r.horizon / 30)).toFixed(3)}</td>

@@ -59,7 +59,7 @@ export class Runtime {
   private step() {
     const e = this.engine!
     e.step()
-    if (e.tick % hz === 0) this.pending.push(collect(e))
+    if (e.tick % hz === 0 || !e.organisms.length) this.pending.push(collect(e))
   }
   private lastSnapshotTick = -1
   private emit: (message: SimulationResponse) => void

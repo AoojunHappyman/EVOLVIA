@@ -186,6 +186,7 @@ export function Inspector() {
   const o = useSelected(),
     m = usePlayback((s) => s.metrics),
     history = usePlayback((s) => s.history)
+  const populationOnly = ['diversity', 'energy', 'generation']
   const rows = [
     ['ดัชนีความหลากหลาย', 'diversity', Dna, 'cyan'],
     ['ยีนที่กลายพันธุ์สะสม', 'mutations', Dna, 'amber'],
@@ -222,11 +223,20 @@ export function Inspector() {
                 {label}
               </label>
               <strong>
-                {key === 'diversity' ? m[key].toFixed(4) : m[key]}
-                {key === 'energy' ? '%' : ''}
+                {!m.population && populationOnly.includes(key)
+                  ? '—'
+                  : key === 'diversity'
+                    ? m[key].toFixed(4)
+                    : m[key]}
+                {key === 'energy' && m.population ? '%' : ''}
               </strong>
             </div>
-            <Spark values={history.slice(-60).map((v) => v[key])} />
+            <Spark
+              values={history
+                .slice(-60)
+                .filter((v) => v.population || !populationOnly.includes(key))
+                .map((v) => v[key])}
+            />
           </div>
         ))}
         <div className="metric">

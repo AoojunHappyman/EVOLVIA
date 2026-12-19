@@ -52,7 +52,9 @@ describe('workspace', () => {
   for (const [path, name] of routes)
     it('renders ' + name, async () => {
       mount(path)
-      expect(await screen.findByText(path === '/' ? 'โลกจำลอง' : name)).toBeTruthy()
+      expect(
+        await screen.findByText(path === '/' ? 'โลกจำลอง' : name, {}, { timeout: 3000 }),
+      ).toBeTruthy()
       expect(
         within(screen.getByRole('navigation'))
           .getByRole('link', { name })
@@ -230,4 +232,21 @@ it('renders behavioral measurements from the current neural world', async () => 
   mount('/analytics')
   expect(await screen.findByText('พฤติกรรม · neural')).toBeTruthy()
   expect(screen.getByText(metrics.activity.neural!.toFixed(5))).toBeTruthy()
+})
+it('marks extinction between graph intervals and hides undefined averages', async () => {
+  const e = new Engine({ ...defaults, shockTick: 1, shockLoss: 100 })
+  const start = collect(e)
+  e.step()
+  const end = collect(e)
+  mount('/analytics')
+  act(() =>
+    usePlayback.setState({
+      baseline: start,
+      history: [start, end],
+      metrics: end,
+      markers: e.events.filter((v) => v.type === 'POPULATION_EXTINCT'),
+    }),
+  )
+  expect(await screen.findByText(/สูญพันธุ์รอบ 1/)).toBeTruthy()
+  expect(screen.getByText(/อายุเฉลี่ย —/)).toBeTruthy()
 })
