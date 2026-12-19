@@ -138,6 +138,11 @@ export class Engine {
     if (this.events.length >= 10000) this.events.splice(0, 1000)
     this.events.push({ version: 1, tick: this.tick, type, id, final, detail, environment })
   }
+  scatter(amount: number) {
+    const count = Math.min(amount, this.config.maxFood - this.food.size)
+    for (let i = 0; i < count; i++) this.grow()
+    this.log('ENVIRONMENT', undefined, undefined, 'โปรยอาหาร +' + count, 'settings')
+  }
   private grow() {
     if (this.food.size >= this.config.maxFood) return
     const f: FoodResource = {

@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { defaults } from '@/engine/config'
 import { collect } from '@/engine/metrics'
+import { missions } from '@/engine/missions'
 import type {
   Action,
   ExperimentConfig,
@@ -42,6 +43,9 @@ export function saveDraft(draft: ExperimentConfig) {
   useDrafts.setState((s) => ({ items: [draft, ...s.items] }))
 }
 export const useWorld = create(() => defaults)
+export const useRecords = create(
+  persist(() => ({ best: {} as Record<number, number> }), { name: 'evolvia.missions.v1' }),
+)
 
 export const useSelection = create(() => ({
   id: '',
@@ -82,7 +86,7 @@ let worker: Worker | undefined,
   epoch = 0,
   restart: undefined | (() => void)
 export function command(action: Action) {
-  if (action.type === 'RESET' || action.type === 'INIT') {
+  if (action.type === 'RESET' || action.type === 'INIT' || action.type === 'MISSION') {
     pendingBrains.clear()
     epoch++
     select('')
@@ -121,6 +125,7 @@ export function connect() {
             useFrame.setState({ active: data.config, snapshot: empty })
             usePlayback.setState({
               ...initial,
+              mission: undefined,
               error: '',
               history: [],
               markers: [],
@@ -129,11 +134,25 @@ export function connect() {
             })
             lastUI = -Infinity
             break
-          case 'STATUS':
+          case 'STATUS': {
+            const run = data.status.mission
+            if (run?.finished && !usePlayback.getState().mission?.finished) {
+              const best = useRecords.getState().best
+              const score = usePlayback.getState().metrics[missions[run.index].metric]
+              if (score > (best[run.index] ?? -1)) {
+                try {
+                  useRecords.setState({ best: { ...best, [run.index]: score } })
+                } catch {
+                  // A full browser store must not interrupt the final status or replay controls.
+                  console.warn('บันทึกสถิติไว้ได้เฉพาะรอบการใช้งานนี้')
+                }
+              }
+            }
             usePlayback.setState(data.status)
             if (!data.status.playing)
               usePlayback.setState({ snapshot: useFrame.getState().snapshot })
             break
+          }
           case 'SNAPSHOT':
             useFrame.setState({ snapshot: data.snapshot })
             if (performance.now() - lastUI >= 250 || !usePlayback.getState().playing) {

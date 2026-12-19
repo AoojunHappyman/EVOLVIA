@@ -1,4 +1,5 @@
 import { valid } from './config'
+import { missions, assist, afterMissionStep } from './missions'
 import {
   speeds,
   hz,
@@ -23,6 +24,10 @@ export function isCommand(input: unknown): input is SimulationCommand {
   const c = input as SimulationCommand
   if (c.version !== 1 || !Number.isSafeInteger(c.epoch) || c.epoch < 0) return false
   switch (c.type) {
+    case 'MISSION':
+      return Number.isInteger(c.index) && c.index >= 0 && c.index < missions.length
+    case 'ASSIST':
+      return c.power === 'food' || c.power === 'cool'
     case 'REQUEST_BRAINS':
       return (
         Number.isSafeInteger(c.request) &&
@@ -59,6 +64,13 @@ export class Runtime {
   private step() {
     const e = this.engine!
     e.step()
+    if (this.status.mission) {
+      afterMissionStep(e, this.status.mission)
+      if (this.status.mission.finished) {
+        this.status.playing = false
+        this.status.phase = 'PAUSED'
+      }
+    }
     if (e.tick % hz === 0 || !e.organisms.length) this.pending.push(collect(e))
   }
   private lastSnapshotTick = -1
@@ -90,7 +102,9 @@ export class Runtime {
       this.pending = []
       this.publishMs = 0
     }
-    this.send({ type: 'STATUS', status: { ...this.status } })
+    const status = { ...this.status }
+    if (status.mission) status.mission = { ...status.mission }
+    this.send({ type: 'STATUS', status })
   }
   fail() {
     this.status.phase = 'ERROR'
@@ -110,14 +124,26 @@ export class Runtime {
     }
     const c = input
     if (c.epoch < this.epoch) return
-    if (c.type === 'INIT' || c.type === 'RESET') {
+    if (c.type === 'INIT' || c.type === 'RESET' || c.type === 'MISSION') {
+      const config = c.type === 'MISSION' ? missions[c.index].world : c.config
       this.epoch = c.epoch
-      this.engine = new Engine(c.config)
+      this.engine = new Engine(config)
       this.pending = [collect(this.engine)]
       this.status = { ...initial, speed: this.status.speed }
+      if (c.type === 'MISSION') {
+        this.status.mission = {
+          index: c.index,
+          drops: missions[c.index].drops,
+          cooledUntil: 0,
+          finished: false,
+        }
+        this.status.phase = 'RUNNING'
+        this.status.playing = true
+        this.engine.log('SIMULATION_STARTED')
+      }
       this.clock = new Clock()
       if (c.type === 'RESET') this.engine.log('SIMULATION_RESET')
-      this.send({ type: 'READY', config: c.config })
+      this.send({ type: 'READY', config })
       this.flush(true, true)
       return
     }
@@ -142,11 +168,17 @@ export class Runtime {
           ...e.lineage.descend(c.id),
         })
         return
+      case 'ASSIST':
       case 'UPDATE_CONFIG':
-        e.update(c.config)
+        if (c.type === 'ASSIST') {
+          if (!this.status.mission || !assist(e, this.status.mission, c.power)) return
+        } else {
+          if (this.status.mission) return
+          e.update(c.config)
+        }
         // A change can coincide with an unpublished sample at this same tick.
         if (this.pending.at(-1)?.tick === e.tick) this.pending[this.pending.length - 1] = collect(e)
-        this.flush(this.lastSnapshotTick !== e.tick, true)
+        this.flush(c.type === 'ASSIST' || this.lastSnapshotTick !== e.tick, true)
         return
       case 'SET_SPEED':
         this.status.speed = c.speed
@@ -155,6 +187,7 @@ export class Runtime {
         this.flush(true, true)
         return
       case 'START':
+        if (this.status.mission?.finished) return
         if (!this.status.playing && e.organisms.length) {
           this.status.playing = true
           this.status.phase = 'RUNNING'
@@ -163,6 +196,7 @@ export class Runtime {
         break
       case 'STEP':
       case 'PAUSE':
+        if (this.status.mission?.finished) return
         if (this.status.playing) e.log('SIMULATION_PAUSED')
         this.status.playing = false
         this.status.phase = 'PAUSED'
@@ -178,8 +212,8 @@ export class Runtime {
       n = this.clock.advance(ms, this.status.speed)
     this.frame += ms
     this.publishMs += ms
-    for (let i = 0; i < n && e.organisms.length; i++) this.step()
-    const done = !e.organisms.length
+    for (let i = 0; i < n && this.status.playing && e.organisms.length; i++) this.step()
+    const done = !e.organisms.length || this.status.mission?.finished
     if ((this.frame >= 50 && e.tick !== this.lastSnapshotTick) || done)
       this.flush(true, this.publishMs >= 1000 || done)
   }

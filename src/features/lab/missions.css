@@ -1,0 +1,330 @@
+.lab {
+  container-type: inline-size;
+}
+.left .modeTabs,
+.tally,
+.stars,
+.goals,
+.goals > span,
+.quickBar,
+.quickBar > span,
+.missionBar,
+.powers,
+.result,
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.left .modeTabs button {
+  padding: 6px 10px;
+  margin: 0;
+  gap: 6px;
+  font-size: 13px;
+}
+.missionPanel {
+  flex: 1;
+  padding: var(--pad);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  font-size: 13px;
+}
+.missionPanel > .row {
+  margin-bottom: 16px;
+}
+.tally,
+.earned,
+.missionName svg {
+  color: var(--amber);
+}
+.quest {
+  --accent: var(--green);
+  width: 100%;
+  justify-content: flex-start;
+  background: var(--dark);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 9px;
+  text-align: left;
+  margin: 9px 0;
+  font-size: 12px;
+  gap: 8px;
+}
+.quest1 {
+  --accent: #fba960;
+}
+.quest2 {
+  --accent: #b29bff;
+}
+.quest[aria-pressed='true'] {
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--accent) 13%, var(--dark)),
+    var(--dark)
+  );
+  border-color: var(--accent);
+  color: var(--muted);
+}
+.quest b {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.questIcon {
+  color: var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.questIcon svg {
+  width: 21px;
+  height: 21px;
+}
+.stars {
+  gap: 2px;
+  color: #526573;
+}
+.quest .stars {
+  margin-left: auto;
+}
+.stars svg {
+  width: 13px;
+  height: 13px;
+}
+.brief {
+  background: radial-gradient(ellipse at top left, #153932, transparent 80%), var(--dark);
+  margin: 16px 0 10px;
+  padding: 14px;
+  border: 1px solid #264239;
+  border-radius: 12px;
+}
+.brief strong {
+  font-size: 14px;
+}
+.missionPanel p {
+  line-height: 1.65;
+  margin-top: 8px;
+}
+.goals {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.goals > span {
+  gap: 4px;
+  font: 13px var(--mono);
+}
+.goals svg:not(.earned) {
+  display: none;
+}
+.missionActions {
+  flex: none;
+  padding: 12px var(--pad);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.missionActions button {
+  width: 100%;
+  min-height: 42px;
+  font-size: 14px;
+}
+.freePlay {
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+@media (max-height: 600px) {
+  .missionActions {
+    grid-template-columns: 1fr 1fr;
+    padding: 6px;
+  }
+  .missionActions button {
+    font-size: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .missionActions button svg {
+    display: none;
+  }
+}
+.quickBar,
+.missionBar {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 10px 16px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.quickBar button,
+.missionBar button {
+  padding: 7px 10px;
+  gap: 6px;
+  min-height: 38px;
+}
+.quickBar button:first-child,
+.missionName {
+  color: var(--green);
+}
+.progressGoal {
+  flex: 1;
+  max-width: 310px;
+}
+.progressGoal progress {
+  border: none;
+  background: var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 4px;
+  accent-color: var(--green);
+}
+.progressGoal progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.progressGoal progress::-webkit-progress-value {
+  background: var(--green);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animated .powerInfo {
+    animation: foodFlash 0.7s ease-out;
+  }
+  .animated .result .earned {
+    animation: reward 0.45s ease-out backwards;
+  }
+  .animated .result .earned:nth-child(2) {
+    animation-delay: 0.13s;
+  }
+  .animated .result .earned:nth-child(3) {
+    animation-delay: 0.26s;
+  }
+}
+@keyframes foodFlash {
+  from {
+    color: var(--green);
+  }
+}
+@keyframes reward {
+  from {
+    transform: translateY(6px) scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.3);
+  }
+}
+.progressGoal .row {
+  gap: 4px;
+}
+.countdown {
+  font: 14px var(--mono);
+  color: var(--amber);
+  min-width: 75px;
+}
+.powers {
+  justify-content: center;
+}
+.powers button:not(.primary) {
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.powers .drop:not(:disabled) {
+  background: #12362d;
+  border-color: #206448;
+  color: var(--green);
+}
+.powers .cool:not(:disabled) {
+  background: #103249;
+  border-color: #20516a;
+  color: #74d9ff;
+}
+.powerInfo {
+  color: var(--muted);
+  font-size: 13px;
+}
+.result .stars svg {
+  width: 19px;
+  height: 19px;
+}
+@container (max-width:930px) {
+  .powers {
+    width: 100%;
+  }
+  .progressGoal {
+    max-width: none;
+  }
+  .missionBar,
+  .quickBar {
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .missionBar button,
+  .quickBar button {
+    padding: 5px 7px;
+  }
+}
+@container (max-width:520px) {
+  .powers {
+    justify-content: space-evenly;
+    gap: 4px;
+  }
+  .powerInfo {
+    font-size: 12px;
+    max-width: 88px;
+    text-align: center;
+  }
+  .missionName svg {
+    display: none;
+  }
+  .countdown {
+    min-width: auto;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .missionBar button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  .missionBar .stars svg {
+    width: 11px;
+    height: 11px;
+  }
+  .progressGoal {
+    font-size: 12px;
+  }
+}
+@container (max-width:365px) {
+  .missionBar button svg,
+  .progressGoal .stars,
+  .quickBar button svg {
+    display: none;
+  }
+  .powerInfo {
+    max-width: 70px;
+  }
+}
+@media (max-height: 850px), (max-width: 1020px) {
+  .quest {
+    padding-block: 8px;
+    margin: 6px 0;
+  }
+  .missionPanel {
+    padding-block: 12px;
+  }
+  .brief {
+    margin-top: 10px;
+    padding: 10px;
+  }
+  .missionPanel > .row {
+    margin-bottom: 8px;
+  }
+}

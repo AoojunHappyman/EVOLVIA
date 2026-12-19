@@ -141,6 +141,7 @@ export interface ExperimentConfig extends V1 {
   runs: number
 }
 export interface SimulationStatus extends V1 {
+  mission?: import('./missions').MissionRun
   playing: boolean
   speed: number
   tick: number
@@ -149,6 +150,8 @@ export interface SimulationStatus extends V1 {
 export const speeds = [0.5, 1, 2, 5]
 export const hz = 30
 export type Action =
+  | { type: 'MISSION'; index: number }
+  | { type: 'ASSIST'; power: 'food' | 'cool' }
   | { type: 'REQUEST_BRAINS'; ids: string[]; request: number }
   | { type: 'REQUEST_LINEAGE'; id: string }
   | { type: 'START' | 'PAUSE' | 'STEP' | 'REQUEST_SNAPSHOT' }

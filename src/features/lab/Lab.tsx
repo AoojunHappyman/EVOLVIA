@@ -1,4 +1,5 @@
 import { genes, registry, type Gene } from '@/engine/genetics'
+import { useShallow } from 'zustand/react/shallow'
 import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import {
   SlidersHorizontal,
@@ -18,6 +19,7 @@ import {
   Grid2X2,
   Layers,
   Info,
+  Gamepad2,
 } from 'lucide-react'
 import { Controls } from '@/components/Controls'
 import { Inspector } from '@/components/Inspector'
@@ -36,6 +38,7 @@ import {
 import { speeds } from '@/engine/contracts'
 import { palette, ramp } from './cells'
 import { mountCanvas } from './render'
+import { MissionPanel, MissionBar, QuickBar, launch } from './Missions'
 function World() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => mountCanvas(ref.current!), [])
@@ -47,7 +50,7 @@ function World() {
   )
 }
 function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
-  const { playing, speed, tick, phase } = usePlayback(),
+  const { playing, speed, tick, phase, mission } = usePlayback(),
     z = useCamera((s) => s.zoom)
   return (
     <footer>
@@ -55,19 +58,22 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
         รอบที่ <b>{String(tick).padStart(6, '0')}</b>
       </code>
       <div className="group">
-        <button title="เริ่มโลกใหม่" onClick={reset}>
+        <button
+          title={mission ? 'เริ่มภารกิจใหม่' : 'เริ่มโลกใหม่'}
+          onClick={() => (mission ? launch(mission.index) : reset())}
+        >
           <RotateCcw />
         </button>
         <button
           className="primary play"
-          disabled={phase === 'EXTINCT' || phase === 'ERROR'}
+          disabled={mission?.finished || phase === 'EXTINCT' || phase === 'ERROR'}
           title={playing ? 'หยุดชั่วคราว' : 'เล่น'}
           onClick={() => command({ type: playing ? 'PAUSE' : 'START' })}
         >
           {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
         </button>
         <button
-          disabled={phase === 'EXTINCT' || phase === 'ERROR'}
+          disabled={mission?.finished || phase === 'EXTINCT' || phase === 'ERROR'}
           title="เดินหน้า 1 รอบ"
           onClick={() => command({ type: 'STEP' })}
         >
@@ -124,6 +130,13 @@ export default function Lab() {
     [right, R] = useState(() => innerWidth > 800),
     [full, F] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const run = usePlayback(useShallow((s) => s.mission))
+  const [settings, showSettings] = useState(false)
+  function openPlay() {
+    showSettings(false)
+    L(true)
+    if (innerWidth <= 1020) R(false)
+  }
   useLayoutEffect(() => {
     const narrow = matchMedia('(max-width: 1020px)'),
       mobile = matchMedia('(max-width: 800px)')
@@ -154,42 +167,67 @@ export default function Lab() {
         {left && (
           <aside className="left">
             <div className="row heading">
-              <h3>
-                <SlidersHorizontal />
-                ตั้งค่าโลก
-              </h3>
+              {run ? (
+                <h3>
+                  <Gamepad2 />
+                  {run.finished ? 'จบภารกิจ' : 'กำลังเล่นภารกิจ'}
+                </h3>
+              ) : (
+                <div className="modeTabs">
+                  <button aria-pressed={!settings} onClick={() => showSettings(false)}>
+                    <Gamepad2 />
+                    เล่น
+                  </button>
+                  <button aria-pressed={settings} onClick={() => showSettings(true)}>
+                    <SlidersHorizontal />
+                    ตั้งค่าโลก
+                  </button>
+                </div>
+              )}
               <button title="ซ่อนแผงควบคุม" onClick={() => L(false)}>
                 <PanelLeftClose />
               </button>
             </div>
-            <div className="worldSettings">
-              <Controls config={config} set={(c) => useWorld.setState(c)} />
-              <p className="note">
-                <Info size={15} />
-                อาหารเพิ่มและอุณหภูมิมีผลทันที การกลายพันธุ์กายภาพมีผลกับลูก ค่าอื่นใช้เมื่อเริ่มใหม่
-              </p>
-            </div>
-            {((
-              [
-                'controller',
-                'decisionHz',
-                'sharedBrain',
-                'brainScale',
-                'brainRate',
-                'brainStrength',
-                'variation',
-                'maxPopulation',
-                'shockTick',
-                'shockLoss',
-              ] as const
-            ).some((k) => active[k] !== config[k]) ||
-              active.seed !== config.seed ||
-              active.population !== config.population ||
-              active.abundance !== config.abundance) && (
-              <button className="primary applyWorld" onClick={reset}>
-                เริ่มโลกใหม่ด้วยค่านี้
-              </button>
+            {(!settings || run) && (
+              <MissionPanel
+                key={run?.index ?? 'free'}
+                close={() => {
+                  if (innerWidth <= 1020) L(false)
+                }}
+              />
             )}
+            {!run && settings && (
+              <div className="worldSettings">
+                <Controls config={config} set={(c) => useWorld.setState(c)} />
+                <p className="note">
+                  <Info size={15} />
+                  อาหารเพิ่มและอุณหภูมิมีผลทันที การกลายพันธุ์กายภาพมีผลกับลูก ค่าอื่นใช้เมื่อเริ่มใหม่
+                </p>
+              </div>
+            )}
+            {!run &&
+              settings &&
+              ((
+                [
+                  'controller',
+                  'decisionHz',
+                  'sharedBrain',
+                  'brainScale',
+                  'brainRate',
+                  'brainStrength',
+                  'variation',
+                  'maxPopulation',
+                  'shockTick',
+                  'shockLoss',
+                ] as const
+              ).some((k) => active[k] !== config[k]) ||
+                active.seed !== config.seed ||
+                active.population !== config.population ||
+                active.abundance !== config.abundance) && (
+                <button className="primary applyWorld" onClick={reset}>
+                  เริ่มโลกใหม่ด้วยค่านี้
+                </button>
+              )}
           </aside>
         )}
         <section className="world">
@@ -260,7 +298,7 @@ export default function Lab() {
               )}
             </div>
           </div>
-          {(error || phase === 'EXTINCT') && (
+          {(error || (!run && phase === 'EXTINCT')) && (
             <div className="worldMessage" role="alert">
               {error || 'ประชากรสูญพันธุ์แล้ว'}
               <button className="primary" onClick={reset}>
@@ -314,6 +352,8 @@ export default function Lab() {
           </aside>
         )}
       </div>
+      {!error &&
+        (run ? <MissionBar run={run} open={openPlay} /> : !left && <QuickBar open={openPlay} />)}
       <Toolbar
         full={full}
         toggle={() =>

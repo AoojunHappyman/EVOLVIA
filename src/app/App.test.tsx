@@ -1,7 +1,7 @@
 import { Runtime } from '@/engine/protocol'
 import type { SimulationCommand, SimulationResponse } from '@/engine/contracts'
 import { batch, type Batch } from '@/engine/experiments'
-import { useFrame } from '@/state'
+import { useFrame, useRecords } from '@/state'
 import { collect } from '@/engine/metrics'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -103,6 +103,7 @@ describe('workspace', () => {
   })
   it('clamps numeric configuration and resets defaults', () => {
     mount()
+    fireEvent.click(screen.getByText('ตั้งค่าโลก'))
     fireEvent.blur(screen.getByLabelText('ประชากรเริ่มต้น'), { target: { value: '9999' } })
     expect(useWorld.getState().population).toBe(1000)
     fireEvent.click(screen.getByText('คืนค่าเริ่มต้น'))
@@ -118,6 +119,7 @@ describe('world configuration', () => {
 })
 it('controls new births and visualization', () => {
   mount()
+  fireEvent.click(screen.getByText('ตั้งค่าโลก'))
   fireEvent.change(screen.getByLabelText('สีสิ่งมีชีวิต'), { target: { value: 'speed' } })
   expect(usePrefs.getState().color).toBe('speed')
   fireEvent.change(screen.getByLabelText('แถบเลื่อนอัตราการกลายพันธุ์'), { target: { value: '0' } })
@@ -163,9 +165,57 @@ it('renders actual histogram counts', async () => {
   expect(await screen.findByText('ลูก / 100 วินาทีชีวิต')).toBeTruthy()
   expect(document.querySelectorAll('.matrix progress[value="100"]')).toHaveLength(2)
 })
+it('plays a mission, saves the best score, advances and returns to the original settings', () => {
+  const rt = new Runtime((data) => port.onmessage?.({ data }))
+  const port = {
+    onmessage: undefined as undefined | ((e: { data: SimulationResponse }) => void),
+    postMessage: (msg: SimulationCommand) => rt.handle(msg),
+    terminate,
+  }
+  vi.stubGlobal(
+    'Worker',
+    class {
+      constructor() {
+        return port
+      }
+    },
+  )
+  const custom = { ...defaults, temperature: 32 }
+  useWorld.setState(custom)
+  mount()
+  fireEvent.click(screen.getByText('เริ่มภารกิจ'))
+  expect(screen.queryByText('ตั้งค่าโลก')).toBeNull()
+  fireEvent.click(screen.getByText(/โปรยอาหาร \+80/))
+  expect(screen.getByText('×1')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('ความเร็วในการเล่น'), { target: { value: '5' } })
+  act(() => {
+    for (let i = 0; i < 40; i++) rt.advance(100)
+  })
+  expect(screen.getByText(/ผ่านภารกิจ/)).toBeTruthy()
+  const best = useRecords.getState().best[0]
+  expect(JSON.parse(localStorage.getItem('evolvia.missions.v1')!).state.best[0]).toBe(best)
+  fireEvent.click(screen.getByText('เล่นซ้ำ'))
+  act(() => {
+    for (let i = 0; i < 40; i++) rt.advance(100)
+  })
+  expect(usePlayback.getState().metrics.births).toBeLessThan(best)
+  expect(useRecords.getState().best[0]).toBe(best)
+  fireEvent.click(screen.getByText('ด่านถัดไป'))
+  expect(screen.getByText('ลดร้อน 15 วิ')).toBeTruthy()
+  expect(screen.getByText(/ที่ 56°C/)).toBeTruthy()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
+  fireEvent.click(screen.getByText('กลับไปเล่นอิสระ'))
+  expect(usePlayback.getState().mission?.index).toBe(1)
+  fireEvent.click(screen.getByText('กลับไปเล่นอิสระ'))
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(usePlayback.getState().mission).toBeUndefined()
+  expect(useFrame.getState().active).toEqual(custom)
+  act(() => useWorld.setState(defaults))
+})
 it('stages neural settings without altering the active world', () => {
   useFrame.setState({ active: defaults })
   mount()
+  fireEvent.click(screen.getByText('ตั้งค่าโลก'))
   fireEvent.change(screen.getByLabelText(/ตัวควบคุม · เริ่มโลกใหม่/), { target: { value: 'neural' } })
   fireEvent.change(screen.getByLabelText(/โอกาสกลายพันธุ์ต่อค่า/), { target: { value: '0' } })
   expect(useWorld.getState().brainRate).toBe(0)

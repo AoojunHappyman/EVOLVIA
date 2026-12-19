@@ -30,7 +30,8 @@ export const routes = [
 ] as const
 export default function App() {
   const [open, set] = useState(false),
-    phase = usePlayback((s) => s.phase)
+    phase = usePlayback((s) => s.phase),
+    finished = usePlayback((s) => s.mission?.finished)
   const path = useLocation().pathname
   useEffect(connect, [])
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function App() {
         </span>
         <span className={'status ' + (phase === 'RUNNING' ? 'running' : '')}>
           <b />
-          {phases[phase]}
+          {finished && phase !== 'ERROR' ? 'จบภารกิจ' : phases[phase]}
         </span>
         <i />
         <NavLink to="/settings" title="ตั้งค่า">
