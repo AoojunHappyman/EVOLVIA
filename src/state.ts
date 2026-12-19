@@ -64,9 +64,10 @@ export function select(id: string) {
 export const home = { zoom: 1, x: 0, y: 0 }
 export const useCamera = create(() => home)
 export function zoom(delta: number) {
-  useCamera.setState((c) => ({
-    zoom: Math.min(4, Math.max(0.5, Math.round((c.zoom + delta) * 10) / 10)),
-  }))
+  useCamera.setState((c) => {
+    const zoom = Math.min(4, Math.max(0.5, Math.round((c.zoom + delta) * 100) / 100))
+    return { zoom, x: (c.x * zoom) / c.zoom, y: (c.y * zoom) / c.zoom }
+  })
 }
 const empty: WorldSnapshot = { version: 1, tick: 0, organisms: [], food: [] }
 const initial: SimulationStatus = { version: 1, phase: 'READY', speed: 1, tick: 0, playing: false }

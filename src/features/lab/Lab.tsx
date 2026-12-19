@@ -45,7 +45,7 @@ function World() {
   return (
     <canvas
       ref={ref}
-      aria-label="โลกจำลอง ลากเพื่อเลื่อนมุมมอง หมุนล้อเมาส์เพื่อซูม คลิกเพื่อดูรายละเอียด หากใช้แป้นพิมพ์ ให้เลือกสิ่งมีชีวิตจากหน้าสำรวจสิ่งมีชีวิต"
+      aria-label="โลกจำลอง ลากเพื่อเลื่อนมุมมอง หมุนล้อเมาส์หรือจีบสองนิ้วเพื่อซูม แตะเซลล์เพื่อดูรายละเอียด หากใช้แป้นพิมพ์ ให้เลือกสิ่งมีชีวิตจากหน้าสำรวจสิ่งมีชีวิต"
     />
   )
 }
@@ -130,6 +130,28 @@ export default function Lab() {
     [right, R] = useState(() => innerWidth > 800),
     [full, F] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const panels = useRef<{ left: boolean; right: boolean; width: number } | null>(null)
+  function restorePanels() {
+    const saved = panels.current
+    if (!saved) return
+    panels.current = null
+    F(false)
+    L(saved.width === innerWidth ? saved.left : innerWidth > 1020)
+    R(saved.width === innerWidth ? saved.right : innerWidth > 800)
+  }
+  function toggleFull() {
+    if (full) {
+      if (document.fullscreenElement) void document.exitFullscreen()
+      else restorePanels()
+      return
+    }
+    panels.current = { left, right, width: innerWidth }
+    L(false)
+    R(false)
+    F(true)
+    // Keep the edge-to-edge layout on mobile browsers without native fullscreen.
+    if (document.fullscreenEnabled) void root.current?.requestFullscreen().catch(() => {})
+  }
   const run = usePlayback(useShallow((s) => s.mission))
   const [settings, showSettings] = useState(false)
   function openPlay() {
@@ -141,12 +163,19 @@ export default function Lab() {
     const narrow = matchMedia('(max-width: 1020px)'),
       mobile = matchMedia('(max-width: 800px)')
     function resize() {
+      if (panels.current) return
       L(!narrow.matches)
       R(!mobile.matches)
     }
     narrow.addEventListener('change', resize)
     mobile.addEventListener('change', resize)
-    const sync = () => F(document.fullscreenElement === root.current)
+    const sync = () => {
+      if (!document.fullscreenElement) restorePanels()
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement) restorePanels()
+    }
+    document.addEventListener('keydown', escape)
     document.addEventListener('fullscreenchange', sync)
     const off = useSelection.subscribe((s, prev) => {
       if (s.id && (s.id !== prev.id || s.final !== prev.final)) {
@@ -158,11 +187,12 @@ export default function Lab() {
       narrow.removeEventListener('change', resize)
       mobile.removeEventListener('change', resize)
       off()
+      document.removeEventListener('keydown', escape)
       document.removeEventListener('fullscreenchange', sync)
     }
   }, [])
   return (
-    <div className="lab" ref={root}>
+    <div className={full ? 'lab cinema' : 'lab'} ref={root}>
       <div className="workspace">
         {left && (
           <aside className="left">
@@ -353,13 +383,12 @@ export default function Lab() {
         )}
       </div>
       {!error &&
-        (run ? <MissionBar run={run} open={openPlay} /> : !left && <QuickBar open={openPlay} />)}
-      <Toolbar
-        full={full}
-        toggle={() =>
-          document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen()
-        }
-      />
+        (run ? (
+          <MissionBar run={run} open={openPlay} />
+        ) : (
+          !left && !full && <QuickBar open={openPlay} />
+        ))}
+      <Toolbar full={full} toggle={toggleFull} />
     </div>
   )
 }

@@ -73,6 +73,11 @@ main {
   height: 100%;
   background: var(--bg);
 }
+.lab.cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
 .row,
 footer {
   justify-content: space-between;
@@ -426,10 +431,12 @@ canvas {
 .topOverlay span,
 .bottomOverlay .legend,
 .bottomOverlay code {
-  background: #061315e8;
-  box-shadow: 0 3px 12px #04121540;
-  border: 1px solid #92ccb633;
-  border-radius: 6px;
+  background: #06121eed;
+  box-shadow:
+    0 4px 15px #01081666,
+    inset 0 1px #afffed10;
+  border: 1px solid #a6e8e43d;
+  border-radius: 10px;
   font-size: 12px;
   padding: 8px 11px;
 }
@@ -906,7 +913,9 @@ button:disabled {
   pointer-events: auto;
   width: clamp(85px, 11vw, 140px);
   font-size: 12px;
-  background: var(--panel);
+  background: #06121eed;
+  border: 1px solid #a6e8e43d;
+  border-radius: 10px;
 }
 .bottomOverlay .legend {
   flex-wrap: wrap;

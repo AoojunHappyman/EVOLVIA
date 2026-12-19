@@ -77,6 +77,17 @@ describe('workspace', () => {
     view.unmount()
     expect(terminate).toHaveBeenCalled()
   })
+  it('temporarily hides panels in the immersive layout and restores custom visibility on Escape', () => {
+    mount()
+    fireEvent.click(screen.getByTitle('ซ่อนแผงข้อมูล'))
+    fireEvent.click(screen.getByTitle('เต็มจอ'))
+    expect(document.querySelector('.lab.cinema')).toBeTruthy()
+    expect(document.querySelectorAll('aside')).toHaveLength(0)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(document.querySelector('.lab.cinema')).toBeNull()
+    expect(document.querySelector('aside.left')).toBeTruthy()
+    expect(document.querySelector('aside.right')).toBeNull()
+  })
   it('selects a shared organism and shows traits', () => {
     usePlayback.setState({ snapshot: new Engine(defaults).snapshot() })
     mount('/organisms')

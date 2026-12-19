@@ -75,19 +75,21 @@ function light(
 }
 function body(color: string, shape: number) {
   return texture(192, (c) => {
+    c.scale(1.03, 0.96 - shape * 0.086)
     dot(
       c,
       0,
       0,
       1.98,
       light(c, 0, 0, 1.98, [
-        [0, color + '68'],
-        [0.48, color + '38'],
-        [0.69, color + '12'],
+        [0, '#020616e6'],
+        [0.47, '#071325f2'],
+        [0.54, '#071325b3'],
+        [0.63, color + '51'],
         [1, color + '00'],
       ]),
     )
-    c.scale(1.06, 0.94 - shape * 0.105)
+    c.scale(1.03, 0.98 - shape * 0.027)
     c.beginPath()
     for (let i = 0; i < 72; i++) {
       const a = (tau * i) / 72
@@ -98,27 +100,27 @@ function body(color: string, shape: number) {
     c.fillStyle = '#062028'
     c.fill()
     c.fillStyle = light(c, 0.08, -0.08, 1.18, [
-      [0, color + '63'],
-      [0.47, color + '24'],
-      [0.69, color + '40'],
-      [0.9, color + 'a5'],
+      [0, color + '68'],
+      [0.47, color + '39'],
+      [0.69, color + '49'],
+      [0.9, color + 'c6'],
       [1, color + 'd9'],
     ])
     c.fill()
-    c.lineWidth = 0.091
+    c.lineWidth = 0.115
     c.strokeStyle = color
     c.stroke()
-    c.save()
-    c.scale(0.86, 0.86)
-    c.lineWidth = 0.026
-    c.strokeStyle = color + 'ab'
-    c.stroke()
-    c.restore()
     // Front highlight and cytoplasmic granules.
     c.beginPath()
     c.arc(0.04, 0, 0.96, -1.18, -0.23)
-    c.strokeStyle = '#edffffbb'
-    c.lineWidth = 0.048
+    c.strokeStyle = '#edffffed'
+    c.lineWidth = 0.078
+    c.stroke()
+    c.beginPath()
+    c.arc(0.04, 0, 0.8, 0.25, 1.17)
+    c.arc(-0.04, 0, 0.8, 1.17, 2.62)
+    c.strokeStyle = color + 'ac'
+    c.lineWidth = 0.03
     c.stroke()
     for (let i = 0; i < 15; i++) {
       const a = i * 2.4 + shape,
@@ -154,12 +156,34 @@ function body(color: string, shape: number) {
         [1, color + 'aa'],
       ]),
     )
-    dot(c, 0.23, -0.09, 0.086, '#efffff')
+    dot(c, 0.23, -0.09, 0.11, '#efffff')
     dot(c, -0.44, 0.14, 0.115, color + 'bd')
   })
 }
 export function makeCells() {
   const sprites = new Map<string, HTMLCanvasElement[]>()
+  const wakes = new Map<string, HTMLCanvasElement>()
+  function wake(color: string) {
+    let wake = wakes.get(color)
+    if (!wake) {
+      wake = texture(64, (c) => {
+        c.scale(1, 0.62)
+        dot(
+          c,
+          0,
+          0,
+          2,
+          light(c, 0, 0, 2, [
+            [0, color + '6c'],
+            [0.45, color + '2d'],
+            [1, color + '00'],
+          ]),
+        )
+      })
+      wakes.set(color, wake)
+    }
+    return wake
+  }
   const food = texture(40, (c) =>
     dot(
       c,
@@ -168,10 +192,11 @@ export function makeCells() {
       2,
       light(c, 0, 0, 2, [
         [0, '#f3ffc4'],
-        [0.16, '#c6ff7e'],
-        [0.26, '#9df943'],
-        [0.31, '#9cf95270'],
-        [0.56, '#91fc4927'],
+        [0.17, '#deff8e'],
+        [0.26, '#a5ff49'],
+        [0.32, '#354729da'],
+        [0.45, '#a9ff475c'],
+        [0.66, '#91fc4927'],
         [1, '#74eb2d00'],
       ]),
     ),
@@ -192,7 +217,7 @@ export function makeCells() {
     }
     return levels[diameter < 32 ? 0 : diameter < 65 ? 1 : 2]
   }
-  return { sprite, food }
+  return { sprite, food, wake }
 }
 export function flagellum(
   c: CanvasRenderingContext2D,
@@ -201,10 +226,11 @@ export function flagellum(
   time: number,
   color: string,
 ) {
-  const a = time * 5 + o.genome.size * 7
-  const bend = Math.sin(a) * s * 0.47
-  c.lineWidth = s * 0.075
-  c.strokeStyle = color + 'bc'
+  const a = time * (4 + o.genome.speed * 0.035) + o.genome.size * 7
+  const bend = Math.sin(a) * s * 0.64
+  c.lineCap = 'round'
+  c.lineWidth = s * 0.094
+  c.strokeStyle = color + 'ce'
   c.beginPath()
   c.moveTo(-0.86 * s, 0)
   c.bezierCurveTo(-1.64 * s, bend, -1.93 * s, -bend * 1.7, -2.87 * s, Math.cos(a) * s * 0.42)
