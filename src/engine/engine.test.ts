@@ -4,7 +4,7 @@ import { defaults } from './config'
 import { collect } from './metrics'
 import { expense } from './behavior'
 import { hz } from './contracts'
-const bare = { ...defaults, population: 1, abundance: 0, regeneration: 0 }
+const bare = { ...defaults, mutation: 0, population: 1, abundance: 0, regeneration: 0 }
 function run(e: Engine, n: number) {
   for (let i = 0; i < n; i++) e.step()
   return e
@@ -89,7 +89,7 @@ it('requires maturity, energy and cooldown and transfers a clonal budget', () =>
   e.step()
   const child = e.organisms[1]
   expect(child.parentIds).toEqual([p.id])
-  expect(child.generation).toBe(2)
+  expect(child.generation).toBe(1)
   expect(child.genome).toEqual(p.genome)
   expect(child.id).not.toBe(p.id)
   expect(child.energy + p.energy).toBeLessThan(p.maxEnergy)

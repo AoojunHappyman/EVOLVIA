@@ -120,11 +120,16 @@ export class Runtime {
     }
     switch (c.type) {
       case 'REQUEST_LINEAGE':
-        this.send({ type: 'LINEAGE', id: c.id, path: e.lineage.trace(c.id) })
+        this.send({
+          type: 'LINEAGE',
+          id: c.id,
+          path: e.lineage.trace(c.id).slice(0, 81),
+          ...e.lineage.descend(c.id),
+        })
         return
       case 'UPDATE_CONFIG':
-        e.config.temperature = c.config.temperature
-        e.config.regeneration = c.config.regeneration
+        e.update(c.config)
+        this.flush(false, true)
         return
       case 'SET_SPEED':
         this.status.speed = c.speed

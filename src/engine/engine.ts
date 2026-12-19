@@ -1,3 +1,4 @@
+import { inherit, type MutationRecord } from './genetics'
 import {
   hz,
   type Organism,
@@ -24,7 +25,14 @@ export class Engine {
   neighbors: SpatialGrid<Organism>
   resources: SpatialGrid<FoodResource>
   births = 0
-  causes = { OLD_AGE: 0, STARVATION: 0 }
+  mutations = 0
+  records: MutationRecord[] = []
+  life = 0
+  reproducers = 0
+  absorbed = 0
+  spent = 0
+  private living = new Map<string, Organism>()
+  causes = { BOTTLENECK: 0, OLD_AGE: 0, STARVATION: 0 }
   events: SimulationEvent[] = []
   readonly lineage = new Lineage()
   private rng: ReturnType<typeof streams>
@@ -48,16 +56,7 @@ export class Engine {
     const r = this.rng.organism(serial)
     const position = p ?? this.world.spawn(r)
     const trait = this.rng.genetics(serial)
-    const genome = parent
-      ? { ...parent.genome }
-      : {
-          version: 1 as const,
-          speed: 42 + trait() * 38,
-          vision: 85 + trait() * 85,
-          metabolism: 0.64 + trait() * 0.5,
-          size: 11 + trait() * 10,
-          capacity: 90 + Math.floor(trait() * 31),
-        }
+    const { genome, changes } = inherit(this.config, trait, parent?.genome)
     const energy = parent
       ? Math.min(parent.maxEnergy * this.config.transfer, genome.capacity)
       : genome.capacity * (0.52 + r() * 0.26)
@@ -66,7 +65,15 @@ export class Engine {
       id: 'ORG-' + serial,
       ...position,
       parentIds: parent ? [parent.id] : [],
-      generation: parent ? parent.generation + 1 : 1,
+      generation: parent ? parent.generation + 1 : 0,
+      founder: parent?.founder ?? 'ORG-' + serial,
+      changes,
+      children: 0,
+      surviving: 0,
+      meals: 0,
+      spent: 0,
+      absorbed: 0,
+      exposure: 0,
       birthTick: this.tick,
       age: 0,
       velocity: { x: 0, y: 0 },
@@ -78,20 +85,38 @@ export class Engine {
       alive: true,
       reproductionCooldown: 0,
     }
+    this.living.set(o.id, o)
     this.lineage.birth(o)
     this.organisms.push(o)
     this.neighbors.put(o)
     if (parent) {
+      if (!parent.children) {
+        this.reproducers++
+        parent.firstBirth = parent.age
+      }
+      parent.children++
+      parent.surviving++
+      for (const change of changes) {
+        this.mutations++
+        this.records.push({
+          ...change,
+          organismId: o.id,
+          parentIds: o.parentIds,
+          tick: this.tick,
+          generation: o.generation,
+        })
+      }
+      if (this.records.length > 2000) this.records.splice(0, 500)
       parent.energy -= energy
       parent.reproductionCooldown = this.config.cooldown * hz
       this.births++
       this.log('ORGANISM_REPRODUCED', parent.id)
-      this.log('ORGANISM_BORN', o.id)
+      this.log('ORGANISM_BORN', o.id, undefined, changes.map((c) => c.gene).join(', '))
     }
   }
-  log(type: SimulationEvent['type'], id?: string, final?: Organism) {
+  log(type: SimulationEvent['type'], id?: string, final?: Organism, detail?: string) {
     if (this.events.length >= 10000) this.events.splice(0, 1000)
-    this.events.push({ version: 1, tick: this.tick, type, id, final })
+    this.events.push({ version: 1, tick: this.tick, type, id, final, detail })
   }
   private grow() {
     if (this.food.size >= this.config.maxFood) return
@@ -151,6 +176,10 @@ export class Engine {
     o.behavior = 'RESTING'
   }
   private die(o: Organism, cause: Death) {
+    this.living.delete(o.id)
+    const parent = this.living.get(o.parentIds[0])
+    if (parent) parent.surviving--
+    this.life += o.age / hz
     o.alive = false
     o.behavior = 'DEAD'
     o.cause = cause
@@ -197,7 +226,14 @@ export class Engine {
       o.target = undefined
       if (behavior === 'EATING') {
         if (food && food.quantity > 0 && distance2(o, food) <= (o.genome.size + 5) ** 2) {
-          o.energy = Math.min(o.maxEnergy, o.energy + food.energy)
+          const gain = Math.min(
+            o.maxEnergy - o.energy,
+            food.energy * (0.55 + 0.5 * o.genome.metabolism),
+          )
+          o.meals++
+          o.absorbed += gain
+          this.absorbed += gain
+          o.energy += gain
           if (--food.quantity === 0) {
             this.resources.remove(food)
             this.food.delete(food.id)
@@ -210,8 +246,31 @@ export class Engine {
         if (behavior === 'SEEKING_FOOD' && food) o.target = { x: food.x, y: food.y }
         this.move(o, terrain[land].pace, o.target)
       }
-      o.energy = Math.max(0, o.energy - expense(o, this.config, land) / hz)
+      const cost = Math.min(o.energy, expense(o, this.config, land) / hz)
+      o.spent += cost
+      this.spent += cost
+      o.energy -= cost
+      o.exposure += Math.abs(this.config.temperature - 24) / hz
       if (!o.energy) this.die(o, 'STARVATION')
+    }
+  }
+  update({ temperature, regeneration, mutation, strength }: WorldConfig) {
+    const changes = { temperature, regeneration, mutation, strength }
+    if (Object.entries(changes).some(([k, v]) => this.config[k as keyof WorldConfig] !== v)) {
+      Object.assign(this.config, changes)
+      this.log(
+        'ENVIRONMENT',
+        undefined,
+        undefined,
+        temperature +
+          ' °C · อาหาร ' +
+          regeneration +
+          '/วิ · กลายพันธุ์ ' +
+          mutation +
+          '% × ' +
+          strength +
+          '%',
+      )
     }
   }
   step() {
@@ -223,6 +282,13 @@ export class Engine {
       this.grow()
     }
     this.resolve()
+    if (this.tick === this.config.shockTick) {
+      const rank = (o: Organism) => this.rng.priority(Number(o.id.slice(4)), this.tick + 12345)
+      const pool = this.organisms.filter((o) => o.alive).sort((a, b) => rank(a) - rank(b))
+      const loss = Math.round((pool.length * this.config.shockLoss) / 100)
+      for (const o of pool.slice(0, loss)) this.die(o, 'BOTTLENECK')
+      this.log('ENVIRONMENT', undefined, undefined, 'คอขวด ลดลง ' + loss + ' ตัว')
+    }
     this.organisms = this.organisms.filter((o) => o.alive)
     if (!this.organisms.length) this.log('POPULATION_EXTINCT')
   }

@@ -22,8 +22,13 @@ export const rules: BehaviorController = {
 export function expense(o: Organism, c: WorldConfig, land: Land) {
   const { x, y } = o.velocity
   return (
-    (o.genome.metabolism + 0.032 * o.genome.size + (x * x + y * y) * c.activityCost) *
+    (o.genome.metabolism +
+      0.022 * o.genome.size +
+      0.001 * o.genome.vision +
+      0.001 * o.genome.capacity +
+      0.25 * o.genome.tolerance +
+      (x * x + y * y) * c.activityCost) *
       terrain[land].cost +
-    0.045 * Math.abs(c.temperature - 24)
+    0.045 * (1 - 0.85 * o.genome.tolerance) * Math.abs(c.temperature - 24)
   )
 }

@@ -1,3 +1,14 @@
+import { registry, type Gene } from '@/engine/genetics'
+export const ramp = [
+  '#8886ff',
+  '#609dff',
+  '#39d9ff',
+  '#37efc5',
+  '#a1f56a',
+  '#ffdd62',
+  '#ff9951',
+  '#ff547c',
+]
 import type { Organism } from '@/engine/contracts'
 
 const tau = Math.PI * 2
@@ -8,7 +19,15 @@ export const palette = {
   active: '#ffc25e',
   low: '#ff728e',
 }
-export function tint(o: Organism) {
+export function tint(o: Organism, mode = 'behavior') {
+  if (mode === 'founder') return ramp[Number(o.founder.slice(4)) % 8]
+  if (mode === 'generation') return ramp[Math.min(7, o.generation)]
+  const k = mode as Gene,
+    g = registry[k]
+  if (mode === 'energy' || Object.hasOwn(registry, k)) {
+    const v = mode === 'energy' ? o.energy / o.maxEnergy : (o.genome[k] - g.min) / g.scale
+    return ramp[Math.min(7, Math.floor(v * 8))]
+  }
   if (o.energy < o.maxEnergy * 0.25) return palette.low
   switch (o.behavior) {
     case 'SEEKING_FOOD':

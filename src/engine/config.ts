@@ -4,7 +4,11 @@ export const defaults: WorldConfig = {
   population: 100,
   abundance: 75,
   regeneration: 8,
-  mutation: 0,
+  mutation: 5,
+  strength: 10,
+  variation: 100,
+  shockTick: 0,
+  shockLoss: 50,
   temperature: 24,
   seed: 48291,
   width: 2400,
@@ -31,7 +35,7 @@ export const bounds = {
   population: [1, 1000],
   abundance: [0, 100],
   regeneration: [0, 50],
-  mutation: [0, 0],
+  mutation: [0, 100],
   temperature: [-20, 60],
   seed: [0, 999999999],
 }
@@ -44,6 +48,10 @@ export function valid(c: WorldConfig) {
   return (
     c?.version === 1 &&
     fields.every((k) => integer(c[k], bounds[k][0], bounds[k][1])) &&
+    integer(c.strength, 0, 100) &&
+    integer(c.variation, 0, 100) &&
+    integer(c.shockTick, 0, 1000000) &&
+    integer(c.shockLoss, 0, 100) &&
     integer(c.width, 400, 12000) &&
     integer(c.height, 400, 12000) &&
     integer(c.cellSize, 20, 1000) &&

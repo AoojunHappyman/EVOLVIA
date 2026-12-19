@@ -1,3 +1,4 @@
+import type { Change, stats } from './genetics'
 export interface V1 {
   version: 1
 }
@@ -6,6 +7,10 @@ export interface WorldConfig extends V1 {
   abundance: number
   regeneration: number
   mutation: number
+  strength: number
+  variation: number
+  shockTick: number
+  shockLoss: number
   temperature: number
   seed: number
   width: number
@@ -28,16 +33,26 @@ export interface Genome extends V1 {
   readonly vision: number
   readonly metabolism: number
   readonly size: number
+  readonly tolerance: number
   readonly capacity: number
 }
 export type Behavior = 'WANDERING' | 'SEEKING_FOOD' | 'EATING' | 'RESTING' | 'REPRODUCING' | 'DEAD'
-export type Death = 'STARVATION' | 'OLD_AGE'
+export type Death = 'STARVATION' | 'OLD_AGE' | 'BOTTLENECK'
 export interface Organism extends V1, Point {
   id: string
   parentIds: string[]
   generation: number
   birthTick: number
   age: number
+  founder: string
+  changes: Change[]
+  children: number
+  surviving: number
+  meals: number
+  spent: number
+  absorbed: number
+  exposure: number
+  firstBirth?: number
   velocity: Point
   heading: number
   energy: number
@@ -71,7 +86,13 @@ export interface WorldSnapshot extends V1 {
   organisms: Organism[]
   food: FoodResource[]
 }
-export interface SimulationMetrics extends V1 {
+export interface SimulationMetrics extends V1, ReturnType<typeof stats> {
+  mutations: number
+  frequency: number
+  meanGeneration: number
+  temperature: number
+  regeneration: number
+  success: number
   tick: number
   elapsed: number
   population: number
@@ -90,6 +111,7 @@ export interface SimulationMetrics extends V1 {
 export interface SimulationEvent extends V1 {
   tick: number
   type:
+    | 'ENVIRONMENT'
     | 'ORGANISM_BORN'
     | 'ORGANISM_DIED'
     | 'ORGANISM_REPRODUCED'
@@ -98,6 +120,7 @@ export interface SimulationEvent extends V1 {
     | 'SIMULATION_RESET'
     | 'POPULATION_EXTINCT'
   id?: string
+  detail?: string
   final?: Organism
 }
 export interface ExperimentConfig extends V1 {
@@ -123,7 +146,13 @@ export type Action =
 export type Envelope = V1 & { epoch: number }
 export type SimulationCommand = Envelope & Action
 export type Reply =
-  | { type: 'LINEAGE'; id: string; path: LineageRecord[] }
+  | {
+      type: 'LINEAGE'
+      id: string
+      path: LineageRecord[]
+      descendants: LineageRecord[]
+      count: number
+    }
   | { type: 'READY'; config: WorldConfig }
   | { type: 'ERROR'; message: string }
   | { type: 'STATUS'; status: SimulationStatus }

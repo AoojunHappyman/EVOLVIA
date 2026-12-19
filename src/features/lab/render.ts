@@ -42,7 +42,7 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
     if (!w || !h) return
     cells ??= makeCells()
     const { active, snapshot: latest } = useFrame.getState()
-    const { grid, reduced, debug } = usePrefs.getState()
+    const { grid, reduced, debug, color: mode } = usePrefs.getState()
     const { id, follow } = useSelection.getState()
     const { playing, speed } = usePlayback.getState()
     const animate = !reduced && !media.matches
@@ -144,7 +144,7 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
       }
       const radius = o.genome.size * scale
       c.rotate(Math.atan2(Math.sin(angle) * v, Math.cos(angle) * u))
-      const color = tint(o)
+      const color = tint(o, mode)
       const shape = o.genome.speed > 67 ? 2 : o.genome.speed > 54 ? 1 : 0
       const sprite = cells.sprite(color, shape, 2 * radius * z * d)
       if (!previous.has(o.id) && smooth) c.globalAlpha = t

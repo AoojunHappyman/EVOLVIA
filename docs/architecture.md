@@ -2,7 +2,7 @@
 
 ## Data flow
 
-App owns a single module worker across seven React Router routes. Controls send commands through the adapter in `src/state.ts`. The worker calls Runtime, which owns the clock and Engine. The engine depends only on TypeScript modules. Browser timers, DOM calls and React stay outside the model.
+App owns a persistent simulation worker across seven React Router routes. Controls send commands through the adapter in `src/state.ts`. The worker calls Runtime, which owns the clock and Engine. The engine depends only on TypeScript modules. Browser timers, DOM calls and React stay outside the model.
 
 | Owner                  | Responsibility                                                                                |
 | ---------------------- | --------------------------------------------------------------------------------------------- |
@@ -16,7 +16,7 @@ App owns a single module worker across seven React Router routes. Controls send 
 | usePrefs and useDrafts | Local storage for preferences and independent draft configurations                            |
 | Canvas mount           | Cached terrain, previous positions, interpolation, displayed hit areas and gestures           |
 
-Worker messages are structured clones. A single entity snapshot reference feeds canvas. Explorer and inspector receive a sampled reference at most every 250 ms during continuous playback, with final refresh on pause. The explorer renders 15 rows per page. React never advances physics. Death events retain the selected organism even after removal from the living set. The worker separately tracks one lineage record per founder or birth for this run. A request for a selected ID returns its ancestry and direct child IDs. Reset and reload clear this registry. The adapter holds at most 1,000 events and indexes recently deceased specimens for clicks on delayed UI rows.
+Worker messages are structured clones. A single entity snapshot reference feeds canvas. Explorer and inspector receive a sampled reference at most every 250 ms during continuous playback, with final refresh on pause. The explorer renders 15 rows per page. React never advances physics. Death events retain the selected organism even after removal from the living set. The worker separately tracks the living population and up to 5,000 deceased lineage records. A request for a selected ID returns its ancestry and direct child IDs. Reset and reload clear this registry. The adapter holds at most 1,000 events and indexes recently deceased specimens for clicks on delayed UI rows.
 
 ## Rendering
 
@@ -29,3 +29,9 @@ High quality caps backing resolution at twice CSS resolution. Reduced motion dis
 The [worker protocol](simulation-engine.md) carries typed versioned messages. The controller interface accepts a local observation and returns an action. Keep inheritance changes in offspring creation and future policy inference behind that interface. Profile clone costs before introducing packed buffers.
 
 A future FastAPI service could validate versioned drafts, assign run IDs and persist metadata and snapshots in PostgreSQL. Existing local drafts require migration before execution if fields are missing. A future static host should serve index.html for client-side routes.
+
+## Genetics and experiments
+
+The Engine calls genetics.inherit only at creation. A domain-separated stream keyed by serial isolates births. Observer statistics are computed once per sample inside the worker and reused by the charts. Initial distributions survive the rolling window. Trait coloring selects from eight cached colors, with founder ID modulo eight deliberately grouping unrelated lines. Use the inspector for exact ancestry.
+
+Runner creates a disposable module worker for a validated Batch and ignores replies from any previous instance or ID. Progress is emitted every 300 simulated ticks. Cancellation and navigation terminate that worker. Neither path touches live playback. Both use Engine.step and collect. The Node benchmark loads the same TypeScript modules via Vite. See [methodology](experiment-methodology.md).

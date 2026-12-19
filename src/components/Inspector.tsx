@@ -1,3 +1,67 @@
+import { useState, type ReactNode } from 'react'
+import { genes, registry } from '@/engine/genetics'
+import { command } from '@/state'
+function Tree() {
+  const { id, path, descendants, count } = useSelection()
+  const [focus, F] = useState(id),
+    [scale, Z] = useState(1),
+    [down, D] = useState(false)
+  const nodes = down ? [...path.slice(0, 1), ...descendants] : path.slice(0, 80).reverse()
+  const selected = nodes.find((a) => a.id === focus) ?? path[0]
+  if (!selected) return <p>ไม่มีประวัติในช่วงที่เก็บไว้</p>
+  const children = new Map<string, typeof nodes>()
+  for (const n of nodes) {
+    const pid = n.parentIds[0]
+    if (!children.has(pid)) children.set(pid, [])
+    children.get(pid)!.push(n)
+  }
+  function branch(a: (typeof nodes)[number]): ReactNode {
+    return (
+      <li key={a.id}>
+        <button aria-pressed={a.id === selected?.id} onClick={() => F(a.id)}>
+          {a.id} · รุ่น {a.generation}
+        </button>
+        {children.has(a.id) && <ul>{children.get(a.id)!.map(branch)}</ul>}
+      </li>
+    )
+  }
+  return (
+    <details className="evo">
+      <summary>ผังสายเลือด · ลูกหลานที่พบ {count}</summary>
+      <div className="row">
+        <button onClick={() => D(!down)}>{down ? 'ดูบรรพบุรุษ' : 'ดูลูกหลาน'}</button>
+        <button onClick={() => Z(Math.max(0.6, scale - 0.2))}>−</button>
+        <button onClick={() => Z(Math.min(2, scale + 0.2))}>+</button>
+        <button onClick={() => command({ type: 'REQUEST_LINEAGE', id })}>รีเฟรช</button>
+      </div>
+      <div
+        className="tree"
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && e.target === e.currentTarget)
+            e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId))
+            e.currentTarget.scrollBy(-e.movementX, -e.movementY)
+        }}
+      >
+        <ul style={{ zoom: scale, width: 'max-content' }}>{branch(nodes[0])}</ul>
+      </div>
+      {(count > descendants.length || path.length > 80) && <p>ย่อผัง แสดงเฉพาะส่วนใกล้</p>}
+      <p>
+        {selected.id} · เกิด {selected.birthTick} · ตาย {selected.deathTick ?? '—'} · ลูก{' '}
+        {selected.childIds.length}
+      </p>
+      {genes.map((k) => (
+        <div className="row" key={k}>
+          {registry[k].name}
+          <code>{selected.genome[k].toFixed(2)}</code>
+        </div>
+      ))}
+      <p>เก็บผู้ตายล่าสุด 5,000 ตัว กิ่งเก่าอาจขาดหาย</p>
+    </details>
+  )
+}
 import {
   Activity,
   Clock3,
@@ -22,7 +86,7 @@ function clock(t: number) {
 export function Detail({ o }: { o: Organism }) {
   const follow = useSelection((s) => s.follow)
   const path = useSelection((s) => s.path)
-  const record = path[0]
+  const m = usePlayback((s) => s.metrics)
   return (
     <div className="detail">
       <div className="row">
@@ -43,13 +107,19 @@ export function Detail({ o }: { o: Organism }) {
         </button>
       )}
       {Object.entries({
+        ผู้ก่อตั้ง: o.founder,
+        'ลูก / ยังอยู่ ณ บันทึก': o.children + ' / ' + o.surviving,
+        'อายุเมื่อมีลูก (วิ)': o.firstBirth ? (o.firstBirth / hz).toFixed(1) : '—',
+        'อาหาร (ชิ้น)': o.meals,
+        'พลังงานรับ / ใช้': o.spent ? (o.absorbed / o.spent).toFixed(2) : '—',
+        'สะสมต่างจาก 24°C (°C·วิ)': o.exposure.toFixed(1),
         พฤติกรรม: behavior[o.behavior],
         อายุ: (o.age / hz).toFixed(1) + ' วินาที',
         รุ่นที่: o.generation,
         ต้นกำเนิด: o.parentIds[0] ?? 'รุ่นแรก',
         เวลาเกิด: (o.birthTick / hz).toFixed(2) + ' วินาที',
         ตำแหน่ง: Math.round(o.x) + ', ' + Math.round(o.y),
-        พลังงาน: o.energy.toFixed(1) + ' / ' + o.maxEnergy,
+        พลังงาน: o.energy.toFixed(1) + ' / ' + o.maxEnergy.toFixed(1),
       }).map(([k, v]) => (
         <div className="row" key={k}>
           {k}
@@ -57,51 +127,32 @@ export function Detail({ o }: { o: Organism }) {
         </div>
       ))}
       <progress aria-label="พลังงาน" value={o.energy} max={o.maxEnergy} />
-      {record && (
-        <details className="ancestry">
-          <summary>สายเลือด · รุ่นที่ {record.generation}</summary>
-          <div>
-            ผู้ก่อตั้งสาย <code>{record.founderId}</code>
-          </div>
-          <div>ลูก {record.childIds.length} ตัว</div>
-          {record.childIds.length > 0 && <code>{record.childIds.join(', ')}</code>}
-          <h4>ย้อนจากตัวที่เลือกถึงรุ่นแรก</h4>
-          <ol>
-            {path.map((a) => (
-              <li key={a.id}>
-                <strong>
-                  {a.id} · รุ่นที่ {a.generation}
-                </strong>
-                <div>
-                  เกิดรอบ {a.birthTick} ·{' '}
-                  {a.deathTick === undefined ? 'ยังมีชีวิต' : 'ตายรอบ ' + a.deathTick}
-                </div>
-                <details>
-                  <summary>ลักษณะเมื่อเกิด</summary>
-                  ความเร็ว {a.genome.speed.toFixed(2)} · ระยะมองเห็น {a.genome.vision.toFixed(2)} ·
-                  อัตราเผาผลาญ {a.genome.metabolism.toFixed(2)} · ขนาด {a.genome.size.toFixed(2)} ·
-                  ความจุพลังงาน {a.genome.capacity}
-                </details>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
-      <h3>ลักษณะทางพันธุกรรม</h3>
-      {Object.entries({
-        ความเร็ว: [o.genome.speed, 80],
-        ระยะการมองเห็น: [o.genome.vision, 170],
-        อัตราเผาผลาญ: [o.genome.metabolism, 1.2],
-        ขนาดตัว: [o.genome.size, 21],
-      }).map(([k, [v, max]]) => (
-        <div key={k}>
-          <div className="row">
-            {k}
-            <code>{v.toFixed(2)}</code>
-          </div>
-          <progress aria-label={k} value={v} max={max} />
-        </div>
+      <Tree key={o.id} />
+      <h3>กลายพันธุ์เมื่อเกิด · {o.changes.length}</h3>
+      {o.changes.map((c) => (
+        <p key={c.gene}>
+          {registry[c.gene].name} {c.previousValue.toFixed(3)} → {c.newValue.toFixed(3)} (Δ{' '}
+          {c.delta.toFixed(3)})
+        </p>
       ))}
+      <h3>ลักษณะทางพันธุกรรม</h3>
+      {genes.map((k) => {
+        const g = registry[k]
+        return (
+          <div key={k} title={g.description}>
+            <div className="row">
+              {g.name}
+              <code>{o.genome[k].toFixed(3)}</code>
+            </div>
+            <progress value={o.genome[k] - g.min} max={g.scale} />
+            <small>
+              เฉลี่ย {m.population ? m.traits[k].mean.toFixed(2) : '—'} · ต้นกำเนิด{' '}
+              {path[1]?.genome[k].toFixed(2) ?? '—'}
+            </small>
+            <p>{g.description}</p>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -134,6 +185,8 @@ export function Inspector() {
     m = usePlayback((s) => s.metrics),
     history = usePlayback((s) => s.history)
   const rows = [
+    ['ดัชนีความหลากหลาย', 'diversity', Dna, 'cyan'],
+    ['ยีนที่กลายพันธุ์สะสม', 'mutations', Dna, 'amber'],
     ['จำนวนประชากร', 'population', UsersRound, 'green'],
     ['อาหารที่มีอยู่', 'food', Leaf, 'lime'],
     ['พลังงานเฉลี่ย', 'energy', Zap, 'amber'],
@@ -167,7 +220,7 @@ export function Inspector() {
                 {label}
               </label>
               <strong>
-                {m[key]}
+                {key === 'diversity' ? m[key].toFixed(4) : m[key]}
                 {key === 'energy' ? '%' : ''}
               </strong>
             </div>

@@ -1,5 +1,6 @@
+import { collect } from '@/engine/metrics'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App, { routes } from './App'
 import { defaults, valid } from '@/engine/config'
@@ -108,4 +109,51 @@ describe('world configuration', () => {
     for (const change of [{ temperature: 61 }, { abundance: -1 }, { seed: 1.1 }, { mutation: NaN }])
       expect(valid({ ...defaults, ...change })).toBe(false)
   })
+})
+it('controls new births and visualization', () => {
+  mount()
+  fireEvent.change(screen.getByLabelText('สีสิ่งมีชีวิต'), { target: { value: 'speed' } })
+  expect(usePrefs.getState().color).toBe('speed')
+  fireEvent.change(screen.getByLabelText('แถบเลื่อนอัตราการกลายพันธุ์'), { target: { value: '0' } })
+  expect(useWorld.getState().mutation).toBe(0)
+  useWorld.setState(defaults)
+})
+it('terminates cancelled batches', () => {
+  mount('/experiments')
+  fireEvent.click(screen.getByText('เริ่มทดลอง'))
+  terminate.mockClear()
+  fireEvent.click(screen.getByText(/ยกเลิก ·/))
+  expect(terminate).toHaveBeenCalledTimes(1)
+  expect(screen.getByText('ยกเลิกแล้ว')).toBeTruthy()
+})
+it('explores mutations and compares two organisms with a parent link', () => {
+  const e = new Engine({ ...defaults, mutation: 100 })
+  for (let i = 0; i < 390; i++) e.step()
+  const child = e.organisms.find((a) => a.generation === 1)!
+  usePlayback.setState({ snapshot: e.snapshot(), metrics: collect(e) })
+  mount('/organisms')
+  act(() => useSelection.setState({ id: child.id, path: e.lineage.trace(child.id) }))
+  expect(screen.getByText('กลายพันธุ์เมื่อเกิด · 6')).toBeTruthy()
+  fireEvent.click(screen.getByText(/ผังสายเลือด/))
+  const parent = screen.getByText(child.parentIds[0] + ' · รุ่น 0')
+  fireEvent.click(parent)
+  expect(parent.getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(screen.getByText(/เพิ่มเพื่อเปรียบเทียบ/))
+  fireEvent.click(screen.getByText('ORG-1001', { selector: 'button.spec' }))
+  fireEvent.click(screen.getByText(/เพิ่มเพื่อเปรียบเทียบ/))
+  expect(document.querySelectorAll('.matrix tr:first-child td')).toHaveLength(2)
+})
+it('renders actual histogram counts', async () => {
+  const e = new Engine({ ...defaults, variation: 0 })
+  const baseline = collect(e)
+  e.step()
+  usePlayback.setState({
+    snapshot: e.snapshot(),
+    baseline,
+    metrics: collect(e),
+    history: [baseline],
+  })
+  mount('/analytics')
+  expect(await screen.findByText('ลูก / 100 วินาทีชีวิต')).toBeTruthy()
+  expect(document.querySelectorAll('.matrix progress[value="100"]')).toHaveLength(2)
 })

@@ -13,7 +13,7 @@ const tips = {
   population: 'จำนวนเริ่มต้น 1–1,000 ตัว ใช้เมื่อเริ่มโลกใหม่',
   abundance: 'สัดส่วนอาหารเริ่มต้นจากจำนวนสูงสุด ใช้เมื่อเริ่มโลกใหม่',
   regeneration: 'จำนวนอาหารที่เพิ่มต่อวินาทีจำลอง มีผลทันที',
-  mutation: 'ยังไม่รองรับการกลายพันธุ์',
+  mutation: 'โอกาสต่อยีน มีผลกับลูกที่เกิดใหม่เท่านั้น',
   temperature: 'ยิ่งห่างจาก 24°C ยิ่งใช้พลังงานมาก มีผลทันที',
   seed: 'ใช้ค่าเดิมและการตั้งค่าเดิมเพื่อสร้างโลกซ้ำเมื่อเริ่มโลกใหม่',
 }
@@ -39,7 +39,13 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
   )
   function update(k: Field, n: number) {
     const [min, max] = bounds[k]
-    set({ ...config, [k]: Math.max(min, Math.min(max, Math.round(n))) })
+    const value = Math.max(min, Math.min(max, Math.round(n)))
+    set({
+      ...config,
+      [k]: value,
+      maxPopulation:
+        k === 'population' ? Math.max(value, config.maxPopulation) : config.maxPopulation,
+    })
   }
   return (
     <div className="controls">
@@ -58,13 +64,6 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
         const Icon = icons[k],
           [min, max] = bounds[k],
           value = config[k]
-        if (k === 'mutation')
-          return (
-            <div className="row mutation" title={tips[k]} key={k}>
-              <span>{names[k]}</span>
-              <small>Phase 3</small>
-            </div>
-          )
         return (
           <div title={tips[k]} className={'field ' + k} key={k}>
             <div className="row">
@@ -123,6 +122,56 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
           </div>
         )
       })}
+      <details className="evo">
+        <summary>พันธุกรรมและคอขวด</summary>
+        <p>แบ่งตัวแบบไม่อาศัยเพศ · อัตราและความแรงมีผลกับลูกที่เกิดใหม่</p>
+        <label>
+          ชุดการกลายพันธุ์
+          <select
+            value={config.mutation}
+            onChange={(e) => set({ ...config, mutation: +e.target.value })}
+          >
+            {![0, 1, 5, 25].includes(config.mutation) && (
+              <option value={config.mutation}>กำหนดเอง</option>
+            )}
+            {[0, 1, 5, 25].map((v, i) => (
+              <option key={v} value={v}>
+                {['ปิด', 'ต่ำ', 'สมดุล', 'สูง'][i]} · {v}%
+              </option>
+            ))}
+          </select>
+        </label>
+        {(
+          [
+            ['strength', 'ความแรง (%)'],
+            ['variation', 'ความแปรผันเริ่มต้น (%)'],
+            ['maxPopulation', 'เพดานประชากร'],
+            ['shockTick', 'รอบคอขวด (0 ปิด)'],
+            ['shockLoss', 'ลดประชากร (%)'],
+          ] as const
+        ).map(([k, label]) => {
+          const min = k === 'maxPopulation' ? config.population : 0,
+            max = k === 'shockTick' ? 1000000 : k === 'maxPopulation' ? 1000 : 100
+          return (
+            <label key={k}>
+              {label}
+              {k !== 'strength' && ' · เริ่มใหม่'}
+              <input
+                type="number"
+                min={min}
+                max={max}
+                key={config[k]}
+                defaultValue={config[k]}
+                onBlur={(e) => {
+                  const v = Math.max(min, Math.min(max, Math.round(+e.target.value || 0)))
+                  e.target.value = String(v)
+                  set({ ...config, [k]: v })
+                }}
+              />
+            </label>
+          )
+        })}
+      </details>
       <button type="button" className="outlineBtn" onClick={() => set(defaults)}>
         <RotateCcw />
         คืนค่าเริ่มต้น

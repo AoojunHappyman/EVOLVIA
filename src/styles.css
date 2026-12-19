@@ -823,9 +823,7 @@ button:disabled {
   opacity: 0.48;
   cursor: default;
 }
-.mutation {
-  color: var(--muted);
-}
+
 .number input[type='number'] {
   width: 4ch;
 }
@@ -842,5 +840,114 @@ button:disabled {
   }
   .topOverlay button {
     padding: 6px;
+  }
+}
+.evo {
+  margin-block: 12px;
+}
+.evo summary,
+.matrix summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.evo p,
+.detail small,
+.detail p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-block: 8px;
+  line-height: 1.65;
+}
+.evo label {
+  display: grid;
+  gap: 6px;
+  margin-block: 10px;
+}
+.evo input,
+.evo select {
+  width: 100%;
+  min-width: 0;
+}
+.matrix,
+.tree {
+  overflow: auto;
+  max-width: 100%;
+  margin-block: 12px;
+}
+.matrix table {
+  width: 100%;
+  white-space: nowrap;
+  font-size: 13px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.matrix td,
+.matrix th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.matrix progress {
+  width: 100px;
+}
+.tree {
+  max-height: 250px;
+}
+.tree button,
+.evo .row button {
+  padding: 5px;
+  border: 1px solid var(--line);
+  margin-block: 3px;
+}
+.tree button[aria-pressed='true'] {
+  color: var(--green);
+  border-color: currentColor;
+}
+.topOverlay .colorMode {
+  pointer-events: auto;
+  width: clamp(85px, 11vw, 140px);
+  font-size: 12px;
+  background: var(--panel);
+}
+.bottomOverlay .legend {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .bottomOverlay code {
+    display: none;
+  }
+  .topOverlay .group {
+    gap: 4px;
+  }
+}
+.tree {
+  padding: 12px;
+  cursor: grab;
+  background: #06131566;
+}
+.tree ul ul {
+  margin-left: 10px;
+  border-left: 1px solid var(--green);
+}
+.tree ul ul > li:before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  vertical-align: middle;
+  border-top: 1px solid var(--green);
+}
+.matrix td progress {
+  display: inline-block;
+  vertical-align: middle;
+}
+.tree button {
+  display: inline-flex;
+  vertical-align: middle;
+}
+@container (max-width:440px) {
+  .topOverlay span {
+    display: none;
+  }
+  .topOverlay .colorMode {
+    width: 104px;
   }
 }

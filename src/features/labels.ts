@@ -7,7 +7,11 @@ export const behavior: Record<Behavior, string> = {
   REPRODUCING: 'แบ่งตัว',
   DEAD: 'ตาย',
 }
-export const causes: Record<Death, string> = { STARVATION: 'พลังงานหมด', OLD_AGE: 'หมดอายุขัย' }
+export const causes: Record<Death, string> = {
+  BOTTLENECK: 'คอขวด',
+  STARVATION: 'พลังงานหมด',
+  OLD_AGE: 'หมดอายุขัย',
+}
 export const phases: Record<SimulationStatus['phase'], string> = {
   READY: 'พร้อม',
   RUNNING: 'กำลังจำลอง',

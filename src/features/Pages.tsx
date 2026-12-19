@@ -1,3 +1,6 @@
+import { Runner } from './Runner'
+import { recentDeaths } from '@/state'
+import { genes, registry, type Gene } from '@/engine/genetics'
 import { useState } from 'react'
 import { Controls } from '@/components/Controls'
 import { Detail } from '@/components/Inspector'
@@ -27,9 +30,28 @@ export function Explorer() {
     [page, P] = useState(0)
   const snap = usePlayback((s) => s.snapshot),
     o = useSelected()
-  const data = snap.organisms
+  const [status, T] = useState('live'),
+    [founder, F] = useState(''),
+    [mut, U] = useState(''),
+    [gene, K] = useState<Gene>('speed'),
+    [min, L] = useState(''),
+    [max, H] = useState(''),
+    [ids, I] = useState<string[]>([])
+  const all = new Map([...snap.organisms.map((a) => [a.id, a] as const), ...recentDeaths])
+  const compared = ids.flatMap((id) => all.get(id) ?? [])
+  const options = genes.map((k) => (
+    <option key={k} value={k}>
+      {registry[k].name}
+    </option>
+  ))
+  const data = [...all.values()]
     .filter(
       (a) =>
+        (status === 'all' || a.alive === (status === 'live')) &&
+        (!founder || a.founder === founder.toUpperCase()) &&
+        (!mut || a.changes.some((c) => c.gene === mut)) &&
+        (!min || a.genome[gene] >= +min) &&
+        (!max || a.genome[gene] <= +max) &&
         a.id.toLowerCase().includes(q.toLowerCase()) &&
         (a.energy * 100) / a.maxEnergy >= energy &&
         a.genome.speed >= speed &&
@@ -37,13 +59,17 @@ export function Explorer() {
         (!gen || a.generation === +gen),
     )
     .sort((a, b) =>
-      sort === 'Energy'
-        ? b.energy / b.maxEnergy - a.energy / a.maxEnergy
-        : sort === 'Speed'
-          ? b.genome.speed - a.genome.speed
-          : sort === 'Age'
-            ? b.age - a.age
-            : a.id.localeCompare(b.id),
+      sort === 'children'
+        ? b.children - a.children
+        : sort === 'gene'
+          ? b.genome[gene] - a.genome[gene]
+          : sort === 'Energy'
+            ? b.energy / b.maxEnergy - a.energy / a.maxEnergy
+            : sort === 'Speed'
+              ? b.genome.speed - a.genome.speed
+              : sort === 'Age'
+                ? b.age - a.age
+                : a.id.localeCompare(b.id),
     )
   const pages = Math.max(1, Math.ceil(data.length / 15)),
     index = Math.min(page, pages - 1)
@@ -65,6 +91,8 @@ export function Explorer() {
         <label>
           เรียงตาม
           <select value={sort} onChange={(e) => S(e.target.value)}>
+            <option value="children">จำนวนลูก</option>
+            <option value="gene">ยีนที่เลือก</option>
             <option value="ID">รหัส</option>
             <option value="Energy">พลังงาน</option>
             <option value="Age">อายุ</option>
@@ -88,7 +116,7 @@ export function Explorer() {
           รุ่นที่
           <input
             type="number"
-            min="1"
+            min="0"
             placeholder="ทุกรุ่น"
             value={gen}
             onChange={(e) => G(e.target.value)}
@@ -99,7 +127,7 @@ export function Explorer() {
           <input
             type="number"
             min="0"
-            max="80"
+            max="100"
             step=".1"
             value={speed}
             onChange={(e) => V(+e.target.value)}
@@ -115,7 +143,94 @@ export function Explorer() {
             onChange={(e) => E(+e.target.value)}
           />
         </label>
+        <label>
+          สถานะ
+          <select value={status} onChange={(e) => T(e.target.value)}>
+            <option value="live">มีชีวิต</option>
+            <option value="dead">ตายล่าสุด</option>
+            <option value="all">ทั้งหมดที่เก็บไว้</option>
+          </select>
+        </label>
+        <label>
+          ผู้ก่อตั้ง
+          <input placeholder="ORG-1001" value={founder} onChange={(e) => F(e.target.value)} />
+        </label>
+        <label>
+          ยีนที่เปลี่ยน
+          <select value={mut} onChange={(e) => U(e.target.value)}>
+            <option value="">ทั้งหมด</option>
+            {options}
+          </select>
+        </label>
+        <label>
+          ยีนที่เลือก
+          <select
+            value={gene}
+            onChange={(e) => {
+              K(e.target.value as Gene)
+              L('')
+              H('')
+            }}
+          >
+            {options}
+          </select>
+        </label>
+        <label>
+          ต่ำสุด
+          <input type="number" step="any" value={min} onChange={(e) => L(e.target.value)} />
+        </label>
+        <label>
+          สูงสุด
+          <input type="number" step="any" value={max} onChange={(e) => H(e.target.value)} />
+        </label>
       </div>
+      {!!ids.length && (
+        <div className="matrix box">
+          <button onClick={() => I([])}>ล้างการเปรียบเทียบ</button>
+          <table>
+            <tbody>
+              <tr>
+                <th>ตัวที่เลือก</th>
+                {compared.map((a) => (
+                  <td key={a.id}>
+                    <button onClick={() => I(ids.filter((i) => i !== a.id))}>{a.id} ×</button>
+                  </td>
+                ))}
+              </tr>
+              {[
+                'รุ่น',
+                'อายุ (วิ)',
+                'สถานะ',
+                'ลูก / ยังอยู่ ณ บันทึก',
+                'อาหาร',
+                'กลายพันธุ์ (Δ)',
+                ...genes.map((k) => registry[k].name),
+              ].map((label, i) => (
+                <tr key={label}>
+                  <th>{label}</th>
+                  {compared.map((a) => (
+                    <td key={a.id}>
+                      {
+                        [
+                          a.generation,
+                          (a.age / 30).toFixed(1),
+                          behavior[a.behavior],
+                          a.children + ' / ' + a.surviving,
+                          a.meals,
+                          a.changes
+                            .map((c) => registry[c.gene].name + ' ' + c.delta.toFixed(3))
+                            .join(', ') || '—',
+                          ...genes.map((k) => a.genome[k].toFixed(3)),
+                        ][i]
+                      }
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="split">
         <section className="box">
           <div className="spec">
@@ -160,6 +275,13 @@ export function Explorer() {
                   ดูตำแหน่งในโลก
                 </Link>
               )}
+              <button
+                className="outlineBtn"
+                disabled={ids.includes(o.id) || ids.length >= 4}
+                onClick={() => I([...ids, o.id])}
+              >
+                เพิ่มเพื่อเปรียบเทียบ ({ids.length}/4)
+              </button>
               <Detail o={o} />
             </>
           ) : (
@@ -175,7 +297,8 @@ export function Experiments() {
     [message, M] = useState('')
   return (
     <>
-      <p>บันทึกฉบับร่างไว้ในอุปกรณ์นี้ได้ การทดลองแบบหลายครั้งยังไม่เปิดใช้งาน</p>
+      <Runner />
+      <p>ฉบับร่างแยกจากชุดทดลองด้านบน บันทึกไว้ในอุปกรณ์นี้ได้</p>
       <form
         className="split"
         onChange={() => M('')}

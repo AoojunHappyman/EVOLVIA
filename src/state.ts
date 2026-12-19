@@ -14,7 +14,14 @@ import type {
   SimulationEvent,
   LineageRecord,
 } from '@/engine/contracts'
-export const preferences = { grid: false, debug: false, reduced: false, quality: 'High', speed: 1 }
+export const preferences = {
+  color: 'behavior',
+  grid: false,
+  debug: false,
+  reduced: false,
+  quality: 'High',
+  speed: 1,
+}
 export const usePrefs = create(persist(() => preferences, { name: 'evolvia.prefs' }))
 export const useDrafts = create(
   persist(() => ({ items: [] as ExperimentConfig[] }), { name: 'evolvia.drafts' }),
@@ -26,6 +33,8 @@ export const useWorld = create(() => defaults)
 
 export const useSelection = create(() => ({
   id: '',
+  descendants: [] as LineageRecord[],
+  count: 0,
   final: undefined as Organism | undefined,
   path: [] as LineageRecord[],
   follow: false,
@@ -33,7 +42,7 @@ export const useSelection = create(() => ({
 export function select(id: string) {
   // The explorer can lag the last worker frame by up to 250 ms.
   const final = id ? recentDeaths.get(id) : undefined
-  useSelection.setState({ id, final, follow: false, path: [] })
+  useSelection.setState({ id, final, follow: false, path: [], descendants: [], count: 0 })
   if (id) command({ type: 'REQUEST_LINEAGE', id })
 }
 export const home = { zoom: 1, x: 0, y: 0 }
@@ -50,11 +59,12 @@ export const usePlayback = create(() => ({
   ...initial,
   error: '',
   snapshot: empty,
+  baseline: collect(),
   metrics: collect(),
   history: [] as SimulationMetrics[],
 }))
 export const events: SimulationEvent[] = []
-const recentDeaths = new Map<string, Organism>()
+export const recentDeaths = new Map<string, Organism>()
 let worker: Worker | undefined,
   epoch = 0,
   restart: undefined | (() => void)
@@ -116,10 +126,16 @@ export function connect() {
             }
             break
           case 'LINEAGE':
-            if (data.id === useSelection.getState().id) useSelection.setState({ path: data.path })
+            if (data.id === useSelection.getState().id)
+              useSelection.setState({
+                path: data.path,
+                descendants: data.descendants,
+                count: data.count,
+              })
             break
           case 'METRICS':
             usePlayback.setState((s) => ({
+              baseline: data.metrics.tick === 0 ? data.metrics : s.baseline,
               metrics: data.metrics,
               history: data.samples?.length
                 ? [...s.history, ...data.samples].slice(-600)

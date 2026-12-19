@@ -20,13 +20,13 @@ Commands and responses carry version 1 and an integer epoch. INIT and RESET allo
 | PAUSE            | Stop polling, publish final data and PAUSED status                                                     |
 | STEP             | Pause and advance one tick unless extinct                                                              |
 | SET_SPEED        | Select 0.5×, 1×, 2× or 5×                                                                              |
-| UPDATE_CONFIG    | Apply temperature and regeneration at the next tick boundary                                           |
+| UPDATE_CONFIG    | Apply temperature, regeneration, mutation rate and strength at the next tick boundary                  |
 | REQUEST_SNAPSHOT | Return current snapshot, metrics and status without stepping                                           |
 | RESET            | Rebuild all state with supplied settings, preserve speed and return READY                              |
 
 Runtime sends snapshots at least 50 ms apart during normal playback when a tick has advanced. Metrics sample at tick zero and every 30 ticks within the fixed-step loop. A batch of samples and the current reading travel roughly once per wall second. Initialization, reset, explicit requests, pause, step and extinction force immediate publication. Analytics uses simulated seconds as its horizontal axis, retaining up to 600 regularly spaced samples. Intermediate readings on pause, step or extinction can extend the displayed line without entering that series. Mean energy is the mean of individual percentages. Mean speed uses instantaneous velocity including stationary organisms. Generations and behaviors count living organisms. Births exclude founders. Death totals include both causes.
 
-EVENT messages report SIMULATION_STARTED, SIMULATION_PAUSED, SIMULATION_RESET, ORGANISM_REPRODUCED, ORGANISM_BORN, ORGANISM_DIED and POPULATION_EXTINCT. Death includes the final organism. Worker events drain on publication, with a 10,000-entry safety bound for undrained runs. Extinction freezes the clock and publishes the terminal counts. App teardown terminates the worker. Lineage records live independently of the event queue. Each stores founder ID, direct parent and child IDs, generation, birth genome, birth tick and optional death tick and cause. Memory use grows with total births until reset.
+EVENT messages report ENVIRONMENT, SIMULATION_STARTED, SIMULATION_PAUSED, SIMULATION_RESET, ORGANISM_REPRODUCED, ORGANISM_BORN, ORGANISM_DIED and POPULATION_EXTINCT. Death includes the final organism. Worker events drain on publication, with a 10,000-entry safety bound for undrained runs. Extinction freezes the clock and publishes the terminal counts. App teardown terminates the worker. Lineage records live independently of the event queue. Each stores founder ID, direct parent and child IDs, generation, birth genome, birth tick and optional death tick and cause. Retain all living records and 5,000 recent deaths. Responses include up to 81 records on the selected path and 80 descendants.
 
 ## Spatial indexing
 

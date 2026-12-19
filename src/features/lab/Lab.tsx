@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { genes, registry, type Gene } from '@/engine/genetics'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import {
   SlidersHorizontal,
   PanelLeftClose,
@@ -33,7 +34,7 @@ import {
   home,
 } from '@/state'
 import { speeds } from '@/engine/contracts'
-import { palette } from './cells'
+import { palette, ramp } from './cells'
 import { mountCanvas } from './render'
 function World() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -114,6 +115,8 @@ export default function Lab() {
   const active = useFrame((s) => s.active),
     phase = usePlayback((s) => s.phase),
     debug = usePrefs((s) => s.debug)
+  const mode = usePrefs((s) => s.color),
+    g = registry[mode as Gene]
   const config = useWorld(),
     grid = usePrefs((s) => s.grid),
     error = usePlayback((s) => s.error)
@@ -121,7 +124,7 @@ export default function Lab() {
     [right, R] = useState(() => innerWidth > 800),
     [full, F] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const narrow = matchMedia('(max-width: 1020px)'),
       mobile = matchMedia('(max-width: 800px)')
     function resize() {
@@ -162,9 +165,12 @@ export default function Lab() {
             <Controls config={config} set={(c) => useWorld.setState(c)} />
             <p className="note">
               <Info size={15} />
-              อัตราเพิ่มอาหารและอุณหภูมิเปลี่ยนทันที ค่าอื่นใช้เมื่อเริ่มโลกใหม่
+              อาหารเพิ่มและอุณหภูมิมีผลทันที การกลายพันธุ์มีผลกับลูก ค่าอื่นใช้เมื่อเริ่มใหม่
             </p>
-            {(active.seed !== config.seed ||
+            {((['variation', 'maxPopulation', 'shockTick', 'shockLoss'] as const).some(
+              (k) => active[k] !== config[k],
+            ) ||
+              active.seed !== config.seed ||
               active.population !== config.population ||
               active.abundance !== config.abundance) && (
               <button className="primary applyWorld" onClick={reset}>
@@ -192,6 +198,24 @@ export default function Lab() {
                 <Layers size={15} />
                 โลกจำลอง
               </span>
+              <select
+                className="colorMode"
+                aria-label="สีสิ่งมีชีวิต"
+                value={mode}
+                onChange={(e) => usePrefs.setState({ color: e.target.value })}
+              >
+                {Object.entries({
+                  behavior: 'พฤติกรรม',
+                  energy: 'พลังงาน',
+                  generation: 'รุ่น',
+                  founder: 'สายผู้ก่อตั้ง',
+                  ...Object.fromEntries(genes.map((k) => [k, registry[k].name])),
+                }).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="group">
               <button
@@ -231,22 +255,38 @@ export default function Lab() {
           )}
           <div className="bottomOverlay row">
             <ul className="legend" aria-label="สีของสิ่งมีชีวิตและอาหาร">
-              {[
-                [palette.explore, 'สำรวจ'],
-                [palette.seek, 'หาอาหาร'],
-                [palette.rest, 'พัก'],
-                [palette.active, 'กิน / แบ่งตัว'],
-                [palette.low, 'พลังงานต่ำ'],
-                ['#b0fc69', 'อาหาร'],
-              ].map(([color, label]) => (
-                <li key={label}>
-                  <em style={{ color }} />
-                  {label}
-                </li>
-              ))}
+              {(mode !== 'behavior'
+                ? mode === 'founder'
+                  ? ramp.map((c, i) => [c, 'ID % 8 = ' + i])
+                  : [
+                      [ramp[0], String(g?.min ?? 0)],
+                      [ramp[3], '→'],
+                      [ramp[7], String(g?.max ?? (mode === 'energy' ? '100%' : '7+'))],
+                    ]
+                : [
+                    [palette.explore, 'สำรวจ'],
+                    [palette.seek, 'หาอาหาร'],
+                    [palette.rest, 'พัก'],
+                    [palette.active, 'กิน / แบ่งตัว'],
+                    [palette.low, 'พลังงานต่ำ'],
+                  ]
+              )
+                .concat([['#b0fc69', 'อาหาร']])
+                .map(([color, label]) => (
+                  <li key={label}>
+                    <em style={{ color }} />
+                    {label}
+                  </li>
+                ))}
             </ul>
             <code>
-              {active.width} × {active.height}
+              {mode === 'founder' ? (
+                'เศษจากรหัสผู้ก่อตั้ง ÷ 8'
+              ) : (
+                <>
+                  {active.width} × {active.height}
+                </>
+              )}
             </code>
           </div>
         </section>
