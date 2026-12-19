@@ -26,7 +26,7 @@ High quality caps backing resolution at twice CSS resolution. Reduced motion dis
 
 ## Extension points
 
-The [worker protocol](simulation-engine.md) carries typed versioned messages. The controller interface accepts a local observation and returns an action. Keep inheritance changes in offspring creation and future policy inference behind that interface. Profile clone costs before introducing packed buffers.
+The [worker protocol](simulation-engine.md) carries typed versioned messages. BehaviorController.decide accepts a frozen Observation of primitive values only. It receives food offsets, eligibility flags, energy, timing, local terrain, temperature and the rest threshold. Engine owns the actual organisms, resources and configuration. validateAction converts unsupported or ineligible requests to RESTING. Engine rechecks contested food and available population slots during resolution. This boundary isolates simulation data passed to the controller. It does not isolate arbitrary code running in the same JavaScript realm. Keep inheritance changes in offspring creation and future policy inference behind that interface. Profile clone costs before introducing packed buffers.
 
 A future FastAPI service could validate versioned drafts, assign run IDs and persist metadata and snapshots in PostgreSQL. Existing local drafts require migration before execution if fields are missing. A future static host should serve index.html for client-side routes.
 

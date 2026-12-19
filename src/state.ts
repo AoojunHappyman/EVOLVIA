@@ -137,9 +137,14 @@ export function connect() {
             usePlayback.setState((s) => ({
               baseline: data.metrics.tick === 0 ? data.metrics : s.baseline,
               metrics: data.metrics,
+              ...(useFrame.getState().snapshot.tick === data.metrics.tick
+                ? { snapshot: useFrame.getState().snapshot }
+                : {}),
               history: data.samples?.length
                 ? [...s.history, ...data.samples].slice(-600)
-                : s.history,
+                : s.history.at(-1)?.tick === data.metrics.tick
+                  ? [...s.history.slice(0, -1), data.metrics]
+                  : s.history,
             }))
             break
           case 'EVENT': {

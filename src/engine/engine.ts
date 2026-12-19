@@ -1,3 +1,4 @@
+import { collect } from './metrics'
 import { inherit, type MutationRecord } from './genetics'
 import {
   hz,
@@ -14,7 +15,13 @@ import { SpatialGrid, distance2 } from './grid'
 import { streams } from './streams'
 import { Lineage } from './lineage'
 import { landscape, terrain } from './world'
-import { expense, rules, type BehaviorController } from './behavior'
+import {
+  expense,
+  rules,
+  validateAction,
+  type Observation,
+  type BehaviorController,
+} from './behavior'
 
 export class Engine {
   tick = 0
@@ -31,6 +38,7 @@ export class Engine {
   reproducers = 0
   absorbed = 0
   spent = 0
+  private dying: string[] = []
   private living = new Map<string, Organism>()
   causes = { BOTTLENECK: 0, OLD_AGE: 0, STARVATION: 0 }
   events: SimulationEvent[] = []
@@ -176,7 +184,8 @@ export class Engine {
     o.behavior = 'RESTING'
   }
   private die(o: Organism, cause: Death) {
-    this.living.delete(o.id)
+    // Keep parents addressable until all deaths in this tick have been accounted for.
+    this.dying.push(o.id)
     const parent = this.living.get(o.parentIds[0])
     if (parent) parent.surviving--
     this.life += o.age / hz
@@ -208,7 +217,20 @@ export class Engine {
       !o.reproductionCooldown &&
       o.energy > c.threshold * o.maxEnergy &&
       this.organisms.length < c.maxPopulation
-    const behavior = this.controller.decide(o, { food, canClone, tick: this.tick }, c)
+    const observation: Observation = Object.freeze({
+      tick: this.tick,
+      birthTick: o.birthTick,
+      energy: o.energy,
+      maxEnergy: o.maxEnergy,
+      restThreshold: c.restThreshold,
+      temperature: c.temperature,
+      land,
+      foodDx: food ? food.x - o.x : null,
+      foodDy: food ? food.y - o.y : null,
+      canEat: !!food && food.quantity > 0 && distance2(o, food) <= (o.genome.size + 5) ** 2,
+      canClone,
+    })
+    const behavior = validateAction(this.controller.decide(observation), observation)
     return { o, food, behavior, canClone, land, priority: this.rng.priority(serial, this.tick) }
   }
   private resolve() {
@@ -282,22 +304,40 @@ export class Engine {
       this.grow()
     }
     this.resolve()
+    this.organisms = this.organisms.filter((o) => o.alive)
+    let before: ReturnType<typeof collect> | undefined
     if (this.tick === this.config.shockTick) {
+      before = collect(this)
       const rank = (o: Organism) => this.rng.priority(Number(o.id.slice(4)), this.tick + 12345)
-      const pool = this.organisms.filter((o) => o.alive).sort((a, b) => rank(a) - rank(b))
+      const pool = this.organisms.slice().sort((a, b) => rank(a) - rank(b))
       const loss = Math.round((pool.length * this.config.shockLoss) / 100)
       for (const o of pool.slice(0, loss)) this.die(o, 'BOTTLENECK')
-      this.log('ENVIRONMENT', undefined, undefined, 'คอขวด ลดลง ' + loss + ' ตัว')
+      this.log(
+        'ENVIRONMENT',
+        undefined,
+        undefined,
+        `คอขวด ${pool.length} → ${pool.length - loss} ตัว (ลดลง ${loss} ตัว)`,
+      )
+      this.organisms = this.organisms.filter((o) => o.alive)
     }
-    this.organisms = this.organisms.filter((o) => o.alive)
+    for (const id of this.dying) this.living.delete(id)
+    this.dying.length = 0
     if (!this.organisms.length) this.log('POPULATION_EXTINCT')
+    if (before) return { before, after: collect(this) }
   }
   snapshot(): WorldSnapshot {
     return {
       version: 1,
       tick: this.tick,
-      organisms: this.organisms,
-      food: Array.from(this.food.values()),
+      organisms: this.organisms.map((o) => ({
+        ...o,
+        velocity: { ...o.velocity },
+        target: o.target && { ...o.target },
+        genome: { ...o.genome },
+        parentIds: [...o.parentIds],
+        changes: o.changes.map((change) => ({ ...change })),
+      })),
+      food: Array.from(this.food.values(), (f) => ({ ...f })),
     }
   }
 }

@@ -129,7 +129,9 @@ export class Runtime {
         return
       case 'UPDATE_CONFIG':
         e.update(c.config)
-        this.flush(false, true)
+        // A change can coincide with an unpublished sample at this same tick.
+        if (this.pending.at(-1)?.tick === e.tick) this.pending[this.pending.length - 1] = collect(e)
+        this.flush(this.lastSnapshotTick !== e.tick, true)
         return
       case 'SET_SPEED':
         this.status.speed = c.speed

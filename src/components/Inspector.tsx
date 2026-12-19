@@ -108,7 +108,7 @@ export function Detail({ o }: { o: Organism }) {
       )}
       {Object.entries({
         ผู้ก่อตั้ง: o.founder,
-        'ลูก / ยังอยู่ ณ บันทึก': o.children + ' / ' + o.surviving,
+        [o.alive ? 'ลูก / ยังมีชีวิต' : 'ลูก / รอดเมื่อจบรอบที่ตาย']: o.children + ' / ' + o.surviving,
         'อายุเมื่อมีลูก (วิ)': o.firstBirth ? (o.firstBirth / hz).toFixed(1) : '—',
         'อาหาร (ชิ้น)': o.meals,
         'พลังงานรับ / ใช้': o.spent ? (o.absorbed / o.spent).toFixed(2) : '—',

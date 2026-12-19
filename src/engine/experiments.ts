@@ -54,11 +54,14 @@ export function run(
     dropped = false
   for (let i = 1; i <= ticks && e.organisms.length; i++) {
     if (i === half) {
-      before = collect(e)
+      if (!arm.shockLoss) before = collect(e)
       if (shift) e.update({ ...e.config, temperature: 58 })
     }
-    e.step()
-    if (i === half) after = collect(e)
+    const shock = e.step()
+    if (shock) {
+      before = shock.before
+      after = shock.after
+    } else if (i === half) after = collect(e)
     const n = e.organisms.length
     low = Math.min(low, n)
     high = Math.max(high, n)

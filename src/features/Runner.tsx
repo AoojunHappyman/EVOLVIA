@@ -166,8 +166,11 @@ export function Runner() {
                         ))}
                         {r.before && r.after && (
                           <p>
-                            กลางรอบ ก่อน → หลัง · ประชากร {r.before.population} → {r.after.population}{' '}
-                            · สาย {r.before.founders} → {r.after.founders} · ดัชนี{' '}
+                            {r.before.tick === r.after.tick
+                              ? 'ก่อน → หลังคอขวด รอบ ' + r.after.tick
+                              : 'รอบ ' + r.before.tick + ' → ' + r.after.tick}{' '}
+                            · ประชากร {r.before.population} → {r.after.population} · สาย{' '}
+                            {r.before.founders} → {r.after.founders} · ดัชนี{' '}
                             {r.before.diversity.toFixed(4)} → {r.after.diversity.toFixed(4)}
                           </p>
                         )}

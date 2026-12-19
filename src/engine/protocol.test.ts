@@ -61,3 +61,24 @@ it('limits transport cadence independently of fixed ticks', () => {
   expect(messages.filter((m) => m.type === 'SNAPSHOT')).toHaveLength(20)
   expect(messages.filter((m) => m.type === 'METRICS')).toHaveLength(1)
 })
+it('refreshes pending samples when live settings change at a sample boundary', () => {
+  const { rt, send, messages } = setup()
+  send({ type: 'SET_SPEED', speed: 5 })
+  send({ type: 'START' })
+  rt.advance(100)
+  rt.advance(100)
+  send({ type: 'UPDATE_CONFIG', config: { ...defaults, temperature: 58, regeneration: 2 } })
+  expect(messages.at(-2)).toMatchObject({
+    type: 'METRICS',
+    metrics: { tick: 30, temperature: 58, regeneration: 2 },
+    samples: [{ tick: 30, temperature: 58, regeneration: 2 }],
+  })
+  rt.advance(10)
+  send({ type: 'UPDATE_CONFIG', config: { ...defaults, temperature: 42 } })
+  expect(messages.at(-3)).toMatchObject({ type: 'SNAPSHOT', snapshot: { tick: 31 } })
+  expect(messages.at(-2)).toMatchObject({
+    type: 'METRICS',
+    metrics: { tick: 31, temperature: 42 },
+    samples: [],
+  })
+})

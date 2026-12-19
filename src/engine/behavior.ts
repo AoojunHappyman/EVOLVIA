@@ -1,21 +1,43 @@
-import type { Behavior, FoodResource, Organism, WorldConfig } from './contracts'
-import { distance2 } from './grid'
+import type { Behavior, Organism, WorldConfig } from './contracts'
 import { terrain, type Land } from './world'
-export interface Perception {
-  food?: FoodResource
-  canClone: boolean
+// Only primitive values cross the controller boundary. The engine owns targets.
+export type Observation = Readonly<{
   tick: number
-}
+  birthTick: number
+  energy: number
+  maxEnergy: number
+  restThreshold: number
+  foodDx: number | null
+  foodDy: number | null
+  canEat: boolean
+  canClone: boolean
+  temperature: number
+  land: Land
+}>
+export type BehaviorAction = Exclude<Behavior, 'DEAD'>
 export interface BehaviorController {
-  decide(o: Readonly<Organism>, sense: Perception, c: WorldConfig): Exclude<Behavior, 'DEAD'>
+  decide(observation: Observation): BehaviorAction
+}
+export function validateAction(request: unknown, sense: Observation): BehaviorAction {
+  switch (request) {
+    case 'EATING':
+      return sense.canEat ? request : 'RESTING'
+    case 'REPRODUCING':
+      return sense.canClone ? request : 'RESTING'
+    case 'SEEKING_FOOD':
+      return sense.foodDx !== null ? request : 'RESTING'
+    case 'WANDERING':
+      return request
+    default:
+      return 'RESTING'
+  }
 }
 export const rules: BehaviorController = {
-  decide(o, { food, canClone, tick }, c) {
-    if (food && distance2(o, food) <= (o.genome.size + 5) ** 2) return 'EATING'
+  decide({ canEat, canClone, foodDx, energy, maxEnergy, restThreshold, tick, birthTick }) {
+    if (canEat) return 'EATING'
     if (canClone) return 'REPRODUCING'
-    if (food) return 'SEEKING_FOOD'
-    if (o.energy < c.restThreshold * o.maxEnergy && (tick + o.birthTick) % 120 < 30)
-      return 'RESTING'
+    if (foodDx !== null) return 'SEEKING_FOOD'
+    if (energy < restThreshold * maxEnergy && (tick + birthTick) % 120 < 30) return 'RESTING'
     return 'WANDERING'
   },
 }

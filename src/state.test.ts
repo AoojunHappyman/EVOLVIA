@@ -83,3 +83,14 @@ it('restarts after a worker error', () => {
   expect(usePlayback.getState().error).toBe('')
   stop()
 })
+it('replaces already published same-tick settings without duplicating history', () => {
+  const stop = setup(),
+    port = ports[0]
+  port.reply({ type: 'READY', config: defaults })
+  const metrics = collect(new Engine(defaults))
+  port.reply({ type: 'METRICS', metrics, samples: [metrics] })
+  port.reply({ type: 'METRICS', metrics: { ...metrics, temperature: 58 }, samples: [] })
+  expect(usePlayback.getState().history.map((m) => m.temperature)).toEqual([58])
+  expect(usePlayback.getState().baseline.temperature).toBe(58)
+  stop()
+})
