@@ -19,6 +19,8 @@ Regeneration adds eight items per second by default. Fractional credits carry be
 
 ## Perception and actions
 
+The steps below describe the default rule controller. Random and Neural use the same energy, food, terrain and reproduction constraints with [different movement and action selection](neural-action-space.md).
+
 [Gene registry and initialization](genetics-engine.md). Initial energy is 52% to below 78% of capacity.
 
 1. Advance age, check starvation and lifespan, repair invalid positions and decrement cooldown.

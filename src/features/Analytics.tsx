@@ -35,6 +35,13 @@ export default function Analytics() {
   if (!m.tick) return <p>กดเล่นหรือเดินหน้า 1 รอบในห้องจำลองเพื่อเริ่มเก็บข้อมูล</p>
   const data = history.map((h, i) => ({
     ...h,
+    motion: h.activity.move,
+    steering: h.activity.steer,
+    rested: h.activity.paused,
+    brain: h.activity.neural,
+    diverse: h.activity.diversity,
+    changed: h.activity.controller === 'neural' ? h.activity.perBirth : null,
+    meals: h.activity.meals,
     band: h.population ? [h.traits[gene].p10, h.traits[gene].p90] : null,
     mean: h.population ? h.traits[gene].mean : null,
     p10: h.population ? h.traits[gene].p10 : null,
@@ -56,7 +63,15 @@ export default function Analytics() {
   const t = m.traits[gene]
   const groups = t.groups,
     offspring = m.offspring
+  const a = m.activity
   const labels = {
+    motion: 'ความเร็วสัมพัทธ์',
+    steering: 'มุมเลี้ยว / π',
+    rested: 'พักจริง',
+    brain: 'ระยะสมอง',
+    diverse: 'พฤติกรรม',
+    changed: 'พารามิเตอร์ / เกิด',
+    meals: 'มื้อสำเร็จ',
     mean: 'เฉลี่ย',
     p10: 'P10',
     p90: 'P90',
@@ -73,6 +88,11 @@ export default function Analytics() {
     energy: 'พลังงานเฉลี่ย (%)',
   }
   const series = [
+    ['การเคลื่อนไหวสะสม (สัดส่วน)', ['motion', 'steering', 'rested']],
+    ['ความหลากหลายเชิงพฤติกรรม (0–1)', ['diverse']],
+    ['ความต่างสมอง (0–1)', ['brain']],
+    ['การเปลี่ยนสมองเฉลี่ยต่อการเกิด', ['changed']],
+    ['อาหารที่กินสะสม (ชิ้น)', ['meals']],
     ['ประชากร (ตัว)', ['population']],
     [g.name + ' (' + unit + ')', ['mean', 'p10', 'p90']],
     ['อัตราเกิดและตาย (ตัว/วิ)', ['born', 'died']],
@@ -89,6 +109,65 @@ export default function Analytics() {
         เวลา {m.elapsed.toFixed(1)} วินาที · อายุเฉลี่ย {m.age} วินาที · ความเร็วเฉลี่ย {m.speed} หน่วย/วินาที ·
         ระยะมองเห็นเฉลี่ย {m.vision} หน่วย
       </p>
+      <section className="box evo">
+        <h3>พฤติกรรม · {a.controller}</h3>
+        <p>
+          ตัวอย่างพฤติกรรมเต็มวินาทีล่าสุด {a.observed} ตัว · นับความตั้งใจทุกครั้งที่นำคำสั่งไปใช้ รวมรอบที่ใช้คำสั่งเดิมซ้ำ
+          ส่วนผลสำเร็จนับหลังเอนจินตรวจสอบ
+        </p>
+        <div className="neuralStats">
+          {Object.entries({
+            'ตั้งใจกิน / กินจริง': a.eat + ' / ' + a.meals,
+            'ตั้งใจแบ่ง / สำเร็จ': a.breed + ' / ' + a.births,
+            'ตั้งใจพัก / พักจริง (%)': (a.rest * 100).toFixed(1) + ' / ' + (a.paused * 100).toFixed(1),
+            พลังงานใช้: a.spent.toFixed(1),
+            'พลังงานรับ / ใช้': a.spent ? (a.absorbed / a.spent).toFixed(3) : '—',
+            อาหารต่อวินาที: (a.meals / m.elapsed).toFixed(2),
+            'ระหว่างมื้อ (วิ)': a.mealInterval?.toFixed(2) ?? '—',
+            ลูกที่รอดของตัวที่ยังอยู่: a.surviving,
+            'ดัชนีพฤติกรรม 1 วิ': a.diversity?.toFixed(4) ?? '—',
+            ...(a.controller === 'neural'
+              ? {
+                  ระยะสมองเฉลี่ย: a.neural?.toFixed(5) ?? '—',
+                  พารามิเตอร์เปลี่ยน: a.mutations,
+                  ระยะจากต้นกำเนิดเฉลี่ย: a.births ? a.parentDistance.toFixed(6) : '—',
+                }
+              : {}),
+          }).map(([k, v]) => (
+            <div className="row" key={k}>
+              {k}
+              <code>{v}</code>
+            </div>
+          ))}
+        </div>
+        <details>
+          <summary>เปรียบเทียบรุ่นของตัวที่ยังอยู่</summary>
+          <div className="matrix">
+            <table>
+              <thead>
+                <tr>
+                  <th>รุ่น</th>
+                  <th>เวลาชีวิตรวม (วิ)</th>
+                  <th>ความเร็วสัมพัทธ์</th>
+                  <th>มื้อ / 100 วิ</th>
+                  <th>ลูก / 100 วิ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {a.cohorts.map((c) => (
+                  <tr key={c.generation}>
+                    <td>{c.generation}</td>
+                    <td>{(c.ticks / 30).toFixed(2)}</td>
+                    <td>{c.ticks ? c.move.toFixed(3) : '—'}</td>
+                    <td>{c.ticks ? ((3000 * c.meals) / c.ticks).toFixed(2) : '—'}</td>
+                    <td>{c.ticks ? ((3000 * c.births) / c.ticks).toFixed(2) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
       <section className="box evo">
         <label>
           เลือกยีน
@@ -173,71 +252,94 @@ export default function Analytics() {
         <p>แท่งแสดงสัดส่วนในแต่ละกลุ่ม อัตราลูกใช้เฉพาะตัวที่ยังอยู่ จึงมีอคติจากการรอดชีวิต</p>
       </section>
       <div className="charts">
-        {series.map(([title, keys]) => (
-          <section className="box" key={title}>
-            <h3>{title}</h3>
-            <ComposedChart
-              responsive
-              style={{ width: '100%', height: 258 }}
-              data={data}
-              margin={{ top: 24, right: 12 }}
-            >
-              <CartesianGrid stroke="var(--line)" vertical={false} />
-              <XAxis
-                type="number"
-                height={47}
-                label={{
-                  value: 'เวลาจำลอง (วินาที)',
-                  position: 'insideBottom',
-                  fill: 'var(--muted)',
-                  fontSize: 11,
-                }}
-                dataKey="elapsed"
-                domain={['dataMin', 'dataMax']}
-                tickFormatter={(v) => Number(v).toFixed(m.elapsed < 1 ? 3 : 1)}
-                stroke="var(--muted)"
-                fontSize={11}
-              />
-              <YAxis width={40} stroke="var(--muted)" fontSize={11} />
-              <Tooltip
-                formatter={(v) => (typeof v === 'number' ? Number(v.toFixed(4)) : String(v))}
-                contentStyle={{ background: 'var(--panel)' }}
-                labelFormatter={(n) => Number(n).toFixed(2) + ' วินาที'}
-              />
-              <Legend />
-              {keys[0] === 'mean' && (
-                <Area
-                  dataKey="band"
-                  fill="var(--green)"
-                  fillOpacity={0.12}
-                  stroke="none"
-                  isAnimationActive={false}
-                  tooltipType="none"
-                  legendType="none"
+        <Distribution
+          title="อายุเมื่อเสียชีวิต (วินาที)"
+          counts={a.lifetimes.map((v, i) => [
+            ['0–<30', '30–<60', '60–<90', '90–<120', '120+'][i],
+            v,
+          ])}
+        />
+        {a.controller === 'neural' && (
+          <Distribution
+            title="ขนาดสัมบูรณ์ของน้ำหนักและไบแอส"
+            counts={a.bins.map((v, i) => [
+              ['0–<0.25', '0.25–<0.5', '0.5–<0.75', '0.75–<1', '1+'][i],
+              v,
+            ])}
+          />
+        )}
+
+        {series
+          .filter(
+            ([, keys]) =>
+              (keys[0] !== 'brain' && keys[0] !== 'changed') || a.controller === 'neural',
+          )
+          .map(([title, keys]) => (
+            <section className="box" key={title}>
+              <h3>{title}</h3>
+              {!data.some((h) => keys.some((k) => h[k] != null)) && <p>ยังไม่มีข้อมูลในช่วงที่วัดได้</p>}
+              <ComposedChart
+                responsive
+                style={{ width: '100%', height: 258 }}
+                data={data}
+                margin={{ top: 24, right: 12 }}
+              >
+                <CartesianGrid stroke="var(--line)" vertical={false} />
+                <XAxis
+                  type="number"
+                  height={47}
+                  label={{
+                    value: 'เวลาจำลอง (วินาที)',
+                    position: 'insideBottom',
+                    fill: 'var(--muted)',
+                    fontSize: 11,
+                  }}
+                  dataKey="elapsed"
+                  domain={['dataMin', 'dataMax']}
+                  tickFormatter={(v) => Number(v).toFixed(m.elapsed < 1 ? 3 : 1)}
+                  stroke="var(--muted)"
+                  fontSize={11}
                 />
-              )}
-              {markers.map((e, i) => (
-                <ReferenceLine
-                  key={i}
-                  x={e.tick / 30}
-                  stroke="var(--amber)"
-                  strokeDasharray="4 3"
+                <YAxis width={40} stroke="var(--muted)" fontSize={11} />
+                <Tooltip
+                  formatter={(v) => (typeof v === 'number' ? Number(v.toFixed(4)) : String(v))}
+                  contentStyle={{ background: 'var(--panel)' }}
+                  labelFormatter={(n) => Number(n).toFixed(2) + ' วินาที'}
                 />
-              ))}
-              {keys.map((k, i) => (
-                <Line
-                  key={k}
-                  dataKey={k}
-                  name={labels[k]}
-                  stroke={i === 2 ? 'var(--cyan)' : i ? 'var(--coral)' : 'var(--green)'}
-                  dot={false}
-                  isAnimationActive={false}
-                  strokeWidth={2}
-                />
-              ))}
-            </ComposedChart>
-          </section>
-        ))}
+                <Legend />
+                {keys[0] === 'mean' && (
+                  <Area
+                    dataKey="band"
+                    fill="var(--green)"
+                    fillOpacity={0.12}
+                    stroke="none"
+                    isAnimationActive={false}
+                    tooltipType="none"
+                    legendType="none"
+                  />
+                )}
+                {markers.map((e, i) => (
+                  <ReferenceLine
+                    key={i}
+                    x={e.tick / 30}
+                    stroke="var(--amber)"
+                    strokeDasharray="4 3"
+                  />
+                ))}
+                {keys.map((k, i) => (
+                  <Line
+                    key={k}
+                    dataKey={k}
+                    name={labels[k]}
+                    stroke={i === 2 ? 'var(--cyan)' : i ? 'var(--coral)' : 'var(--green)'}
+                    dot={false}
+                    isAnimationActive={false}
+                    strokeWidth={2}
+                  />
+                ))}
+              </ComposedChart>
+            </section>
+          ))}
         <Distribution
           title="10 สายผู้ก่อตั้งที่มีตัวแทนมากที่สุด (ตัว)"
           counts={[

@@ -1,3 +1,4 @@
+import { InspectorBrain } from './Brain'
 import { useState, type ReactNode } from 'react'
 import { genes, registry } from '@/engine/genetics'
 import { command } from '@/state'
@@ -95,6 +96,7 @@ export function Detail({ o }: { o: Organism }) {
           <X />
         </button>
       </div>
+      <InspectorBrain id={o.id} />
       {o.cause ? (
         <p role="status">ตายแล้ว · {causes[o.cause]}</p>
       ) : (

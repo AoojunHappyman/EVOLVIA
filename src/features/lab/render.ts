@@ -1,3 +1,5 @@
+import { landscape } from '@/engine/world'
+import { behavior } from '../labels'
 import { makeCells, tint, flagellum } from './cells'
 import { habitat } from './habitat'
 import { Motion, turn } from './motion'
@@ -132,6 +134,30 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
         c.moveTo(0, 0)
         c.lineTo(Math.cos(angle) * 60 * u, Math.sin(angle) * 60 * v)
         c.stroke()
+        if (active.controller !== 'rules') {
+          const world = landscape(active)
+          c.fillStyle = '#d4fff1'
+          c.font = 12 / z + 'px sans-serif'
+          c.fillText(
+            behavior[o.behavior] +
+              ' · ' +
+              Math.round((Math.hypot(o.velocity.x, o.velocity.y) / o.genome.speed) * 100) +
+              '%',
+            12 / z,
+            -18 / z,
+          )
+          c.strokeStyle = '#caff65'
+          for (const f of snapshot.food)
+            if (
+              o.energy < o.maxEnergy * 0.96 &&
+              Math.hypot(f.x - o.x, f.y - o.y) <= o.genome.vision &&
+              world.clear(o, f)
+            ) {
+              c.beginPath()
+              c.arc(f.x * u - px, f.y * v - py, 5 / z, 0, tau)
+              c.stroke()
+            }
+        }
         if (o.target) {
           c.strokeStyle = '#fbbf24'
           c.setLineDash([3, 3])

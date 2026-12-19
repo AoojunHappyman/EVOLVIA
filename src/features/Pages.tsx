@@ -1,3 +1,4 @@
+import { CompareBrains } from '@/components/Brain'
 import { Runner } from './Runner'
 import { recentDeaths } from '@/state'
 import { genes, registry, type Gene } from '@/engine/genetics'
@@ -187,6 +188,7 @@ export function Explorer() {
       {!!ids.length && (
         <div className="matrix box">
           <button onClick={() => I([])}>ล้างการเปรียบเทียบ</button>
+          <CompareBrains ids={ids} />
           <table>
             <tbody>
               <tr>
@@ -390,7 +392,9 @@ export function Archive() {
               <p>
                 ประชากร {d.world.population} · อาหาร {d.world.abundance}% · อัตราเพิ่มอาหาร{' '}
                 {d.world.regeneration}/วินาที · อัตราการกลายพันธุ์ {d.world.mutation}% ·{' '}
-                {d.world.temperature}°C
+                {d.world.temperature}°C · {d.world.controller ?? 'rules'}
+                {d.world.controller === 'neural' &&
+                  ' · ' + d.world.decisionHz + ' Hz · กลายพันธุ์สมอง ' + d.world.brainRate + '%'}
               </p>
             </details>
           ))}

@@ -1,13 +1,37 @@
+import type { Network } from './neural'
 import { Engine } from './engine'
 import { defaults } from './config'
 import { collect } from './metrics'
 import { hz, type WorldConfig } from './contracts'
+const neural = { controller: 'neural', mutation: 0 } as const
 type Arm = Partial<WorldConfig> & { shift?: boolean }
 export const presets: Record<string, Record<string, Arm>> = {
   'ฐาน A / B / C': {
     'A เหมือนกัน': { variation: 0, mutation: 0 },
     'B หลากหลาย': { mutation: 0 },
     'C กลายพันธุ์': {},
+  },
+  'AI A · เปรียบเทียบตัวควบคุม': {
+    Random: { controller: 'random', mutation: 0 },
+    Rules: { mutation: 0 },
+    Neural: { ...neural, brainRate: 0 },
+    Evolution: neural,
+  },
+  'AI B · อัตรากลายพันธุ์สมอง': Object.fromEntries(
+    [0, 1, 3, 15].map((brainRate) => [brainRate + '%', { ...neural, brainRate }]),
+  ),
+  'AI C · กายภาพเหมือนกัน': {
+    Neural: { ...neural, variation: 0, brainRate: 0 },
+    Evolution: { ...neural, variation: 0 },
+  },
+  'AI D · เปลี่ยนอุณหภูมิ': {
+    Neural: { ...neural, shift: true, brainRate: 0 },
+    Evolution: { ...neural, shift: true },
+  },
+  'AI E · ทดสอบสภาพใหม่': {
+    ต้นทาง: neural,
+    โลกใหม่: { ...neural, brainRate: 0 },
+    อาหารน้อย: { ...neural, brainRate: 0, abundance: 25, regeneration: 2 },
   },
   'A · การกลายพันธุ์': { ปิด: { mutation: 0, variation: 0 }, เปิด: { variation: 0 } },
   'B · อาหาร': {
@@ -42,10 +66,16 @@ export function run(
   ticks: number,
   { shift, ...arm }: Arm = {},
   progress?: (n: number) => void,
+  source?: Network[],
+  capture?: (values: Network[]) => void,
 ) {
   const half = Math.floor(ticks / 2)
-  const e = new Engine({ ...defaults, ...arm, seed, shockTick: arm.shockLoss ? half : 0 })
+  const shockTick = arm.shockTick ?? (arm.shockLoss ? half : 0)
+  const e = new Engine({ ...defaults, ...arm, seed, shockTick }, undefined, source)
   const initial = collect(e)
+  const population = [initial.population]
+  let diversitySum = 0,
+    windows = 0
   let before,
     after,
     recovery,
@@ -54,25 +84,34 @@ export function run(
     dropped = false
   for (let i = 1; i <= ticks && e.organisms.length; i++) {
     if (i === half) {
-      if (!arm.shockLoss) before = collect(e)
+      if (!shockTick) before = collect(e)
       if (shift) e.update({ ...e.config, temperature: 58 })
     }
     const shock = e.step()
     if (shock) {
       before = shock.before
       after = shock.after
-    } else if (i === half) after = collect(e)
+    } else if (i === half && !shockTick) after = collect(e)
     const n = e.organisms.length
     low = Math.min(low, n)
     high = Math.max(high, n)
-    if ((shift || arm.shockLoss) && before && n < before.population) dropped = true
-    if (before && dropped && n >= before.population) recovery ??= (i - half) / hz
+    if ((shift || shockTick) && before && n < before.population) dropped = true
+    if (before && dropped && n >= before.population) recovery ??= (i - (shockTick || half)) / hz
+    if (i % hz === 0 && e.activity.diversity !== null) {
+      diversitySum += e.activity.diversity
+      windows++
+    }
+    if (i % (10 * hz) === 0) population.push(n)
     if (i % 300 === 0) progress?.(i)
   }
   const end = collect(e)
+  capture?.(e.activity.exportNetworks())
   return {
     seed,
     initial,
+    horizon: ticks,
+    population,
+    behavior: windows ? diversitySum / windows : null,
     before,
     after,
     end,
@@ -92,12 +131,25 @@ export function batch(b: Batch, send: (v: Response) => void) {
   if (!validBatch(b)) throw Error('Invalid batch')
   const results: Result[] = [],
     arms = Object.entries(presets[b.preset])
-  for (let i = 0; i < b.runs; i++)
+  for (let i = 0; i < b.runs; i++) {
+    let source: Network[] | undefined
     for (const [arm, c] of arms) {
-      const row = run(b.seed + i, b.ticks, c, (n) =>
-        send({ id: b.id, progress: (results.length + n / b.ticks) / (arms.length * b.runs) }),
+      if (source && !source.length) break
+      const row = run(
+        source ? (b.seed + i + 100000) % 1000000000 : b.seed + i,
+        b.ticks,
+        c,
+        (n) =>
+          send({ id: b.id, progress: (results.length + n / b.ticks) / (arms.length * b.runs) }),
+        source,
+        arm === 'ต้นทาง'
+          ? (nets) => {
+              source = nets
+            }
+          : undefined,
       )
       results.push({ ...row, arm })
     }
+  }
   send({ id: b.id, results })
 }

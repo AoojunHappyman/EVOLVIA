@@ -15,6 +15,7 @@ Commands and responses carry version 1 and an integer epoch. INIT and RESET allo
 | Command          | Effect                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------ |
 | INIT             | Return READY, initial SNAPSHOT, METRICS and STATUS                                                     |
+| REQUEST_BRAINS   | Return selected neural records and available direct parents by request ID                              |
 | REQUEST_LINEAGE  | Return LINEAGE with the requested individual followed by ancestors, or an empty path for an unknown ID |
 | START            | Enter RUNNING unless extinct, keeping one timer                                                        |
 | PAUSE            | Stop polling, publish final data and PAUSED status                                                     |
@@ -28,7 +29,7 @@ Runtime sends snapshots at least 50 ms apart during normal playback when a tick 
 
 Engine.snapshot() copies all mutable records, including nested movement, genome, ancestry, mutation and food data. UPDATE_CONFIG refreshes an unpublished sample at the same tick and publishes a matching frame if needed. The UI replaces an existing point at that tick without appending duplicate or off-grid samples. Death records count surviving offspring at the end of the death tick.
 
-EVENT messages report ENVIRONMENT, SIMULATION_STARTED, SIMULATION_PAUSED, SIMULATION_RESET, ORGANISM_REPRODUCED, ORGANISM_BORN, ORGANISM_DIED and POPULATION_EXTINCT. Death includes the final organism. Worker events drain on publication, with a 10,000-entry safety bound for undrained runs. Extinction freezes the clock and publishes the terminal counts. App teardown terminates the worker. Lineage records live independently of the event queue. Each stores founder ID, direct parent and child IDs, generation, birth genome, birth tick and optional death tick and cause. Retain all living records and 5,000 recent deaths. Responses include up to 81 records on the selected path and 80 descendants.
+EVENT messages report BRAIN_INHERITED, ENVIRONMENT, SIMULATION_STARTED, SIMULATION_PAUSED, SIMULATION_RESET, ORGANISM_REPRODUCED, ORGANISM_BORN, ORGANISM_DIED and POPULATION_EXTINCT. Death includes the final organism. Worker events drain on publication, with a 10,000-entry safety bound for undrained runs. Extinction freezes the clock and publishes the terminal counts. App teardown terminates the worker. Lineage records live independently of the event queue. Each stores founder ID, direct parent and child IDs, generation, birth genome, birth tick and optional death tick and cause. Retain all living records and 5,000 recent deaths. Responses include up to 81 records on the selected path and 80 descendants.
 
 ## Spatial indexing
 

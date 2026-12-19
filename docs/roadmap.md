@@ -13,4 +13,4 @@
 | 7     | Experiment Management & Replay     | Repeatable runs, saved checkpoints and playback                          |
 | 8     | Testing, Optimization & Deployment | Performance budgets, compatibility testing and release automation        |
 
-Phases 1 through 3.5 are implemented. See the [Phase 3.5 report](phase-3.5-report.md). See the [Phase 3 report](phase-3-report.md). Optional two-parent reproduction and crossover remain deferred. Phase 4 has not started.
+Phases 1 through 4 are implemented. See the [Phase 4 report](phase-4-report.md). See the [Phase 3.5 report](phase-3.5-report.md). See the [Phase 3 report](phase-3-report.md). Optional two-parent reproduction and crossover remain deferred. Phase 5 has not started.

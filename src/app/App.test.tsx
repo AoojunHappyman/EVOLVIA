@@ -1,3 +1,7 @@
+import { Runtime } from '@/engine/protocol'
+import type { SimulationCommand, SimulationResponse } from '@/engine/contracts'
+import { batch, type Batch } from '@/engine/experiments'
+import { useFrame } from '@/state'
 import { collect } from '@/engine/metrics'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -156,4 +160,74 @@ it('renders actual histogram counts', async () => {
   mount('/analytics')
   expect(await screen.findByText('ลูก / 100 วินาทีชีวิต')).toBeTruthy()
   expect(document.querySelectorAll('.matrix progress[value="100"]')).toHaveLength(2)
+})
+it('stages neural settings without altering the active world', () => {
+  useFrame.setState({ active: defaults })
+  mount()
+  fireEvent.change(screen.getByLabelText(/ตัวควบคุม · เริ่มโลกใหม่/), { target: { value: 'neural' } })
+  fireEvent.change(screen.getByLabelText(/โอกาสกลายพันธุ์ต่อค่า/), { target: { value: '0' } })
+  expect(useWorld.getState().brainRate).toBe(0)
+  expect(useFrame.getState().active.controller).toBe('rules')
+  expect(screen.getByText('เริ่มโลกใหม่ด้วยค่านี้')).toBeTruthy()
+  useWorld.setState(defaults)
+})
+it('inspects live activations, freezes and compares real worker brains', async () => {
+  useWorld.setState({ ...defaults, controller: 'neural' })
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onmessage?: (e: { data: SimulationResponse }) => void
+      rt = new Runtime((data) => queueMicrotask(() => this.onmessage?.({ data })))
+      postMessage(msg: SimulationCommand) {
+        this.rt.handle(msg)
+        if (msg.type === 'INIT') this.rt.handle({ ...msg, type: 'STEP' })
+      }
+      terminate() {}
+    },
+  )
+  mount('/organisms')
+  await screen.findByText('ORG-1001', { selector: 'button.spec' })
+  fireEvent.click(screen.getByText('ORG-1001', { selector: 'button.spec' }))
+  const freeze = await screen.findByText('ตรึงภาพ')
+  expect(document.querySelectorAll('.brainGraph circle')).toHaveLength(43)
+  expect(document.querySelectorAll('.brainGraph line')).toHaveLength(392)
+  fireEvent.click(freeze)
+  expect(screen.getByText('ดูสด')).toBeTruthy()
+  fireEvent.click(screen.getByText('ดูสด'))
+  fireEvent.click(screen.getByText(/เพิ่มเพื่อเปรียบเทียบ/))
+  fireEvent.click(screen.getByText('ORG-1002', { selector: 'button.spec' }))
+  fireEvent.click(screen.getByText(/เพิ่มเพื่อเปรียบเทียบ/))
+  expect(await screen.findByText('ORG-1002', { selector: '.matrix td' })).toBeTruthy()
+  useWorld.setState(defaults)
+})
+it('shows measured controller comparisons', async () => {
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onmessage?: (e: unknown) => void
+      postMessage(msg: Batch) {
+        if (msg.preset)
+          batch(msg, (v) => queueMicrotask(() => this.onmessage?.({ data: { version: 1, ...v } })))
+      }
+      terminate() {}
+    },
+  )
+  mount('/experiments')
+  fireEvent.change(screen.getByLabelText('ชุดทดลอง'), {
+    target: { value: 'AI A · เปรียบเทียบตัวควบคุม' },
+  })
+  fireEvent.change(screen.getByLabelText('จำนวน Seed'), { target: { value: '1' } })
+  fireEvent.change(screen.getByLabelText('รอบต่อโลก'), { target: { value: '60' } })
+  fireEvent.click(screen.getByText('เริ่มทดลอง'))
+  expect(await screen.findByText('Evolution', { selector: 'summary' })).toBeTruthy()
+  expect(document.querySelectorAll('.matrix tbody tr')).toHaveLength(4)
+})
+it('renders behavioral measurements from the current neural world', async () => {
+  const e = new Engine({ ...defaults, controller: 'neural' })
+  for (let i = 0; i < 30; i++) e.step()
+  const metrics = collect(e)
+  usePlayback.setState({ snapshot: e.snapshot(), metrics, history: [metrics] })
+  mount('/analytics')
+  expect(await screen.findByText('พฤติกรรม · neural')).toBeTruthy()
+  expect(screen.getByText(metrics.activity.neural!.toFixed(5))).toBeTruthy()
 })

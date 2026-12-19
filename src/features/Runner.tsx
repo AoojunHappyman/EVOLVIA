@@ -29,8 +29,9 @@ export function Runner() {
         type: 'module',
       })
       worker.current = w
-      w.onmessage = ({ data }: MessageEvent<Response>) => {
-        if (worker.current !== w || data.id !== id.current) return
+      w.onmessage = ({ data }: MessageEvent<Response & { version: 1 }>) => {
+        if (worker.current !== w || data?.id !== id.current) return
+        if (data.version !== 1) return stop('รุ่นข้อมูลการทดลองไม่ตรงกัน')
         if ('progress' in data) P(data.progress)
         else if ('error' in data) stop(data.error)
         else {
@@ -50,7 +51,7 @@ export function Runner() {
       w.onerror = w.onmessageerror = () => {
         if (worker.current === w) stop('เกิดข้อผิดพลาดในการทดลอง')
       }
-      w.postMessage(b)
+      w.postMessage({ version: 1, ...b })
     } catch {
       stop('เปิดระบบทดลองไม่ได้')
     }
@@ -59,6 +60,7 @@ export function Runner() {
     <section className="box evo">
       <h3>เปรียบเทียบโลกจำลอง</h3>
       <p>
+        ชุด AI ปิดการกลายพันธุ์กายภาพ · AI E นำสมองที่รอดไปทดสอบโดยปิดการกลายพันธุ์ และข้ามการทดสอบถ้าต้นทางสูญพันธุ์
         ใช้ค่ามาตรฐานและ Seed ต่อเนื่องชุดเดียวกันทุกกลุ่ม เหตุการณ์เกิดกลางการทดลอง
         ออกจากหน้านี้เพื่อปิดการทดลองและล้างผล
       </p>
@@ -148,6 +150,11 @@ export function Runner() {
                     'ความหลากหลาย',
                     'สายที่เหลือ',
                     'ฟื้น (วิ)',
+                    'อาหาร / วิ',
+                    'อาหาร / พลังงานใช้',
+                    'ระยะสมอง',
+                    'หลากหลายพฤติกรรม',
+                    'เปลี่ยน / เกิด',
                   ].map((n) => (
                     <th key={n}>{n}</th>
                   ))}
@@ -174,7 +181,7 @@ export function Runner() {
                             {r.before.diversity.toFixed(4)} → {r.after.diversity.toFixed(4)}
                           </p>
                         )}
-                        ค่าเฉลี่ย ± SD เริ่ม → จบ
+                        <p>ประชากรทุก 10 วินาที · {r.population.join(' → ')}</p>ค่าเฉลี่ย ± SD เริ่ม → จบ
                         {genes.map((k) => (
                           <div key={k}>
                             {registry[k].name}{' '}
@@ -200,6 +207,15 @@ export function Runner() {
                     <td>{r.end.diversity.toFixed(4)}</td>
                     <td>{r.end.founders}</td>
                     <td>{r.recovery?.toFixed(2) ?? '—'}</td>
+                    <td>{(r.end.activity.meals / (r.horizon / 30)).toFixed(3)}</td>
+                    <td>{r.end.activity.efficiency?.toFixed(4) ?? '—'}</td>
+                    <td>{r.end.activity.neural?.toFixed(5) ?? '—'}</td>
+                    <td>{r.behavior?.toFixed(4) ?? '—'}</td>
+                    <td>
+                      {r.end.activity.controller === 'neural'
+                        ? r.end.activity.perBirth.toFixed(2)
+                        : '—'}
+                    </td>
                   </tr>
                 ))}
               </tbody>

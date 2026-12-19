@@ -50,8 +50,91 @@ export function Controls({ config, set }: { config: WorldConfig; set: (c: WorldC
   return (
     <div className="controls">
       <label className="preset">
+        ตัวควบคุม · เริ่มโลกใหม่
+        <select
+          value={config.controller}
+          onChange={(e) =>
+            set({ ...config, controller: e.target.value as WorldConfig['controller'] })
+          }
+        >
+          <option value="rules">Rule-Based · ตามกฎ</option>
+          <option value="random">Random · สุ่ม</option>
+          <option value="neural">Neural · เครือข่ายประสาท</option>
+        </select>
+      </label>
+      {config.controller !== 'rules' && (
+        <div className="evo">
+          <label>
+            ความถี่ตัดสินใจ (Hz)
+            <select
+              value={config.decisionHz}
+              onChange={(e) => set({ ...config, decisionHz: +e.target.value })}
+            >
+              {[5, 10, 15, 30].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          {config.controller === 'neural' && (
+            <>
+              <strong>14 → 16 → 8 → 5 · 421 ค่า</strong>
+              <label>
+                สมองผู้ก่อตั้ง
+                <select
+                  value={+config.sharedBrain}
+                  onChange={(e) => set({ ...config, sharedBrain: !!+e.target.value })}
+                >
+                  <option value={0}>สุ่มแยกแต่ละตัว</option>
+                  <option value={1}>สำเนาเดียวกัน</option>
+                </select>
+              </label>
+              {(
+                [
+                  ['brainScale', 'สเกลเริ่มต้น (%)'],
+                  ['brainRate', 'โอกาสกลายพันธุ์ต่อค่า (%)'],
+                  ['brainStrength', 'ขนาดการเปลี่ยนสูงสุด (×0.01)'],
+                ] as const
+              ).map(([k, label]) => (
+                <label key={k}>
+                  {label}
+                  <input
+                    type="number"
+                    value={config[k]}
+                    min={0}
+                    max={k === 'brainScale' ? 200 : 100}
+                    onChange={(e) =>
+                      set({
+                        ...config,
+                        [k]: Math.min(
+                          k === 'brainScale' ? 200 : 100,
+                          Math.max(0, Math.round(+e.target.value)),
+                        ),
+                      })
+                    }
+                  />
+                </label>
+              ))}
+              <p>ตั้งโอกาสเป็น 0 เพื่อปิดการกลายพันธุ์สมอง ค่าตัวควบคุมทั้งหมดมีผลเมื่อเริ่มโลกใหม่</p>
+            </>
+          )}
+        </div>
+      )}
+      <label className="preset">
         รูปแบบโลก
-        <select value={preset ?? ''} onChange={(e) => set(presets[e.target.value])}>
+        <select
+          value={preset ?? ''}
+          onChange={(e) =>
+            set({
+              ...presets[e.target.value],
+              controller: config.controller,
+              decisionHz: config.decisionHz,
+              sharedBrain: config.sharedBrain,
+              brainRate: config.brainRate,
+              brainStrength: config.brainStrength,
+              brainScale: config.brainScale,
+            })
+          }
+        >
           <option value="" disabled>
             กำหนดเอง
           </option>

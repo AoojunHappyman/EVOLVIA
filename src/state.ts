@@ -1,3 +1,4 @@
+import type { Detail } from '@/engine/activity'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { defaults } from '@/engine/config'
@@ -14,6 +15,16 @@ import type {
   SimulationEvent,
   LineageRecord,
 } from '@/engine/contracts'
+const pendingBrains = new Map<number, (rows: Detail[]) => void>()
+let nextRequest = 0
+export function requestBrains(ids: string[], done: (rows: Detail[]) => void) {
+  const request = ++nextRequest
+  pendingBrains.set(request, done)
+  command({ type: 'REQUEST_BRAINS', ids, request })
+  return () => {
+    pendingBrains.delete(request)
+  }
+}
 export const preferences = {
   color: 'behavior',
   grid: false,
@@ -70,6 +81,7 @@ let worker: Worker | undefined,
   restart: undefined | (() => void)
 export function command(action: Action) {
   if (action.type === 'RESET' || action.type === 'INIT') {
+    pendingBrains.clear()
     epoch++
     select('')
     useCamera.setState(home)
@@ -124,6 +136,10 @@ export function connect() {
               lastUI = performance.now()
               usePlayback.setState({ snapshot: data.snapshot })
             }
+            break
+          case 'BRAINS':
+            pendingBrains.get(data.request)?.(data.rows)
+            pendingBrains.delete(data.request)
             break
           case 'LINEAGE':
             if (data.id === useSelection.getState().id)

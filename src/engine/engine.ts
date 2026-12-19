@@ -1,3 +1,5 @@
+import { Activity } from './activity'
+import { decideAction, type Network, type Intent } from './neural'
 import { collect } from './metrics'
 import { inherit, type MutationRecord } from './genetics'
 import {
@@ -47,13 +49,15 @@ export class Engine {
   private serial = 1000
   private foodSerial = 0
   private growth = 0
+  readonly activity: Activity
   private controller: BehaviorController
-  constructor(config: WorldConfig, controller = rules) {
+  constructor(config: WorldConfig, controller = rules, source?: Network[]) {
     if (!valid(config)) throw Error('Invalid world')
     this.controller = controller
     this.config = { ...config }
     this.world = landscape(config)
     this.rng = streams(config.seed)
+    this.activity = new Activity(this.config, this.rng, source)
     this.neighbors = new SpatialGrid(config.cellSize)
     this.resources = new SpatialGrid(config.cellSize)
     for (let i = 0; i < config.population; i++) this.create()
@@ -93,6 +97,7 @@ export class Engine {
       alive: true,
       reproductionCooldown: 0,
     }
+    const neural = this.activity.birth(o, serial)
     this.living.set(o.id, o)
     this.lineage.birth(o)
     this.organisms.push(o)
@@ -118,6 +123,7 @@ export class Engine {
       parent.energy -= energy
       parent.reproductionCooldown = this.config.cooldown * hz
       this.births++
+      if (neural) this.log('BRAIN_INHERITED', o.id, undefined, JSON.stringify(neural))
       this.log('ORGANISM_REPRODUCED', parent.id)
       this.log('ORGANISM_BORN', o.id, undefined, changes.map((c) => c.gene).join(', '))
     }
@@ -142,21 +148,28 @@ export class Engine {
   private nearest(o: Organism) {
     let best: FoodResource | undefined,
       d = Infinity
-    if (o.energy >= o.maxEnergy * 0.96) return
+    if (o.energy >= o.maxEnergy * 0.96) return { food: undefined, foods: 0 }
+    const measureDensity =
+      this.config.controller === 'neural' && (o.age - 1) % (hz / this.config.decisionHz) === 0
+    let foods = 0
     for (const f of this.resources.near(o, o.genome.vision)) {
       const dist = distance2(o, f)
-      if (dist < d && this.world.clear(o, f)) {
+      if ((dist < d || measureDensity) && this.world.clear(o, f)) {
+        foods++
+        if (dist >= d) continue
         best = f
         d = dist
       }
     }
-    return best
+    return { food: best, foods }
   }
-  private move(o: Organism, pace: number, target?: Point) {
-    const angle = target
-      ? Math.atan2(target.y - o.y, target.x - o.x)
-      : o.heading + (this.rng.wander(Number(o.id.slice(4)), this.tick) - 0.5) * 0.36
-    const speed = o.genome.speed * pace
+  private move(o: Organism, pace: number, target?: Point, intent?: Intent) {
+    const angle = intent
+      ? o.heading + (intent.turn * Math.PI) / 6
+      : target
+        ? Math.atan2(target.y - o.y, target.x - o.x)
+        : o.heading + (this.rng.wander(Number(o.id.slice(4)), this.tick) - 0.5) * 0.36
+    const speed = o.genome.speed * pace * (intent?.power ?? 1)
     for (let i = 0; i < 9; i++) {
       const h = i === 0 ? angle : angle + (Math.PI * (i + 3)) / 4
       const vx = Math.cos(h) * speed,
@@ -211,7 +224,7 @@ export class Engine {
     }
     const land = this.world.at(o.x, o.y)
     o.reproductionCooldown = Math.max(0, o.reproductionCooldown - 1)
-    const food = this.nearest(o)
+    const { food, foods } = this.nearest(o)
     const canClone =
       o.age >= c.maturity * hz &&
       !o.reproductionCooldown &&
@@ -230,8 +243,29 @@ export class Engine {
       canEat: !!food && food.quantity > 0 && distance2(o, food) <= (o.genome.size + 5) ** 2,
       canClone,
     })
-    const behavior = validateAction(this.controller.decide(observation), observation)
-    return { o, food, behavior, canClone, land, priority: this.rng.priority(serial, this.tick) }
+    const intent = this.activity.decide(
+      o,
+      observation,
+      serial,
+      foods,
+      () =>
+        this.neighbors.near(o, o.genome.vision).filter((p) => p !== o && this.world.clear(o, p))
+          .length,
+      this.world.lake,
+    )
+    const behavior = validateAction(
+      intent ? decideAction(intent, observation) : this.controller.decide(observation),
+      observation,
+    )
+    return {
+      o,
+      food,
+      behavior,
+      canClone,
+      land,
+      intent,
+      priority: this.rng.priority(serial, this.tick),
+    }
   }
   private resolve() {
     // All decisions see the same food supply. Rank is independent of array order.
@@ -242,7 +276,8 @@ export class Engine {
     }
     intents.sort((a, b) => a.priority - b.priority)
     this.organisms = this.organisms.filter((o) => o.alive)
-    for (const { o, food, behavior, canClone, land } of intents) {
+    for (const { o, food, behavior, canClone, land, intent } of intents) {
+      const heading = o.heading
       o.behavior = behavior
       o.velocity = { x: 0, y: 0 }
       o.target = undefined
@@ -266,8 +301,9 @@ export class Engine {
         else o.behavior = 'RESTING'
       } else if (behavior === 'SEEKING_FOOD' || behavior === 'WANDERING') {
         if (behavior === 'SEEKING_FOOD' && food) o.target = { x: food.x, y: food.y }
-        this.move(o, terrain[land].pace, o.target)
+        this.move(o, terrain[land].pace, o.target, intent)
       }
+      this.activity.record(o, behavior, o.heading - heading, this.tick)
       const cost = Math.min(o.energy, expense(o, this.config, land) / hz)
       o.spent += cost
       this.spent += cost
@@ -320,7 +356,11 @@ export class Engine {
       )
       this.organisms = this.organisms.filter((o) => o.alive)
     }
-    for (const id of this.dying) this.living.delete(id)
+    for (const id of this.dying) {
+      this.activity.finish(this.living.get(id)!)
+      this.living.delete(id)
+    }
+    if (this.tick % hz === 0) this.activity.closeWindow()
     this.dying.length = 0
     if (!this.organisms.length) this.log('POPULATION_EXTINCT')
     if (before) return { before, after: collect(this) }

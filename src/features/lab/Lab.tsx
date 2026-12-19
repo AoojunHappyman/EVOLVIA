@@ -162,14 +162,27 @@ export default function Lab() {
                 <PanelLeftClose />
               </button>
             </div>
-            <Controls config={config} set={(c) => useWorld.setState(c)} />
-            <p className="note">
-              <Info size={15} />
-              อาหารเพิ่มและอุณหภูมิมีผลทันที การกลายพันธุ์มีผลกับลูก ค่าอื่นใช้เมื่อเริ่มใหม่
-            </p>
-            {((['variation', 'maxPopulation', 'shockTick', 'shockLoss'] as const).some(
-              (k) => active[k] !== config[k],
-            ) ||
+            <div className="worldSettings">
+              <Controls config={config} set={(c) => useWorld.setState(c)} />
+              <p className="note">
+                <Info size={15} />
+                อาหารเพิ่มและอุณหภูมิมีผลทันที การกลายพันธุ์กายภาพมีผลกับลูก ค่าอื่นใช้เมื่อเริ่มใหม่
+              </p>
+            </div>
+            {((
+              [
+                'controller',
+                'decisionHz',
+                'sharedBrain',
+                'brainScale',
+                'brainRate',
+                'brainStrength',
+                'variation',
+                'maxPopulation',
+                'shockTick',
+                'shockLoss',
+              ] as const
+            ).some((k) => active[k] !== config[k]) ||
               active.seed !== config.seed ||
               active.population !== config.population ||
               active.abundance !== config.abundance) && (
@@ -197,6 +210,8 @@ export default function Lab() {
               <span>
                 <Layers size={15} />
                 โลกจำลอง
+                {active.controller !== 'rules' &&
+                  ` · ${active.controller === 'neural' ? 'Neural' : 'Random'} ${active.decisionHz} Hz`}
               </span>
               <select
                 className="colorMode"

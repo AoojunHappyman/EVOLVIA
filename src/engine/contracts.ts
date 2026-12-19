@@ -1,8 +1,15 @@
+import type { Activity, Detail } from './activity'
 import type { Change, stats } from './genetics'
 export interface V1 {
   version: 1
 }
 export interface WorldConfig extends V1 {
+  controller: 'rules' | 'random' | 'neural'
+  decisionHz: number
+  sharedBrain: boolean
+  brainScale: number
+  brainRate: number
+  brainStrength: number
   population: number
   abundance: number
   regeneration: number
@@ -87,6 +94,7 @@ export interface WorldSnapshot extends V1 {
   food: FoodResource[]
 }
 export interface SimulationMetrics extends V1, ReturnType<typeof stats> {
+  activity: ReturnType<Activity['summary']>
   mutations: number
   frequency: number
   meanGeneration: number
@@ -111,6 +119,7 @@ export interface SimulationMetrics extends V1, ReturnType<typeof stats> {
 export interface SimulationEvent extends V1 {
   tick: number
   type:
+    | 'BRAIN_INHERITED'
     | 'ENVIRONMENT'
     | 'ORGANISM_BORN'
     | 'ORGANISM_DIED'
@@ -139,6 +148,7 @@ export interface SimulationStatus extends V1 {
 export const speeds = [0.5, 1, 2, 5]
 export const hz = 30
 export type Action =
+  | { type: 'REQUEST_BRAINS'; ids: string[]; request: number }
   | { type: 'REQUEST_LINEAGE'; id: string }
   | { type: 'START' | 'PAUSE' | 'STEP' | 'REQUEST_SNAPSHOT' }
   | { type: 'SET_SPEED'; speed: number }
@@ -146,6 +156,7 @@ export type Action =
 export type Envelope = V1 & { epoch: number }
 export type SimulationCommand = Envelope & Action
 export type Reply =
+  | { type: 'BRAINS'; rows: Detail[]; request: number }
   | {
       type: 'LINEAGE'
       id: string

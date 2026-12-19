@@ -1,6 +1,12 @@
 import type { WorldConfig } from './contracts'
 export const defaults: WorldConfig = {
   version: 1,
+  controller: 'rules',
+  decisionHz: 10,
+  sharedBrain: false,
+  brainScale: 100,
+  brainRate: 3,
+  brainStrength: 10,
   population: 100,
   abundance: 75,
   regeneration: 8,
@@ -47,6 +53,12 @@ export function valid(c: WorldConfig) {
   const rate = (n: number) => Number.isFinite(n) && n >= 0 && n <= 1
   return (
     c?.version === 1 &&
+    ['rules', 'random', 'neural'].includes(c.controller) &&
+    [5, 10, 15, 30].includes(c.decisionHz) &&
+    typeof c.sharedBrain === 'boolean' &&
+    integer(c.brainScale, 0, 200) &&
+    integer(c.brainRate, 0, 100) &&
+    integer(c.brainStrength, 0, 100) &&
     fields.every((k) => integer(c[k], bounds[k][0], bounds[k][1])) &&
     integer(c.strength, 0, 100) &&
     integer(c.variation, 0, 100) &&

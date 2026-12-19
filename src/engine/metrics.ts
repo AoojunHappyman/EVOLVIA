@@ -1,9 +1,18 @@
+import { Activity } from './activity'
+import { defaults } from './config'
+import { streams } from './streams'
 import { stats } from './genetics'
 import { hz, type SimulationMetrics } from './contracts'
 import type { Engine } from './engine'
+const emptyActivity = new Activity(defaults, streams(defaults.seed))
 export function collect(e?: Engine): SimulationMetrics {
   const m: SimulationMetrics = {
     version: 1,
+    activity: (e?.activity ?? emptyActivity).summary(
+      e?.organisms ?? [],
+      e?.spent ?? 0,
+      e?.absorbed ?? 0,
+    ),
     ...stats(e?.organisms ?? [], e?.tick ?? 0),
     mutations: e?.mutations ?? 0,
     frequency: e ? e.mutations / (e.births || 1) : 0,

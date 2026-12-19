@@ -951,3 +951,47 @@ button:disabled {
     width: 104px;
   }
 }
+.brainGraph {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 10px auto;
+  background: #051317;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.brainGraph circle {
+  cursor: pointer;
+}
+.brainGraph circle:hover,
+.brainGraph circle:focus {
+  stroke: white;
+  stroke-width: 2;
+}
+.neuralStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 12px 24px;
+  margin-block: 16px;
+}
+.neuralStats code {
+  color: var(--green);
+}
+aside.left {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.left .heading,
+.left .applyWorld {
+  flex-shrink: 0;
+}
+.worldSettings {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  flex: 1;
+}
+.left .applyWorld {
+  width: calc(100% - 2 * var(--pad));
+}

@@ -23,6 +23,14 @@ export function isCommand(input: unknown): input is SimulationCommand {
   const c = input as SimulationCommand
   if (c.version !== 1 || !Number.isSafeInteger(c.epoch) || c.epoch < 0) return false
   switch (c.type) {
+    case 'REQUEST_BRAINS':
+      return (
+        Number.isSafeInteger(c.request) &&
+        c.request >= 0 &&
+        Array.isArray(c.ids) &&
+        c.ids.length <= 4 &&
+        c.ids.every((id) => typeof id === 'string' && /^ORG-\d{1,16}$/.test(id))
+      )
     case 'REQUEST_LINEAGE':
       return typeof c.id === 'string' && /^ORG-\d+$/.test(c.id)
     case 'START':
@@ -119,6 +127,13 @@ export class Runtime {
       return
     }
     switch (c.type) {
+      case 'REQUEST_BRAINS':
+        this.send({
+          type: 'BRAINS',
+          request: c.request,
+          rows: e.activity.inspect(c.ids, e.organisms),
+        })
+        return
       case 'REQUEST_LINEAGE':
         this.send({
           type: 'LINEAGE',

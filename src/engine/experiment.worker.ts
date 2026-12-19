@@ -1,8 +1,9 @@
 import { batch, type Batch } from './experiments'
-self.onmessage = ({ data }: MessageEvent<Batch>) => {
+self.onmessage = ({ data }: MessageEvent<Batch & { version: 1 }>) => {
   try {
-    batch(data, (v) => self.postMessage(v))
+    if (data?.version !== 1) throw Error('Invalid protocol version')
+    batch(data, (v) => self.postMessage({ version: 1, ...v }))
   } catch {
-    self.postMessage({ id: data?.id, error: 'ตรวจสอบค่า Seed จำนวนรอบ และระยะเวลา' })
+    self.postMessage({ version: 1, id: data?.id, error: 'ตรวจสอบค่า Seed จำนวนรอบ และระยะเวลา' })
   }
 }
