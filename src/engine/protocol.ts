@@ -1,4 +1,5 @@
 import { valid } from './config'
+import { checkpoint, engineVersion, type Checkpoint, type Edit } from '../storage/contracts'
 import { missions, assist, afterMissionStep } from './missions'
 import {
   speeds,
@@ -24,6 +25,10 @@ export function isCommand(input: unknown): input is SimulationCommand {
   const c = input as SimulationCommand
   if (c.version !== 1 || !Number.isSafeInteger(c.epoch) || c.epoch < 0) return false
   switch (c.type) {
+    case 'SAVE':
+      return Number.isSafeInteger(c.request)
+    case 'LOAD':
+      return checkpoint.safeParse(c.point).success
     case 'STUDY':
       return Number.isSafeInteger(c.request)
     case 'MISSION':
@@ -56,6 +61,72 @@ export function isCommand(input: unknown): input is SimulationCommand {
   }
 }
 export class Runtime {
+  private origin!: import('./contracts').WorldConfig
+  private edits: Edit[] = []
+  private occupancy: { tick: number; cells: Uint16Array }[] = []
+  checkpoint(): Checkpoint {
+    const e = this.engine!,
+      m = collect(e)
+    return {
+      schema: 1,
+      engine: engineVersion,
+      initial: this.origin,
+      tick: e.tick,
+      mission: this.status.mission?.index ?? null,
+      speed: this.status.speed,
+      edits: this.edits.slice(),
+      rng: e.foodState(),
+      state: JSON.stringify([
+        e.snapshot(),
+        e.activity.exportNetworks().map((n) => Array.from(n.values)),
+      ]),
+      population: m.population,
+      births: m.births,
+      deaths: m.deaths,
+      dots: e.organisms.map((o) => [o.x / e.config.width, o.y / e.config.height]),
+    }
+  }
+  private restore(p: Checkpoint) {
+    const e = this.engine!,
+      baseline = collect(e),
+      markers: import('./contracts').SimulationEvent[] = []
+    let i = 0
+    for (;;) {
+      while (i < p.edits.length && p.edits[i].tick === e.tick) {
+        const edit = p.edits[i++]
+        if (edit.type === 'UPDATE_CONFIG') e.update(edit.config)
+        else if (!this.status.mission || !assist(e, this.status.mission, edit.power))
+          throw Error('Invalid assist')
+        this.edits.push(edit)
+        if (this.pending.at(-1)?.tick === e.tick) this.pending[this.pending.length - 1] = collect(e)
+      }
+      for (const ev of e.events)
+        if (ev.type === 'ENVIRONMENT' || ev.type === 'POPULATION_EXTINCT') {
+          markers.push(ev)
+          if (markers.length > 9602) markers.shift()
+        }
+      e.events.length = 0
+      if (e.tick === p.tick) break
+      if (!e.organisms.length || this.status.mission?.finished) throw Error('Past end')
+      this.step()
+      if (this.pending.length > 600) this.pending.shift()
+    }
+    const check = this.checkpoint()
+    if (
+      check.state !== p.state ||
+      check.rng !== p.rng ||
+      check.population !== p.population ||
+      check.deaths !== p.deaths ||
+      check.births !== p.births
+    )
+      throw Error('Replay mismatch')
+    this.status.playing = false
+    this.status.phase = 'PAUSED'
+    this.status.speed = p.speed
+    this.send({ type: 'READY', config: e.config })
+    this.send({ type: 'RESTORED', baseline, markers })
+    this.flush(true, true)
+  }
   engine?: Engine
   status = { ...initial }
   epoch = 0
@@ -66,6 +137,15 @@ export class Runtime {
   private step() {
     const e = this.engine!
     e.step()
+    if (e.tick % hz === 0) {
+      const cells = new Uint16Array(48 * 48)
+      for (const o of e.organisms)
+        cells[
+          Math.floor((o.y * 48) / e.config.height) * 48 + Math.floor((o.x * 48) / e.config.width)
+        ]++
+      this.occupancy.push({ tick: e.tick, cells })
+      if (this.occupancy.length > 600) this.occupancy.shift()
+    }
     if (this.status.mission) {
       afterMissionStep(e, this.status.mission)
       if (this.status.mission.finished) {
@@ -126,16 +206,27 @@ export class Runtime {
     }
     const c = input
     if (c.epoch < this.epoch) return
-    if (c.type === 'INIT' || c.type === 'RESET' || c.type === 'MISSION') {
-      const config = c.type === 'MISSION' ? missions[c.index].world : c.config
+    if (c.type === 'INIT' || c.type === 'RESET' || c.type === 'MISSION' || c.type === 'LOAD') {
+      const index = c.type === 'MISSION' ? c.index : c.type === 'LOAD' ? c.point.mission : null
+      const config =
+        c.type === 'MISSION'
+          ? missions[c.index].world
+          : c.type === 'LOAD'
+            ? index === null
+              ? c.point.initial
+              : missions[index].world
+            : c.config
+      this.origin = { ...config }
+      this.edits = []
+      this.occupancy = []
       this.epoch = c.epoch
       this.engine = new Engine(config)
       this.pending = [collect(this.engine)]
       this.status = { ...initial, speed: this.status.speed }
-      if (c.type === 'MISSION') {
+      if (index !== null) {
         this.status.mission = {
-          index: c.index,
-          drops: missions[c.index].drops,
+          index,
+          drops: missions[index].drops,
           cooledUntil: 0,
           finished: false,
         }
@@ -144,6 +235,10 @@ export class Runtime {
         this.engine.log('SIMULATION_STARTED')
       }
       this.clock = new Clock()
+      if (c.type === 'LOAD') {
+        this.restore(c.point)
+        return
+      }
       if (c.type === 'RESET') this.engine.log('SIMULATION_RESET')
       this.send({ type: 'READY', config })
       this.flush(true, true)
@@ -155,12 +250,20 @@ export class Runtime {
       return
     }
     switch (c.type) {
+      case 'SAVE':
+        this.send({ type: 'SAVED', request: c.request, point: this.checkpoint() })
+        return
       case 'STUDY':
+        this.flush(true, true)
         this.send({
           type: 'STUDY',
           request: c.request,
           data: {
             config: e.config,
+            occupancy: this.occupancy,
+            edits: this.edits,
+            initial: this.origin,
+            current: collect(e),
             tick: e.tick,
             rows: e.activity.observations(e.organisms),
             food: [...e.food.values()],
@@ -191,6 +294,11 @@ export class Runtime {
           if (this.status.mission) return
           e.update(c.config)
         }
+        this.edits.push(
+          c.type === 'ASSIST'
+            ? { type: 'ASSIST', power: c.power, tick: e.tick }
+            : { type: 'UPDATE_CONFIG', config: c.config, tick: e.tick },
+        )
         // A change can coincide with an unpublished sample at this same tick.
         if (this.pending.at(-1)?.tick === e.tick) this.pending[this.pending.length - 1] = collect(e)
         this.flush(c.type === 'ASSIST' || this.lastSnapshotTick !== e.tick, true)

@@ -5,6 +5,7 @@ import { pairs } from './compare'
 import type { Task, Result } from './analytics.worker'
 import { files } from './export'
 import './research.css'
+import { imported } from './imported'
 const colors = [
   '#46ecc1',
   '#ffbd72',
@@ -176,6 +177,8 @@ const tabs = [
   'ส่งออก',
 ]
 function Panel({ data }: { data: Dataset }) {
+  const [external, externalSet] = useState<ReturnType<typeof imported>>([])
+  const [fileError, issue] = useState('')
   const [filters, set] = useState(defaultsFilter),
     [value, show] = useState<Result>(),
     [msg, status] = useState(''),
@@ -339,6 +342,32 @@ function Panel({ data }: { data: Dataset }) {
       </div>
       {tab === 9 && (
         <>
+          <label>
+            ตรวจคู่ Seed จาก analysis.json หรือ phase-5-data.json
+            <input
+              type="file"
+              accept=".json"
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                externalSet([])
+                issue('')
+                try {
+                  if (file.size > 25000000) throw Error()
+                  externalSet(imported(JSON.parse(await file.text())))
+                } catch {
+                  issue('อ่านไม่ได้ ตรวจรูปแบบไฟล์ ผลทดลอง และคู่ Seed')
+                }
+              }}
+            />
+          </label>
+          {fileError && <p role="alert">{fileError}</p>}
+          {!!external.length && (
+            <>
+              <p>ประชากรเฉลี่ยจากไฟล์ · ผลต่าง B − A · bootstrap 1,000 ครั้ง</p>
+              {table(external)}
+            </>
+          )}
           <p>ทดลองใหม่ 5 คู่ Seed 48291–48295 · 1,800 รอบ · จำนวนครั้ง bootstrap 100–10,000</p>
           <div className="group">
             <select
@@ -402,6 +431,9 @@ function Panel({ data }: { data: Dataset }) {
           <p>
             กลุ่มตัวอย่าง {r.obs.length} ตัว · ประวัติโลก {r.series.length} จุด ·{' '}
             {r.complete ? 'เก็บผู้ตายครบ' : 'เก็บผู้ตายล่าสุด 2,000 ตัว ระวังอคติจากการขาดข้อมูล'}
+            <br />
+            ประวัติรอบ {r.quality.firstTick ?? '–'} ถึง {r.quality.lastTick ?? '–'} · ข้อมูลขาดช่วง{' '}
+            {r.quality.gaps} ครั้ง · ผู้ตายที่ไม่มีรายละเอียด {r.quality.missingDeaths} ตัว
           </p>
           {tab === 0 && (
             <>
@@ -462,6 +494,19 @@ function Panel({ data }: { data: Dataset }) {
           )}
           {tab === 3 && (
             <>
+              {r.neuralAxes.length === 2 ? (
+                <Plot
+                  title={
+                    'PCA สมอง · ประมาณจาก ' +
+                    r.neuralAxes[0].sample +
+                    ' ตัว · ' +
+                    r.neuralAxes.map((a) => fmt(a.ratio * 100) + '%').join(' × ')
+                  }
+                  points={r.neuralAxes[0].scores.map((x, i) => [x, r.neuralAxes[1].scores[i], 1])}
+                />
+              ) : (
+                <p>ยังไม่มีสมองที่แตกต่างกันพอสำหรับ PCA สองแกน</p>
+              )}
               <p>พารามิเตอร์แยกชั้น · ค่าเฉลี่ยข้ามสมองของค่าเฉลี่ยและ SD ภายในชั้น</p>
               {table(
                 r.neural
@@ -570,12 +615,26 @@ function Panel({ data }: { data: Dataset }) {
               <select value={layer} onChange={(e) => L(+e.target.value)}>
                 {r.space.layers.map((n, i) => (
                   <option key={n} value={i}>
-                    {['ประชากรปัจจุบัน', 'อาหารทั้งโลก', 'ผลรวมความเร็วปัจจุบัน', 'เกิดในช่วง', 'ตายในช่วง'][i]}
+                    {
+                      [
+                        'ประชากรปัจจุบัน',
+                        'อาหารทั้งโลก',
+                        'ผลรวมความเร็วปัจจุบัน',
+                        'เกิดในช่วง',
+                        'ตายในช่วง',
+                        'สะสมทั้งโลก (ตัว·วิ)',
+                      ][i]
+                    }
                   </option>
                 ))}
               </select>
               <Plot
-                title={r.space.layers[layer] + ' · 0 → ' + fmt(Math.max(...r.space.bins[layer]))}
+                title={
+                  r.space.layers[layer] +
+                  ' · 0 → ' +
+                  fmt(Math.max(...r.space.bins[layer])) +
+                  (layer === 5 ? ' · ' + r.space.seconds + ' วิ' : '')
+                }
                 grid={filters.res}
                 points={r.space.bins[layer].map((v, i) => [
                   i % filters.res,
@@ -586,7 +645,7 @@ function Panel({ data }: { data: Dataset }) {
               {table(
                 Object.entries(r.space.terrain).map(([terrain, v]) => ({
                   terrain,
-                  ...Object.fromEntries(r.space.layers.map((k, i) => [k, v[i]])),
+                  ...Object.fromEntries(r.space.layers.slice(0, 5).map((k, i) => [k, v[i]])),
                 })),
               )}
             </>

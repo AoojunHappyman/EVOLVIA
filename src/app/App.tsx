@@ -15,12 +15,15 @@ import {
 } from 'lucide-react'
 import { phases } from '@/features/labels'
 import Guide from '@/features/Guide'
+import Worlds from '@/features/Worlds'
+import { Earth } from 'lucide-react'
 import Lab from '@/features/lab/Lab'
 import { Explorer, Experiments, Archive, SettingsPage } from '@/features/Pages'
 import { connect, usePlayback } from '@/state'
 const Analytics = lazy(() => import('@/features/Analytics'))
 export const routes = [
   ['/', 'ห้องจำลอง', Microscope, Lab],
+  ['/worlds', 'โลกของฉัน', Earth, Worlds],
   ['/analytics', 'วิเคราะห์วิวัฒนาการ', ChartNoAxesCombined, Analytics],
   ['/organisms', 'สำรวจสิ่งมีชีวิต', ScanSearch, Explorer],
   ['/experiments', 'ห้องทดลอง', FlaskConical, Experiments],

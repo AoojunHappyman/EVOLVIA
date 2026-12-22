@@ -134,6 +134,7 @@ export interface SimulationEvent extends V1 {
   final?: Organism
 }
 export interface ExperimentConfig extends V1 {
+  experimentId?: string
   name: string
   description: string
   world: WorldConfig
@@ -150,6 +151,8 @@ export interface SimulationStatus extends V1 {
 export const speeds = [0.5, 1, 2, 5]
 export const hz = 30
 export type Action =
+  | { type: 'SAVE'; request: number }
+  | { type: 'LOAD'; point: import('../storage/contracts').Checkpoint }
   | { type: 'STUDY'; request: number }
   | { type: 'MISSION'; index: number }
   | { type: 'ASSIST'; power: 'food' | 'cool' }
@@ -161,6 +164,8 @@ export type Action =
 export type Envelope = V1 & { epoch: number }
 export type SimulationCommand = Envelope & Action
 export type Reply =
+  | { type: 'SAVED'; request: number; point: import('../storage/contracts').Checkpoint }
+  | { type: 'RESTORED'; baseline: SimulationMetrics; markers: SimulationEvent[] }
   | { type: 'STUDY'; request: number; data: import('../analytics/study').Sample }
   | { type: 'BRAINS'; rows: Detail[]; request: number }
   | {

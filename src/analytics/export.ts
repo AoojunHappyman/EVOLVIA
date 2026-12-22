@@ -10,6 +10,9 @@ export function csv(rows: object[]) {
 export function files(result: Result) {
   const { report: r, comparison } = result
   const meta = {
+    experimentId: r.experimentId,
+    runId: r.runId,
+    datasetId: r.datasetId,
     run: r.run,
     version: r.version,
     seed: r.config.seed,

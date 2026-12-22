@@ -10,6 +10,10 @@ import { genes, registry } from '../engine/genetics'
 import { landscape } from '../engine/world'
 import { cluster, pca, standard, describe, correlate, survival, sum } from './stats'
 export type Sample = {
+  occupancy?: { tick: number; cells: Uint16Array }[]
+  edits?: import('../storage/contracts').Edit[]
+  initial?: WorldConfig
+  current?: SimulationMetrics
   config: WorldConfig
   tick: number
   deaths: number
@@ -17,6 +21,9 @@ export type Sample = {
   rows: ReturnType<Activity['observations']>
 }
 export type Dataset = Sample & {
+  datasetId?: string
+  runId?: string
+  experimentId?: string
   version: number
   run: number
   history: SimulationMetrics[]
@@ -129,7 +136,17 @@ export function spatial(d: Dataset, rows: Sample['rows'], f: Filters) {
     if (!o.alive && within(o.birthTick + o.age)) add(4, o)
   }
   d.food.forEach((p) => add(1, p))
-  return { layers, bins, terrain, lake: world.lake }
+  const samples = d.occupancy?.filter((s) => s.tick >= f.start * hz && s.tick <= f.end * hz) ?? []
+  if (samples.length) {
+    const totals = Array<number>(n * n).fill(0)
+    for (const { cells } of samples)
+      cells.forEach((v, i) => {
+        totals[Math.floor(((i / 48) * n) / 48) * n + Math.floor(((i % 48) * n) / 48)] += v
+      })
+    bins.push(totals)
+    layers.push('occupancy')
+  }
+  return { layers, bins, terrain, lake: world.lake, seconds: samples.length }
 }
 export function analyze(
   d: Dataset,
@@ -177,6 +194,7 @@ export function analyze(
     ]
     return {
       id: o.id,
+      organismKey: d.runId ? d.runId + '/' + o.id : o.id,
       founder: o.founder,
       parent: o.parentIds[0],
       generation: o.generation,
@@ -220,6 +238,7 @@ export function analyze(
   const matrix = cols.map((a, i) => cols.map((b, j) => (j < i ? null : correlate(a, b, f.rank))))
   progress(70)
   const networks = rows.flatMap((r) => (r.brain ? [r.brain] : []))
+  const neuralAxes = networks.length >= 2 ? brainProjection(networks) : []
   const neural = [
     [0, 224],
     [224, 352],
@@ -347,6 +366,19 @@ export function analyze(
     : []
   return {
     schema: 1,
+    engineVersion,
+    neuralAxes,
+    runId: d.runId,
+    datasetId: d.datasetId,
+    experimentId: d.experimentId,
+    initial: d.initial,
+    changes: d.edits,
+    quality: {
+      missingDeaths: d.deaths - d.rows.filter((r) => !r.o.alive).length,
+      firstTick: d.history[0]?.tick,
+      lastTick: d.history.at(-1)?.tick,
+      gaps: d.history.filter((m, i) => i && m.tick - d.history[i - 1].tick > hz).length,
+    },
     distributions,
     persistence,
     run: d.run,
@@ -378,3 +410,5 @@ export function analyze(
   }
 }
 export type Report = ReturnType<typeof analyze>
+import { brainProjection } from './brainProjection'
+import { engineVersion } from '../storage/contracts'

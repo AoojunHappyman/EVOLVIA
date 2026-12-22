@@ -1004,3 +1004,27 @@ aside.left {
 .left .applyWorld {
   width: calc(100% - 2 * var(--pad));
 }
+.library .group {
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.libraryCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+.library h3 {
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.library input {
+  max-width: 100%;
+}
+@media (max-width: 800px) {
+  .body nav a,
+  .body nav.expanded a {
+    width: 11%;
+    min-width: 0;
+  }
+}

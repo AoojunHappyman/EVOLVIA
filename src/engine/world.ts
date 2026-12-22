@@ -1,6 +1,8 @@
 import { hz, type Point, type WorldConfig } from './contracts'
 export function random(seed: number) {
-  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  return Object.assign(() => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296, {
+    state: () => seed >>> 0,
+  })
 }
 export class Clock {
   private fraction = 0

@@ -16,3 +16,4 @@
 | 8     | Testing, Optimization & Deployment       | Performance budgets, compatibility testing and release automation              |
 
 Phases 1 through 4.6 are implemented. See the [Phase 4.5 report](phase-4.5-report.md). See the [Phase 4 report](phase-4-report.md). See the [Phase 3.5 report](phase-3.5-report.md). See the [Phase 3 report](phase-3-report.md). Optional two-parent reproduction and crossover remain deferred. Phase 5 introduces [scientific analysis](phase-5-report.md). Phase 6 remains deferred.
+Phase 5.5 adds [My Worlds, local persistence and analytics validation](phase-5.5-report.md). Phase 6 will address backend storage.

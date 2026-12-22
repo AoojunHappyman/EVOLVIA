@@ -35,7 +35,12 @@ export default function Analytics() {
   return (
     <>
       <div className="group">
-        <button className="outlineBtn" style={{width:'auto',paddingInline:18}} aria-pressed={!study} onClick={() => set(false)}>
+        <button
+          className="outlineBtn"
+          style={{ width: 'auto', paddingInline: 18 }}
+          aria-pressed={!study}
+          onClick={() => set(false)}
+        >
           กราฟสด
         </button>
         <button

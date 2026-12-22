@@ -49,6 +49,9 @@ export class Engine {
   private serial = 1000
   private foodSerial = 0
   private growth = 0
+  foodState() {
+    return this.rng.food.state()
+  }
   readonly activity: Activity
   private controller: BehaviorController
   constructor(config: WorldConfig, controller = rules, source?: Network[]) {

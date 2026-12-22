@@ -1,6 +1,8 @@
 import { hz } from '@/engine/contracts'
 import type { Detail } from '@/engine/activity'
 import { create } from 'zustand'
+import { worlds } from './storage/worlds'
+import type { Checkpoint, Saved } from './storage/contracts'
 import { persist } from 'zustand/middleware'
 import { defaults } from '@/engine/config'
 import { collect } from '@/engine/metrics'
@@ -49,7 +51,9 @@ export const useDrafts = create(
   persist(() => ({ items: [] as ExperimentConfig[] }), { name: 'evolvia.drafts' }),
 )
 export function saveDraft(draft: ExperimentConfig) {
-  useDrafts.setState((s) => ({ items: [draft, ...s.items] }))
+  useDrafts.setState((s) => ({
+    items: [{ ...draft, experimentId: crypto.randomUUID() as string }, ...s.items],
+  }))
 }
 export const useWorld = create(() => defaults)
 export const useRecords = create(
@@ -92,12 +96,120 @@ export const usePlayback = create(() => ({
 }))
 export const events: SimulationEvent[] = []
 export const recentDeaths = new Map<string, Organism>()
+function identity() {
+  return {
+    experimentId: crypto.randomUUID() as string,
+    runId: crypto.randomUUID(),
+    started: new Date().toISOString(),
+    name: 'โลกของฉัน',
+    favorite: undefined as string | undefined,
+  }
+}
+export const useLibrary = create(() => ({
+  ...identity(),
+  notice: '',
+  busy: false,
+  revision: 0,
+  auto: Number(localStorage.getItem('evolvia.auto')) || 0,
+}))
+let saving: { request: number; done: (p: Checkpoint) => void } | undefined
+export async function saveWorld(auto = false) {
+  const s = useLibrary.getState()
+  if (s.busy || !worker) return
+  useLibrary.setState({ busy: true, notice: 'กำลังบันทึก…' })
+  try {
+    const point = await new Promise<Checkpoint>((resolve, reject) => {
+      const request = ++nextRequest
+      const timer = setTimeout(() => reject(Error()), 10000)
+      saving = {
+        request,
+        done: (p) => {
+          clearTimeout(timer)
+          resolve(p)
+        },
+      }
+      command({ type: 'SAVE', request })
+    })
+    const now = new Date().toISOString()
+    const finished = !point.population || usePlayback.getState().mission?.finished
+    await worlds.put(
+      {
+        id: auto ? s.runId : crypto.randomUUID(),
+        experimentId: s.experimentId,
+        runId: s.runId,
+        started: s.started,
+        updated: now,
+        ended: finished ? now : null,
+        phase: !point.population ? 'EXTINCT' : finished ? 'FINISHED' : 'PAUSED',
+        name: (s.name.trim() || 'โลกของฉัน') + (auto ? ' · Auto' : ''),
+        point,
+        favorite: s.favorite,
+      },
+      auto,
+    )
+    useLibrary.setState({ notice: 'บันทึกแล้ว', revision: s.revision + 1 })
+  } catch {
+    useLibrary.setState({ notice: 'บันทึกไม่สำเร็จ ตรวจพื้นที่จัดเก็บและขนาดข้อมูล' })
+  } finally {
+    saving = undefined
+    useLibrary.setState({ busy: false })
+  }
+}
+export function loadWorld(item: Saved) {
+  if (useLibrary.getState().busy || !worker) return
+  const old = worker,
+    base = epoch
+  command({ type: 'PAUSE' })
+  const candidate = new Worker(new URL('./engine/simulation.worker.ts', import.meta.url), {
+    type: 'module',
+  })
+  useLibrary.setState({ busy: true, notice: 'กำลังกู้คืนและตรวจสอบโลก…' })
+  function abort() {
+    clearTimeout(timer)
+    candidate.terminate()
+    useLibrary.setState({ busy: false, notice: 'โหลดไม่ได้หรือหมดเวลา โลกเดิมยังอยู่' })
+  }
+  const timer = setTimeout(abort, 120000)
+  candidate.onerror = abort
+  candidate.onmessage = (event: MessageEvent<SimulationResponse>) => {
+    if (event.data.type !== 'READY' || epoch !== base || worker !== old) {
+      abort()
+      return
+    }
+    clearTimeout(timer)
+    candidate.onmessage = old.onmessage
+    candidate.onerror = old.onerror
+    candidate.onmessageerror = old.onmessageerror
+    old.terminate()
+    worker = candidate
+    epoch++
+    pendingBrains.clear()
+    select('')
+    useCamera.setState(home)
+    events.length = 0
+    recentDeaths.clear()
+    useStudy.setState({ request: 0 })
+    useLibrary.setState({
+      busy: false,
+      notice: 'เปิดโลกแล้ว · กดเล่นเพื่อจำลองต่อ',
+      name: item.name.replace(/ · Auto$/, ''),
+      favorite: item.favorite,
+      experimentId: item.experimentId,
+      runId: crypto.randomUUID(),
+      started: item.started,
+    })
+    candidate.onmessage?.call(candidate, event)
+    useWorld.setState(event.data.config)
+  }
+  candidate.postMessage({ version: 1, type: 'LOAD', point: item.point, epoch: base + 1 })
+}
 let worker: Worker | undefined,
   epoch = 0,
   restart: undefined | (() => void)
 export function command(action: Action) {
   if (action.type === 'RESET' || action.type === 'INIT' || action.type === 'MISSION') {
     pendingBrains.clear()
+    useLibrary.setState(identity())
     useStudy.setState({ request: 0 })
     epoch++
     select('')
@@ -129,15 +241,35 @@ export function connect() {
         type: 'module',
       })
       worker = instance
-      instance.onmessage = ({ data }: MessageEvent<SimulationResponse>) => {
-        if (instance !== worker || data.epoch !== epoch) return
+      instance.onmessage = function ({ data }: MessageEvent<SimulationResponse>) {
+        if (this !== worker || data.epoch !== epoch) return
         switch (data.type) {
+          case 'SAVED':
+            if (saving?.request === data.request) saving.done(data.point)
+            break
+          case 'RESTORED':
+            usePlayback.setState({ baseline: data.baseline, markers: data.markers })
+            break
           case 'STUDY': {
             const { history, markers } = usePlayback.getState()
             if (data.request === useStudy.getState().request)
               useStudy.setState((s) => ({
                 archive: [
-                  { ...data.data, history, markers, run: epoch, version: data.request },
+                  {
+                    ...data.data,
+                    history: data.data.current
+                      ? [
+                          ...history.filter((m) => m.tick < data.data.tick),
+                          data.data.current,
+                        ].slice(-600)
+                      : history,
+                    markers,
+                    run: epoch,
+                    version: data.request,
+                    runId: useLibrary.getState().runId,
+                    experimentId: useLibrary.getState().experimentId,
+                    datasetId: crypto.randomUUID(),
+                  },
                   ...s.archive,
                 ].slice(0, 3),
               }))
@@ -258,8 +390,8 @@ export function connect() {
             break
         }
       }
-      instance.onerror = instance.onmessageerror = () => {
-        if (instance === worker) fail('ระบบจำลองขัดข้อง กรุณาเริ่มโลกใหม่')
+      instance.onerror = instance.onmessageerror = function (this: AbstractWorker) {
+        if (this === worker) fail('ระบบจำลองขัดข้อง กรุณาเริ่มโลกใหม่')
       }
       command({ type: 'INIT', config: useWorld.getState() })
       command({ type: 'SET_SPEED', speed: usePrefs.getState().speed })
@@ -269,6 +401,14 @@ export function connect() {
   }
   restart = launch
   launch()
+  let lastAuto = Date.now()
+  const timer = setInterval(() => {
+    const { auto } = useLibrary.getState()
+    if (auto && usePlayback.getState().playing && Date.now() - lastAuto >= auto * 1000) {
+      lastAuto = Date.now()
+      void saveWorld(true)
+    }
+  }, 1000)
   const unsubscribe = useWorld.subscribe((config) => command({ type: 'UPDATE_CONFIG', config }))
   function visibility() {
     if (document.hidden) command({ type: 'PAUSE' })
@@ -276,6 +416,7 @@ export function connect() {
   document.addEventListener('visibilitychange', visibility)
   return () => {
     unsubscribe()
+    clearInterval(timer)
     document.removeEventListener('visibilitychange', visibility)
     worker?.terminate()
     worker = undefined
