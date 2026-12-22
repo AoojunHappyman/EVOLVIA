@@ -1028,3 +1028,34 @@ aside.left {
     min-width: 0;
   }
 }
+.vault {
+  margin: 18px 0;
+}
+.vault summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.vault summary svg {
+  vertical-align: middle;
+  margin-inline: 6px;
+}
+.vault fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.vault input,
+.vault select {
+  flex: 1;
+  min-width: min(210px, 100%);
+  max-width: 100%;
+}
+.backupRow {
+  border-top: 1px solid #809fa633;
+  padding-top: 12px;
+}
+.backupRow span {
+  flex: 1;
+  min-width: min(180px, 100%);
+  overflow-wrap: anywhere;
+}

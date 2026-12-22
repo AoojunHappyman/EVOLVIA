@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Backups from './Backups'
 import { useNavigate } from 'react-router-dom'
 import {
   useLibrary,
@@ -107,7 +108,7 @@ export default function Worlds() {
             </button>
           )}
         </div>
-        <p>เก็บเฉพาะเบราว์เซอร์นี้ · บันทึกอัตโนมัติทับช่องเดิมของรอบเล่น · เปิดโลกเป็นสำเนาที่หยุดชั่วคราว</p>
+        <p>บันทึกในเบราว์เซอร์ · บันทึกอัตโนมัติทับช่องเดิมของรอบเล่น · เลือกสำรองไปยังเซิร์ฟเวอร์ได้ด้านล่าง</p>
         <label>
           นำเข้าไฟล์โลก JSON
           <input
@@ -128,6 +129,8 @@ export default function Worlds() {
         <p role="status">{s.notice}</p>
         <button onClick={() => nav('/')}>กลับห้องจำลอง</button>
       </section>
+      <Backups items={items} />
+      <h3>โลกในเครื่อง ({items.length})</h3>
       <div className="libraryCards">
         {items.map((item, i) => (
           <section className="box" key={item.id}>

@@ -5,3 +5,7 @@ dist/
 coverage/
 *.log
 .vite/
+.venv/
+.local/
+__pycache__/
+.pytest_cache/
