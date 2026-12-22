@@ -24,6 +24,8 @@ export function isCommand(input: unknown): input is SimulationCommand {
   const c = input as SimulationCommand
   if (c.version !== 1 || !Number.isSafeInteger(c.epoch) || c.epoch < 0) return false
   switch (c.type) {
+    case 'STUDY':
+      return Number.isSafeInteger(c.request)
     case 'MISSION':
       return Number.isInteger(c.index) && c.index >= 0 && c.index < missions.length
     case 'ASSIST':
@@ -153,6 +155,19 @@ export class Runtime {
       return
     }
     switch (c.type) {
+      case 'STUDY':
+        this.send({
+          type: 'STUDY',
+          request: c.request,
+          data: {
+            config: e.config,
+            tick: e.tick,
+            rows: e.activity.observations(e.organisms),
+            food: [...e.food.values()],
+            deaths: collect(e).deaths,
+          },
+        })
+        return
       case 'REQUEST_BRAINS':
         this.send({
           type: 'BRAINS',

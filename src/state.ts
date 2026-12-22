@@ -18,6 +18,15 @@ import type {
   LineageRecord,
 } from '@/engine/contracts'
 const pendingBrains = new Map<number, (rows: Detail[]) => void>()
+export const useStudy = create(() => ({
+  request: 0,
+  archive: [] as import('./analytics/study').Dataset[],
+}))
+export function capture() {
+  const request = ++nextRequest
+  useStudy.setState({ request })
+  command({ type: 'STUDY', request })
+}
 let nextRequest = 0
 export function requestBrains(ids: string[], done: (rows: Detail[]) => void) {
   const request = ++nextRequest
@@ -89,6 +98,7 @@ let worker: Worker | undefined,
 export function command(action: Action) {
   if (action.type === 'RESET' || action.type === 'INIT' || action.type === 'MISSION') {
     pendingBrains.clear()
+    useStudy.setState({ request: 0 })
     epoch++
     select('')
     useCamera.setState(home)
@@ -122,6 +132,17 @@ export function connect() {
       instance.onmessage = ({ data }: MessageEvent<SimulationResponse>) => {
         if (instance !== worker || data.epoch !== epoch) return
         switch (data.type) {
+          case 'STUDY': {
+            const { history, markers } = usePlayback.getState()
+            if (data.request === useStudy.getState().request)
+              useStudy.setState((s) => ({
+                archive: [
+                  { ...data.data, history, markers, run: epoch, version: data.request },
+                  ...s.archive,
+                ].slice(0, 3),
+              }))
+            break
+          }
           case 'READY':
             useFrame.setState({ active: data.config, snapshot: empty })
             usePlayback.setState({

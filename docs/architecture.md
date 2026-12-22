@@ -41,3 +41,7 @@ Runner creates a disposable module worker for a validated Batch and ignores repl
 The worker owns Activity alongside the physical organism records. The default rule controller still receives a frozen observation. For Random and Neural, Activity tracks one cached intent per ID. The engine gathers local observations, neural.ts normalizes 14 scalars and forward reads only the network and its activation buffer. No external controller receives writable world objects. Every intent passes through decideAction, validateAction and resource arbitration before actions affect the world.
 
 Separate domain tags isolate action and brain randomness. Activity aggregates completed actions, closes a behavioral window every 30 ticks and removes terminal state except for 256 retained neural records. A component can request up to four IDs plus their immediate parents via REQUEST_BRAINS. The adapter discards obsolete epochs, instances and cancelled requests. Graph rendering, selection and freezing affect only the view. The experiment worker also validates message version 1 and batch bounds before invoking the same engine. See [network](neural-network-engine.md), [metrics](behavioral-metrics.md) and [results](controller-evaluation.md).
+
+## Phase 5
+
+See [analytics snapshot, worker lifecycle and retention](analytics-architecture.md).

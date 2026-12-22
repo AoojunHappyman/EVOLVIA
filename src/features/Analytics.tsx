@@ -1,4 +1,6 @@
 import { hz } from '@/engine/contracts'
+import Research from '../analytics/Research'
+import { capture } from '@/state'
 import { intervalRates } from './timeline'
 import { useState } from 'react'
 import { ReferenceLine } from 'recharts'
@@ -29,6 +31,28 @@ function Distribution({ title, counts }: { title: string; counts: [string, numbe
   )
 }
 export default function Analytics() {
+  const [study, set] = useState(false)
+  return (
+    <>
+      <div className="group">
+        <button className="outlineBtn" style={{width:'auto',paddingInline:18}} aria-pressed={!study} onClick={() => set(false)}>
+          กราฟสด
+        </button>
+        <button
+          className="primary"
+          onClick={() => {
+            capture()
+            set(true)
+          }}
+        >
+          {study ? 'เก็บข้อมูลล่าสุด' : 'วิเคราะห์เชิงลึก'}
+        </button>
+      </div>
+      {study ? <Research /> : <Live />}
+    </>
+  )
+}
+function Live() {
   const [gene, G] = useState<Gene>('speed'),
     g = registry[gene],
     initial = usePlayback((s) => s.baseline)

@@ -1,0 +1,2839 @@
+{
+  "machine": [
+    "AMD Ryzen 7 7435HS                             ",
+    16,
+    16989728768,
+    "10.0.26300",
+    "v24.19.0"
+  ],
+  "benchmark": [
+    {
+      "population": 100,
+      "n": 185,
+      "simulation": 92.94,
+      "total": 27.002,
+      "heapDelta": 1081488,
+      "descriptive": 0.187,
+      "correlation": 1.46,
+      "cluster": 5.741,
+      "pca": 0.737,
+      "km": 0.046,
+      "space": 0.217,
+      "bootstrap": 0.757,
+      "clusters": [
+        106,
+        41,
+        38
+      ],
+      "variance": [
+        0.2989805518876482,
+        0.190294444159351
+      ],
+      "kmEnd": {
+        "age": 15,
+        "risk": 100,
+        "deaths": 0,
+        "censored": 100,
+        "s": 1
+      },
+      "insights": [
+        {
+          "key": "population",
+          "start": 100,
+          "end": 185,
+          "delta": 85,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "diversity",
+          "start": 0.0833262317937055,
+          "end": 0.08405769139507141,
+          "delta": 0.0007314596013659053,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "mutations",
+          "start": 0,
+          "end": 29,
+          "delta": 29,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "speed",
+          "start": 62.24177313892636,
+          "end": 62.84854132421567,
+          "delta": 0.6067681852893045,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        }
+      ]
+    },
+    {
+      "population": 500,
+      "n": 538,
+      "simulation": 283.606,
+      "total": 30.972,
+      "heapDelta": 12090488,
+      "descriptive": 0.526,
+      "correlation": 3.662,
+      "cluster": 11.53,
+      "pca": 1.266,
+      "km": 0.044,
+      "space": 0.445,
+      "bootstrap": 0.481,
+      "clusters": [
+        409,
+        84,
+        45
+      ],
+      "variance": [
+        0.37733626327872655,
+        0.2134214449285966
+      ],
+      "kmEnd": {
+        "age": 15,
+        "risk": 495,
+        "deaths": 0,
+        "censored": 495,
+        "s": 0.99
+      },
+      "insights": [
+        {
+          "key": "population",
+          "start": 500,
+          "end": 537,
+          "delta": 37,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "diversity",
+          "start": 0.08564616612085808,
+          "end": 0.08534084604037943,
+          "delta": -0.00030532008047864934,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "founders",
+          "start": 500,
+          "end": 495,
+          "delta": -5,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "mutations",
+          "start": 0,
+          "end": 9,
+          "delta": 9,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "speed",
+          "start": 60.61286300588772,
+          "end": 60.69801177191626,
+          "delta": 0.08514876602854571,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        }
+      ]
+    },
+    {
+      "population": 1000,
+      "n": 1008,
+      "simulation": 539.652,
+      "total": 44.225,
+      "heapDelta": -7242384,
+      "descriptive": 1.038,
+      "correlation": 7.754,
+      "cluster": 7.008,
+      "pca": 2.329,
+      "km": 0.098,
+      "space": 0.527,
+      "bootstrap": 0.458,
+      "clusters": [
+        252,
+        735,
+        21
+      ],
+      "variance": [
+        0.3606707562658699,
+        0.24403915141956986
+      ],
+      "kmEnd": {
+        "age": 15,
+        "risk": 984,
+        "deaths": 1,
+        "censored": 983,
+        "s": 0.983
+      },
+      "insights": [
+        {
+          "key": "population",
+          "start": 1000,
+          "end": 999,
+          "delta": -1,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "diversity",
+          "start": 0.08453220894064917,
+          "end": 0.08444570581132767,
+          "delta": -0.00008650312932149962,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "founders",
+          "start": 1000,
+          "end": 983,
+          "delta": -17,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "mutations",
+          "start": 0,
+          "end": 5,
+          "delta": 5,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        },
+        {
+          "key": "speed",
+          "start": 60.89278346587438,
+          "end": 60.70947270407374,
+          "delta": -0.18331076180064088,
+          "from": 0,
+          "to": 15,
+          "n": 16,
+          "rule": "ปลายช่วงต่างจากต้นช่วง ไม่บ่งเหตุผล"
+        }
+      ]
+    }
+  ],
+  "studies": [
+    {
+      "name": "Rules → Neural",
+      "iterations": 1000,
+      "seed": 42,
+      "horizon": 1800,
+      "config": [
+        {
+          "version": 1,
+          "controller": "rules",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 3,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 75,
+          "regeneration": 8,
+          "mutation": 5,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        },
+        {
+          "version": 1,
+          "controller": "neural",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 3,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 75,
+          "regeneration": 8,
+          "mutation": 5,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        }
+      ],
+      "runs": [
+        {
+          "seed": 48291,
+          "a": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 93,
+            "births": 138,
+            "deaths": 145,
+            "success": 0.47058823529411764,
+            "efficiency": 0.8365314754316123,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 27,
+            "births": 20,
+            "deaths": 93,
+            "success": 0.13333333333333333,
+            "efficiency": 0.35802606475237825,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -66
+        },
+        {
+          "seed": 48292,
+          "a": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 96,
+            "births": 132,
+            "deaths": 136,
+            "success": 0.4396551724137931,
+            "efficiency": 0.8438847611168949,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 41,
+            "births": 34,
+            "deaths": 93,
+            "success": 0.20149253731343283,
+            "efficiency": 0.43584880659609493,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -55
+        },
+        {
+          "seed": 48293,
+          "a": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 104,
+            "births": 137,
+            "deaths": 133,
+            "success": 0.45147679324894513,
+            "efficiency": 0.8555832045758586,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 45,
+            "births": 31,
+            "deaths": 86,
+            "success": 0.16030534351145037,
+            "efficiency": 0.594550203109202,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -59
+        },
+        {
+          "seed": 48294,
+          "a": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 96,
+            "births": 139,
+            "deaths": 143,
+            "success": 0.4393305439330544,
+            "efficiency": 0.8545801469776991,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 26,
+            "births": 24,
+            "deaths": 98,
+            "success": 0.14516129032258066,
+            "efficiency": 0.3618697470829296,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -70
+        },
+        {
+          "seed": 48295,
+          "a": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 97,
+            "births": 131,
+            "deaths": 134,
+            "success": 0.4329004329004329,
+            "efficiency": 0.8552680862629537,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 31,
+            "births": 23,
+            "deaths": 92,
+            "success": 0.14634146341463414,
+            "efficiency": 0.41108175093674804,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -66
+        }
+      ],
+      "a": {
+        "n": 5,
+        "mean": 97.2,
+        "min": 93,
+        "p10": 94.2,
+        "q1": 96,
+        "median": 96,
+        "q3": 97,
+        "p90": 101.2,
+        "max": 104,
+        "iqr": 1,
+        "sd": 4.08656334834051
+      },
+      "b": {
+        "n": 5,
+        "mean": 34,
+        "min": 26,
+        "p10": 26.4,
+        "q1": 27,
+        "median": 31,
+        "q3": 41,
+        "p90": 43.4,
+        "max": 45,
+        "iqr": 14,
+        "sd": 8.54400374531753
+      },
+      "difference": {
+        "n": 5,
+        "mean": -63.2,
+        "min": -70,
+        "p10": -68.4,
+        "q1": -66,
+        "median": -66,
+        "q3": -59,
+        "p90": -56.6,
+        "max": -55,
+        "iqr": 7,
+        "sd": 6.058052492344384
+      },
+      "ci95": [
+        -67.6,
+        -58
+      ]
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "iterations": 1000,
+      "seed": 42,
+      "horizon": 1800,
+      "config": [
+        {
+          "version": 1,
+          "controller": "neural",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 0,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 75,
+          "regeneration": 8,
+          "mutation": 5,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        },
+        {
+          "version": 1,
+          "controller": "neural",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 3,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 75,
+          "regeneration": 8,
+          "mutation": 5,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        }
+      ],
+      "runs": [
+        {
+          "seed": 48291,
+          "a": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 30,
+            "births": 23,
+            "deaths": 93,
+            "success": 0.13821138211382114,
+            "efficiency": 0.3849110079973508,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 27,
+            "births": 20,
+            "deaths": 93,
+            "success": 0.13333333333333333,
+            "efficiency": 0.35802606475237825,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -3
+        },
+        {
+          "seed": 48292,
+          "a": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 37,
+            "births": 31,
+            "deaths": 94,
+            "success": 0.20610687022900764,
+            "efficiency": 0.4405350515311438,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 41,
+            "births": 34,
+            "deaths": 93,
+            "success": 0.20149253731343283,
+            "efficiency": 0.43584880659609493,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 4
+        },
+        {
+          "seed": 48293,
+          "a": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 48,
+            "births": 31,
+            "deaths": 83,
+            "success": 0.15267175572519084,
+            "efficiency": 0.556769590628846,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 45,
+            "births": 31,
+            "deaths": 86,
+            "success": 0.16030534351145037,
+            "efficiency": 0.594550203109202,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -3
+        },
+        {
+          "seed": 48294,
+          "a": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 22,
+            "births": 20,
+            "deaths": 98,
+            "success": 0.13333333333333333,
+            "efficiency": 0.3159424073649552,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 26,
+            "births": 24,
+            "deaths": 98,
+            "success": 0.14516129032258066,
+            "efficiency": 0.3618697470829296,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 4
+        },
+        {
+          "seed": 48295,
+          "a": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 30,
+            "births": 22,
+            "deaths": 92,
+            "success": 0.13934426229508196,
+            "efficiency": 0.400802605467274,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 31,
+            "births": 23,
+            "deaths": 92,
+            "success": 0.14634146341463414,
+            "efficiency": 0.41108175093674804,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 1
+        }
+      ],
+      "a": {
+        "n": 5,
+        "mean": 33.4,
+        "min": 22,
+        "p10": 25.2,
+        "q1": 30,
+        "median": 30,
+        "q3": 37,
+        "p90": 43.6,
+        "max": 48,
+        "iqr": 7,
+        "sd": 9.73652915571047
+      },
+      "b": {
+        "n": 5,
+        "mean": 34,
+        "min": 26,
+        "p10": 26.4,
+        "q1": 27,
+        "median": 31,
+        "q3": 41,
+        "p90": 43.4,
+        "max": 45,
+        "iqr": 14,
+        "sd": 8.54400374531753
+      },
+      "difference": {
+        "n": 5,
+        "mean": 0.6,
+        "min": -3,
+        "p10": -3,
+        "q1": -3,
+        "median": 1,
+        "q3": 4,
+        "p90": 4,
+        "max": 4,
+        "iqr": 7,
+        "sd": 3.5071355833500366
+      },
+      "ci95": [
+        -2.2,
+        3.4
+      ]
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "iterations": 1000,
+      "seed": 42,
+      "horizon": 1800,
+      "config": [
+        {
+          "version": 1,
+          "controller": "rules",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 3,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 15,
+          "regeneration": 1,
+          "mutation": 5,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        },
+        {
+          "version": 1,
+          "controller": "rules",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 3,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 75,
+          "regeneration": 8,
+          "mutation": 5,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        }
+      ],
+      "runs": [
+        {
+          "seed": 48291,
+          "a": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 3,
+            "births": 16,
+            "deaths": 113,
+            "success": 0.13793103448275862,
+            "efficiency": 0.28529329491903593,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 93,
+            "births": 138,
+            "deaths": 145,
+            "success": 0.47058823529411764,
+            "efficiency": 0.8365314754316123,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 90
+        },
+        {
+          "seed": 48292,
+          "a": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 6,
+            "births": 22,
+            "deaths": 116,
+            "success": 0.1721311475409836,
+            "efficiency": 0.2995233824481054,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 96,
+            "births": 132,
+            "deaths": 136,
+            "success": 0.4396551724137931,
+            "efficiency": 0.8438847611168949,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 90
+        },
+        {
+          "seed": 48293,
+          "a": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 3,
+            "births": 9,
+            "deaths": 106,
+            "success": 0.08256880733944955,
+            "efficiency": 0.28559847900856417,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 104,
+            "births": 137,
+            "deaths": 133,
+            "success": 0.45147679324894513,
+            "efficiency": 0.8555832045758586,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 101
+        },
+        {
+          "seed": 48294,
+          "a": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 6,
+            "births": 14,
+            "deaths": 108,
+            "success": 0.12280701754385964,
+            "efficiency": 0.2928577710171776,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 96,
+            "births": 139,
+            "deaths": 143,
+            "success": 0.4393305439330544,
+            "efficiency": 0.8545801469776991,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 90
+        },
+        {
+          "seed": 48295,
+          "a": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 7,
+            "births": 14,
+            "deaths": 107,
+            "success": 0.12280701754385964,
+            "efficiency": 0.3065858517279941,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 97,
+            "births": 131,
+            "deaths": 134,
+            "success": 0.4329004329004329,
+            "efficiency": 0.8552680862629537,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 90
+        }
+      ],
+      "a": {
+        "n": 5,
+        "mean": 5,
+        "min": 3,
+        "p10": 3,
+        "q1": 3,
+        "median": 6,
+        "q3": 6,
+        "p90": 6.6,
+        "max": 7,
+        "iqr": 3,
+        "sd": 1.8708286933869707
+      },
+      "b": {
+        "n": 5,
+        "mean": 97.2,
+        "min": 93,
+        "p10": 94.2,
+        "q1": 96,
+        "median": 96,
+        "q3": 97,
+        "p90": 101.2,
+        "max": 104,
+        "iqr": 1,
+        "sd": 4.08656334834051
+      },
+      "difference": {
+        "n": 5,
+        "mean": 92.2,
+        "min": 90,
+        "p10": 90,
+        "q1": 90,
+        "median": 90,
+        "q3": 90,
+        "p90": 96.6,
+        "max": 101,
+        "iqr": 0,
+        "sd": 4.919349550499538
+      },
+      "ci95": [
+        90,
+        96.6
+      ]
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "iterations": 1000,
+      "seed": 42,
+      "horizon": 1800,
+      "config": [
+        {
+          "version": 1,
+          "controller": "rules",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 3,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 75,
+          "regeneration": 8,
+          "mutation": 0,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        },
+        {
+          "version": 1,
+          "controller": "rules",
+          "decisionHz": 10,
+          "sharedBrain": false,
+          "brainScale": 100,
+          "brainRate": 3,
+          "brainStrength": 10,
+          "population": 100,
+          "abundance": 75,
+          "regeneration": 8,
+          "mutation": 25,
+          "strength": 10,
+          "variation": 100,
+          "shockTick": 0,
+          "shockLoss": 50,
+          "temperature": 24,
+          "seed": 48291,
+          "width": 2400,
+          "height": 1600,
+          "maxPopulation": 1000,
+          "maxFood": 400,
+          "cellSize": 120,
+          "lifespan": 120,
+          "maturity": 12,
+          "cooldown": 18,
+          "transfer": 0.38,
+          "threshold": 0.8,
+          "restThreshold": 0.28,
+          "activityCost": 0.00023,
+          "nutrition": 32
+        }
+      ],
+      "runs": [
+        {
+          "seed": 48291,
+          "a": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 90,
+            "births": 142,
+            "deaths": 152,
+            "success": 0.47520661157024796,
+            "efficiency": 0.8391917834135706,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48291,
+            "tick": 1800,
+            "population": 88,
+            "births": 142,
+            "deaths": 154,
+            "success": 0.4793388429752066,
+            "efficiency": 0.8378170315057688,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -2
+        },
+        {
+          "seed": 48292,
+          "a": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 96,
+            "births": 131,
+            "deaths": 135,
+            "success": 0.4458874458874459,
+            "efficiency": 0.839781336538513,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48292,
+            "tick": 1800,
+            "population": 98,
+            "births": 130,
+            "deaths": 132,
+            "success": 0.45217391304347826,
+            "efficiency": 0.8478105658999948,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 2
+        },
+        {
+          "seed": 48293,
+          "a": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 102,
+            "births": 137,
+            "deaths": 135,
+            "success": 0.4472573839662447,
+            "efficiency": 0.859170278324788,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48293,
+            "tick": 1800,
+            "population": 97,
+            "births": 131,
+            "deaths": 134,
+            "success": 0.45454545454545453,
+            "efficiency": 0.8597037087367808,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -5
+        },
+        {
+          "seed": 48294,
+          "a": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 93,
+            "births": 139,
+            "deaths": 146,
+            "success": 0.4393305439330544,
+            "efficiency": 0.8475721067480664,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48294,
+            "tick": 1800,
+            "population": 99,
+            "births": 141,
+            "deaths": 142,
+            "success": 0.43983402489626555,
+            "efficiency": 0.8585390953871951,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": 6
+        },
+        {
+          "seed": 48295,
+          "a": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 102,
+            "births": 137,
+            "deaths": 135,
+            "success": 0.4388185654008439,
+            "efficiency": 0.8486397055768156,
+            "recovery": null,
+            "extinct": 0
+          },
+          "b": {
+            "seed": 48295,
+            "tick": 1800,
+            "population": 97,
+            "births": 137,
+            "deaths": 140,
+            "success": 0.4388185654008439,
+            "efficiency": 0.846174188626493,
+            "recovery": null,
+            "extinct": 0
+          },
+          "delta": -5
+        }
+      ],
+      "a": {
+        "n": 5,
+        "mean": 96.6,
+        "min": 90,
+        "p10": 91.2,
+        "q1": 93,
+        "median": 96,
+        "q3": 102,
+        "p90": 102,
+        "max": 102,
+        "iqr": 9,
+        "sd": 5.366563145999495
+      },
+      "b": {
+        "n": 5,
+        "mean": 95.8,
+        "min": 88,
+        "p10": 91.6,
+        "q1": 97,
+        "median": 97,
+        "q3": 98,
+        "p90": 98.6,
+        "max": 99,
+        "iqr": 1,
+        "sd": 4.43846820423443
+      },
+      "difference": {
+        "n": 5,
+        "mean": -0.8,
+        "min": -5,
+        "p10": -5,
+        "q1": -5,
+        "median": -2,
+        "q3": 2,
+        "p90": 4.4,
+        "max": 6,
+        "iqr": 7,
+        "sd": 4.764451699828638
+      },
+      "ci95": [
+        -4.4,
+        3
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "name": "Rules → Neural",
+      "index": 0,
+      "seed": 48291,
+      "n": 238,
+      "kmEnd": {
+        "age": 60,
+        "risk": 35,
+        "deaths": 0,
+        "censored": 35,
+        "s": 0.2733715650812549
+      },
+      "speed": {
+        "n": 238,
+        "mean": 63.43620983207356,
+        "min": 36.866222294047475,
+        "p10": 46.28117433656007,
+        "q1": 54.7071118602762,
+        "median": 64.04247644497082,
+        "q3": 73.5404442125,
+        "p90": 77.34787784237415,
+        "max": 79.97603930905461,
+        "iqr": 18.833332352223806,
+        "sd": 11.344170281198805
+      },
+      "clusters": [
+        68,
+        102,
+        68
+      ],
+      "variance": [
+        0.5126389819656332,
+        0.15517991942444295
+      ],
+      "speedChildren": {
+        "n": 238,
+        "r": 0.05592419786592691
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 1,
+      "seed": 48291,
+      "n": 120,
+      "kmEnd": {
+        "age": 60,
+        "risk": 17,
+        "deaths": 0,
+        "censored": 17,
+        "s": 0.1657950279148447
+      },
+      "speed": {
+        "n": 120,
+        "mean": 62.582351905332565,
+        "min": 42.159096045885235,
+        "p10": 45.78875308576971,
+        "q1": 52.643829622888006,
+        "median": 62.05558543722145,
+        "q3": 73.45976031711325,
+        "p90": 76.95405709343031,
+        "max": 79.97603930905461,
+        "iqr": 20.815930694225244,
+        "sd": 11.529846172910348
+      },
+      "clusters": [
+        15,
+        50,
+        55
+      ],
+      "variance": [
+        0.3289071362541806,
+        0.20236715510265532
+      ],
+      "speedChildren": {
+        "n": 120,
+        "r": 0.06193056940306164
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 0,
+      "seed": 48292,
+      "n": 232,
+      "kmEnd": {
+        "age": 60,
+        "risk": 38,
+        "deaths": 0,
+        "censored": 38,
+        "s": 0.27334612805177927
+      },
+      "speed": {
+        "n": 232,
+        "mean": 62.173802514289555,
+        "min": 42.53545420290902,
+        "p10": 44.555601380206646,
+        "q1": 50.503744327579625,
+        "median": 62.480172260897234,
+        "q3": 72.13619201083202,
+        "p90": 77.38735565729439,
+        "max": 79.7033145679161,
+        "iqr": 21.632447683252394,
+        "sd": 11.680240814552485
+      },
+      "clusters": [
+        104,
+        51,
+        77
+      ],
+      "variance": [
+        0.5215809834458075,
+        0.176755318882686
+      ],
+      "speedChildren": {
+        "n": 232,
+        "r": 0.07979761836824623
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 1,
+      "seed": 48292,
+      "n": 134,
+      "kmEnd": {
+        "age": 60,
+        "risk": 16,
+        "deaths": 0,
+        "censored": 16,
+        "s": 0.16807402403303406
+      },
+      "speed": {
+        "n": 134,
+        "mean": 61.090530379254844,
+        "min": 42.53545420290902,
+        "p10": 44.116424549371004,
+        "q1": 47.64502807229292,
+        "median": 62.422124531818554,
+        "q3": 71.87603191938251,
+        "p90": 76.97744007203728,
+        "max": 79.7033145679161,
+        "iqr": 24.231003847089596,
+        "sd": 12.391175055812257
+      },
+      "clusters": [
+        60,
+        22,
+        52
+      ],
+      "variance": [
+        0.3523973423203679,
+        0.2237306288893455
+      ],
+      "speedChildren": {
+        "n": 134,
+        "r": 0.040957489374838965
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 0,
+      "seed": 48293,
+      "n": 237,
+      "kmEnd": {
+        "age": 60,
+        "risk": 36,
+        "deaths": 0,
+        "censored": 36,
+        "s": 0.29804020772327827
+      },
+      "speed": {
+        "n": 237,
+        "mean": 61.36522002580658,
+        "min": 40.06191582977772,
+        "p10": 43.91896825097501,
+        "q1": 52.58569542877376,
+        "median": 62.01742739137262,
+        "q3": 69.88042842736468,
+        "p90": 76.50300015648827,
+        "max": 79.95777434390038,
+        "iqr": 17.294732998590916,
+        "sd": 11.011480789519151
+      },
+      "clusters": [
+        54,
+        109,
+        71
+      ],
+      "variance": [
+        0.4869179367354848,
+        0.17217775671266858
+      ],
+      "speedChildren": {
+        "n": 237,
+        "r": 0.00793107125845656
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 1,
+      "seed": 48293,
+      "n": 131,
+      "kmEnd": {
+        "age": 60,
+        "risk": 21,
+        "deaths": 0,
+        "censored": 21,
+        "s": 0.21391256953526028
+      },
+      "speed": {
+        "n": 131,
+        "mean": 62.57050074379578,
+        "min": 42.22728728642687,
+        "p10": 46.184306325856596,
+        "q1": 54.35457664867863,
+        "median": 62.01742739137262,
+        "q3": 72.73246433865279,
+        "p90": 76.50300015648827,
+        "max": 79.95777434390038,
+        "iqr": 18.37788768997416,
+        "sd": 11.176416990941972
+      },
+      "clusters": [
+        66,
+        13,
+        52
+      ],
+      "variance": [
+        0.3028223767305819,
+        0.2551814834641488
+      ],
+      "speedChildren": {
+        "n": 131,
+        "r": 0.15976914640641196
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 0,
+      "seed": 48294,
+      "n": 239,
+      "kmEnd": {
+        "age": 60,
+        "risk": 38,
+        "deaths": 0,
+        "censored": 38,
+        "s": 0.27479230383283176
+      },
+      "speed": {
+        "n": 239,
+        "mean": 62.6784455687096,
+        "min": 42.738169679418206,
+        "p10": 46.04269192600623,
+        "q1": 53.649197020800784,
+        "median": 63.696565880440176,
+        "q3": 72.91612500138581,
+        "p90": 77.82848824933171,
+        "max": 81.49444831628352,
+        "iqr": 19.266927980585024,
+        "sd": 11.039229939731362
+      },
+      "clusters": [
+        50,
+        114,
+        74
+      ],
+      "variance": [
+        0.4761731515750707,
+        0.1771796326088746
+      ],
+      "speedChildren": {
+        "n": 239,
+        "r": 0.02919368092822584
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 1,
+      "seed": 48294,
+      "n": 124,
+      "kmEnd": {
+        "age": 60,
+        "risk": 15,
+        "deaths": 0,
+        "censored": 15,
+        "s": 0.1559386648095865
+      },
+      "speed": {
+        "n": 124,
+        "mean": 62.66824054142325,
+        "min": 42.738169679418206,
+        "p10": 46.34879175415263,
+        "q1": 53.54581757867709,
+        "median": 62.98995576868765,
+        "q3": 72.97435297083575,
+        "p90": 77.7392813703511,
+        "max": 82.28313949517906,
+        "iqr": 19.428535392158665,
+        "sd": 11.267470838065606
+      },
+      "clusters": [
+        53,
+        17,
+        54
+      ],
+      "variance": [
+        0.32627905648548833,
+        0.21583868281147223
+      ],
+      "speedChildren": {
+        "n": 124,
+        "r": 0.08102393443380833
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 0,
+      "seed": 48295,
+      "n": 231,
+      "kmEnd": {
+        "age": 60,
+        "risk": 36,
+        "deaths": 0,
+        "censored": 36,
+        "s": 0.28008685086421925
+      },
+      "speed": {
+        "n": 231,
+        "mean": 60.53055142128872,
+        "min": 42.00962675176561,
+        "p10": 46.63177158869803,
+        "q1": 51.26030471222475,
+        "median": 61.27374239685014,
+        "q3": 69.76819841261022,
+        "p90": 76.0387428002432,
+        "max": 79.88077554758638,
+        "iqr": 18.507893700385466,
+        "sd": 11.046701830016422
+      },
+      "clusters": [
+        38,
+        120,
+        72
+      ],
+      "variance": [
+        0.5100429921513866,
+        0.17226885526165167
+      ],
+      "speedChildren": {
+        "n": 231,
+        "r": 0.06737225435331869
+      },
+      "insights": 6
+    },
+    {
+      "name": "Rules → Neural",
+      "index": 1,
+      "seed": 48295,
+      "n": 123,
+      "kmEnd": {
+        "age": 60,
+        "risk": 15,
+        "deaths": 0,
+        "censored": 15,
+        "s": 0.16376492766799997
+      },
+      "speed": {
+        "n": 123,
+        "mean": 60.15841926109212,
+        "min": 38.52108559804037,
+        "p10": 45.78659021370113,
+        "q1": 49.476705838693306,
+        "median": 60.73527915496379,
+        "q3": 70.7561381678097,
+        "p90": 76.0387428002432,
+        "max": 79.88077554758638,
+        "iqr": 21.27943232911639,
+        "sd": 11.463828079391307
+      },
+      "clusters": [
+        53,
+        59,
+        11
+      ],
+      "variance": [
+        0.28007802762738787,
+        0.22008328794193743
+      ],
+      "speedChildren": {
+        "n": 123,
+        "r": 0.14553988145662805
+      },
+      "insights": 5
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 0,
+      "seed": 48291,
+      "n": 123,
+      "kmEnd": {
+        "age": 60,
+        "risk": 15,
+        "deaths": 0,
+        "censored": 15,
+        "s": 0.1524740002297938
+      },
+      "speed": {
+        "n": 123,
+        "mean": 62.49168363151829,
+        "min": 42.159096045885235,
+        "p10": 45.85555942589417,
+        "q1": 52.18601409206167,
+        "median": 61.77292613312602,
+        "q3": 73.48665494890884,
+        "p90": 76.93918175762519,
+        "max": 79.97603930905461,
+        "iqr": 21.300640856847167,
+        "sd": 11.52948882551213
+      },
+      "clusters": [
+        56,
+        15,
+        52
+      ],
+      "variance": [
+        0.32522736907527866,
+        0.21036561641588128
+      ],
+      "speedChildren": {
+        "n": 123,
+        "r": 0.042785943606851604
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 1,
+      "seed": 48291,
+      "n": 120,
+      "kmEnd": {
+        "age": 60,
+        "risk": 17,
+        "deaths": 0,
+        "censored": 17,
+        "s": 0.1657950279148447
+      },
+      "speed": {
+        "n": 120,
+        "mean": 62.582351905332565,
+        "min": 42.159096045885235,
+        "p10": 45.78875308576971,
+        "q1": 52.643829622888006,
+        "median": 62.05558543722145,
+        "q3": 73.45976031711325,
+        "p90": 76.95405709343031,
+        "max": 79.97603930905461,
+        "iqr": 20.815930694225244,
+        "sd": 11.529846172910348
+      },
+      "clusters": [
+        15,
+        50,
+        55
+      ],
+      "variance": [
+        0.3289071362541806,
+        0.20236715510265532
+      ],
+      "speedChildren": {
+        "n": 120,
+        "r": 0.06193056940306164
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 0,
+      "seed": 48292,
+      "n": 131,
+      "kmEnd": {
+        "age": 60,
+        "risk": 16,
+        "deaths": 0,
+        "censored": 16,
+        "s": 0.1629692948436911
+      },
+      "speed": {
+        "n": 131,
+        "mean": 61.1083777804276,
+        "min": 42.53545420290902,
+        "p10": 44.15876126009971,
+        "q1": 48.38422873849049,
+        "median": 62.41408097650856,
+        "q3": 71.60695837787353,
+        "p90": 77.1345729813911,
+        "max": 79.7033145679161,
+        "iqr": 23.222729639383033,
+        "sd": 12.258021300462225
+      },
+      "clusters": [
+        50,
+        15,
+        66
+      ],
+      "variance": [
+        0.35521433256639334,
+        0.2116563995164928
+      ],
+      "speedChildren": {
+        "n": 131,
+        "r": 0.04862624168726314
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 1,
+      "seed": 48292,
+      "n": 134,
+      "kmEnd": {
+        "age": 60,
+        "risk": 16,
+        "deaths": 0,
+        "censored": 16,
+        "s": 0.16807402403303406
+      },
+      "speed": {
+        "n": 134,
+        "mean": 61.090530379254844,
+        "min": 42.53545420290902,
+        "p10": 44.116424549371004,
+        "q1": 47.64502807229292,
+        "median": 62.422124531818554,
+        "q3": 71.87603191938251,
+        "p90": 76.97744007203728,
+        "max": 79.7033145679161,
+        "iqr": 24.231003847089596,
+        "sd": 12.391175055812257
+      },
+      "clusters": [
+        60,
+        22,
+        52
+      ],
+      "variance": [
+        0.3523973423203679,
+        0.2237306288893455
+      ],
+      "speedChildren": {
+        "n": 134,
+        "r": 0.040957489374838965
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 0,
+      "seed": 48293,
+      "n": 131,
+      "kmEnd": {
+        "age": 60,
+        "risk": 23,
+        "deaths": 0,
+        "censored": 23,
+        "s": 0.24027311037844162
+      },
+      "speed": {
+        "n": 131,
+        "mean": 62.54851371086494,
+        "min": 42.22728728642687,
+        "p10": 45.949321136344224,
+        "q1": 53.334481372032315,
+        "median": 62.36250786855817,
+        "q3": 73.00601974222809,
+        "p90": 76.50300015648827,
+        "max": 79.95777434390038,
+        "iqr": 19.671538370195776,
+        "sd": 11.347923093344273
+      },
+      "clusters": [
+        13,
+        24,
+        92
+      ],
+      "variance": [
+        0.30770187489399875,
+        0.23683944951376174
+      ],
+      "speedChildren": {
+        "n": 131,
+        "r": 0.15207470899041908
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 1,
+      "seed": 48293,
+      "n": 131,
+      "kmEnd": {
+        "age": 60,
+        "risk": 21,
+        "deaths": 0,
+        "censored": 21,
+        "s": 0.21391256953526028
+      },
+      "speed": {
+        "n": 131,
+        "mean": 62.57050074379578,
+        "min": 42.22728728642687,
+        "p10": 46.184306325856596,
+        "q1": 54.35457664867863,
+        "median": 62.01742739137262,
+        "q3": 72.73246433865279,
+        "p90": 76.50300015648827,
+        "max": 79.95777434390038,
+        "iqr": 18.37788768997416,
+        "sd": 11.176416990941972
+      },
+      "clusters": [
+        66,
+        13,
+        52
+      ],
+      "variance": [
+        0.3028223767305819,
+        0.2551814834641488
+      ],
+      "speedChildren": {
+        "n": 131,
+        "r": 0.15976914640641196
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 0,
+      "seed": 48294,
+      "n": 120,
+      "kmEnd": {
+        "age": 60,
+        "risk": 14,
+        "deaths": 0,
+        "censored": 14,
+        "s": 0.1419369595654407
+      },
+      "speed": {
+        "n": 120,
+        "mean": 62.489101534476504,
+        "min": 42.738169679418206,
+        "p10": 46.52270191246644,
+        "q1": 53.54581757867709,
+        "median": 62.69676167401485,
+        "q3": 72.79347784433048,
+        "p90": 77.56086761238986,
+        "max": 82.28313949517906,
+        "iqr": 19.247660265653394,
+        "sd": 11.076975704577988
+      },
+      "clusters": [
+        50,
+        14,
+        56
+      ],
+      "variance": [
+        0.32204909443037916,
+        0.22276821945166148
+      ],
+      "speedChildren": {
+        "n": 120,
+        "r": 0.0587635640815835
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 1,
+      "seed": 48294,
+      "n": 124,
+      "kmEnd": {
+        "age": 60,
+        "risk": 15,
+        "deaths": 0,
+        "censored": 15,
+        "s": 0.1559386648095865
+      },
+      "speed": {
+        "n": 124,
+        "mean": 62.66824054142325,
+        "min": 42.738169679418206,
+        "p10": 46.34879175415263,
+        "q1": 53.54581757867709,
+        "median": 62.98995576868765,
+        "q3": 72.97435297083575,
+        "p90": 77.7392813703511,
+        "max": 82.28313949517906,
+        "iqr": 19.428535392158665,
+        "sd": 11.267470838065606
+      },
+      "clusters": [
+        53,
+        17,
+        54
+      ],
+      "variance": [
+        0.32627905648548833,
+        0.21583868281147223
+      ],
+      "speedChildren": {
+        "n": 124,
+        "r": 0.08102393443380833
+      },
+      "insights": 6
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 0,
+      "seed": 48295,
+      "n": 122,
+      "kmEnd": {
+        "age": 60,
+        "risk": 15,
+        "deaths": 0,
+        "censored": 15,
+        "s": 0.15861986897598018
+      },
+      "speed": {
+        "n": 122,
+        "mean": 59.855371891833904,
+        "min": 38.52108559804037,
+        "p10": 45.68094254182652,
+        "q1": 49.4076523167314,
+        "median": 60.220003879861906,
+        "q3": 70.11335849796887,
+        "p90": 76.0387428002432,
+        "max": 79.88077554758638,
+        "iqr": 20.705706181237474,
+        "sd": 11.377219283634421
+      },
+      "clusters": [
+        72,
+        39,
+        11
+      ],
+      "variance": [
+        0.2772571747011278,
+        0.2269280741667567
+      ],
+      "speedChildren": {
+        "n": 122,
+        "r": 0.10325752416266436
+      },
+      "insights": 5
+    },
+    {
+      "name": "Neural 0 → 3%",
+      "index": 1,
+      "seed": 48295,
+      "n": 123,
+      "kmEnd": {
+        "age": 60,
+        "risk": 15,
+        "deaths": 0,
+        "censored": 15,
+        "s": 0.16376492766799997
+      },
+      "speed": {
+        "n": 123,
+        "mean": 60.15841926109212,
+        "min": 38.52108559804037,
+        "p10": 45.78659021370113,
+        "q1": 49.476705838693306,
+        "median": 60.73527915496379,
+        "q3": 70.7561381678097,
+        "p90": 76.0387428002432,
+        "max": 79.88077554758638,
+        "iqr": 21.27943232911639,
+        "sd": 11.463828079391307
+      },
+      "clusters": [
+        53,
+        59,
+        11
+      ],
+      "variance": [
+        0.28007802762738787,
+        0.22008328794193743
+      ],
+      "speedChildren": {
+        "n": 123,
+        "r": 0.14553988145662805
+      },
+      "insights": 5
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 0,
+      "seed": 48291,
+      "n": 116,
+      "kmEnd": {
+        "age": 60,
+        "risk": 3,
+        "deaths": 0,
+        "censored": 3,
+        "s": 0.025862068965517265
+      },
+      "speed": {
+        "n": 116,
+        "mean": 61.82047231373345,
+        "min": 42.159096045885235,
+        "p10": 44.87818283541128,
+        "q1": 51.599754690076225,
+        "median": 61.55428577051498,
+        "q3": 73.17025283887051,
+        "p90": 76.98656129697338,
+        "max": 79.97603930905461,
+        "iqr": 21.570498148794286,
+        "sd": 11.927543318028217
+      },
+      "clusters": [
+        53,
+        47,
+        16
+      ],
+      "variance": [
+        0.43464690636880376,
+        0.21391233830969172
+      ],
+      "speedChildren": {
+        "n": 116,
+        "r": -0.07570686456187865
+      },
+      "insights": 6
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 1,
+      "seed": 48291,
+      "n": 238,
+      "kmEnd": {
+        "age": 60,
+        "risk": 35,
+        "deaths": 0,
+        "censored": 35,
+        "s": 0.2733715650812549
+      },
+      "speed": {
+        "n": 238,
+        "mean": 63.43620983207356,
+        "min": 36.866222294047475,
+        "p10": 46.28117433656007,
+        "q1": 54.7071118602762,
+        "median": 64.04247644497082,
+        "q3": 73.5404442125,
+        "p90": 77.34787784237415,
+        "max": 79.97603930905461,
+        "iqr": 18.833332352223806,
+        "sd": 11.344170281198805
+      },
+      "clusters": [
+        68,
+        102,
+        68
+      ],
+      "variance": [
+        0.5126389819656332,
+        0.15517991942444295
+      ],
+      "speedChildren": {
+        "n": 238,
+        "r": 0.05592419786592691
+      },
+      "insights": 6
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 0,
+      "seed": 48292,
+      "n": 122,
+      "kmEnd": {
+        "age": 60,
+        "risk": 4,
+        "deaths": 0,
+        "censored": 4,
+        "s": 0.03333333333333337
+      },
+      "speed": {
+        "n": 122,
+        "mean": 60.65620067864886,
+        "min": 42.53545420290902,
+        "p10": 44.22226858055219,
+        "q1": 48.94431762211025,
+        "median": 61.874099598731846,
+        "q3": 71.37261671153829,
+        "p90": 77.36207738970407,
+        "max": 79.7033145679161,
+        "iqr": 22.428299089428037,
+        "sd": 12.12550967089612
+      },
+      "clusters": [
+        57,
+        21,
+        43
+      ],
+      "variance": [
+        0.4628863869402649,
+        0.23220836268507572
+      ],
+      "speedChildren": {
+        "n": 122,
+        "r": -0.009691917306119058
+      },
+      "insights": 5
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 1,
+      "seed": 48292,
+      "n": 232,
+      "kmEnd": {
+        "age": 60,
+        "risk": 38,
+        "deaths": 0,
+        "censored": 38,
+        "s": 0.27334612805177927
+      },
+      "speed": {
+        "n": 232,
+        "mean": 62.173802514289555,
+        "min": 42.53545420290902,
+        "p10": 44.555601380206646,
+        "q1": 50.503744327579625,
+        "median": 62.480172260897234,
+        "q3": 72.13619201083202,
+        "p90": 77.38735565729439,
+        "max": 79.7033145679161,
+        "iqr": 21.632447683252394,
+        "sd": 11.680240814552485
+      },
+      "clusters": [
+        104,
+        51,
+        77
+      ],
+      "variance": [
+        0.5215809834458075,
+        0.176755318882686
+      ],
+      "speedChildren": {
+        "n": 232,
+        "r": 0.07979761836824623
+      },
+      "insights": 6
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 0,
+      "seed": 48293,
+      "n": 109,
+      "kmEnd": {
+        "age": 60,
+        "risk": 3,
+        "deaths": 0,
+        "censored": 3,
+        "s": 0.02752293577981655
+      },
+      "speed": {
+        "n": 109,
+        "mean": 61.50585164324543,
+        "min": 42.22728728642687,
+        "p10": 44.024858760181814,
+        "q1": 52.58569542877376,
+        "median": 61.94826160930097,
+        "q3": 70.99990652920678,
+        "p90": 76.50300015648827,
+        "max": 79.95777434390038,
+        "iqr": 18.414211100433022,
+        "sd": 11.125138216526116
+      },
+      "clusters": [
+        52,
+        9,
+        48
+      ],
+      "variance": [
+        0.44804912686777343,
+        0.20722529768316503
+      ],
+      "speedChildren": {
+        "n": 109,
+        "r": 0.10919563336213768
+      },
+      "insights": 5
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 1,
+      "seed": 48293,
+      "n": 237,
+      "kmEnd": {
+        "age": 60,
+        "risk": 36,
+        "deaths": 0,
+        "censored": 36,
+        "s": 0.29804020772327827
+      },
+      "speed": {
+        "n": 237,
+        "mean": 61.36522002580658,
+        "min": 40.06191582977772,
+        "p10": 43.91896825097501,
+        "q1": 52.58569542877376,
+        "median": 62.01742739137262,
+        "q3": 69.88042842736468,
+        "p90": 76.50300015648827,
+        "max": 79.95777434390038,
+        "iqr": 17.294732998590916,
+        "sd": 11.011480789519151
+      },
+      "clusters": [
+        54,
+        109,
+        71
+      ],
+      "variance": [
+        0.4869179367354848,
+        0.17217775671266858
+      ],
+      "speedChildren": {
+        "n": 237,
+        "r": 0.00793107125845656
+      },
+      "insights": 6
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 0,
+      "seed": 48294,
+      "n": 114,
+      "kmEnd": {
+        "age": 60,
+        "risk": 5,
+        "deaths": 0,
+        "censored": 5,
+        "s": 0.04424778761061943
+      },
+      "speed": {
+        "n": 114,
+        "mean": 62.44853192352559,
+        "min": 42.738169679418206,
+        "p10": 46.78981218030676,
+        "q1": 53.77014518005308,
+        "median": 62.98995576868765,
+        "q3": 71.94232203648426,
+        "p90": 77.42710917382502,
+        "max": 79.52419593511149,
+        "iqr": 18.17217685643118,
+        "sd": 10.73123553311161
+      },
+      "clusters": [
+        51,
+        48,
+        15
+      ],
+      "variance": [
+        0.4497345639811184,
+        0.18612762673024183
+      ],
+      "speedChildren": {
+        "n": 114,
+        "r": 0.07806959648345624
+      },
+      "insights": 6
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 1,
+      "seed": 48294,
+      "n": 239,
+      "kmEnd": {
+        "age": 60,
+        "risk": 38,
+        "deaths": 0,
+        "censored": 38,
+        "s": 0.27479230383283176
+      },
+      "speed": {
+        "n": 239,
+        "mean": 62.6784455687096,
+        "min": 42.738169679418206,
+        "p10": 46.04269192600623,
+        "q1": 53.649197020800784,
+        "median": 63.696565880440176,
+        "q3": 72.91612500138581,
+        "p90": 77.82848824933171,
+        "max": 81.49444831628352,
+        "iqr": 19.266927980585024,
+        "sd": 11.039229939731362
+      },
+      "clusters": [
+        50,
+        114,
+        74
+      ],
+      "variance": [
+        0.4761731515750707,
+        0.1771796326088746
+      ],
+      "speedChildren": {
+        "n": 239,
+        "r": 0.02919368092822584
+      },
+      "insights": 6
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 0,
+      "seed": 48295,
+      "n": 114,
+      "kmEnd": {
+        "age": 60,
+        "risk": 6,
+        "deaths": 0,
+        "censored": 6,
+        "s": 0.05701754385964913
+      },
+      "speed": {
+        "n": 114,
+        "mean": 59.34419014402502,
+        "min": 42.00962675176561,
+        "p10": 44.954032147303224,
+        "q1": 49.4076523167314,
+        "median": 60.220003879861906,
+        "q3": 67.1428923093481,
+        "p90": 74.48844207148068,
+        "max": 79.88077554758638,
+        "iqr": 17.735239992616698,
+        "sd": 11.011702619164575
+      },
+      "clusters": [
+        63,
+        14,
+        37
+      ],
+      "variance": [
+        0.4424979962732326,
+        0.20857659425872332
+      ],
+      "speedChildren": {
+        "n": 114,
+        "r": 0.0503240145318804
+      },
+      "insights": 6
+    },
+    {
+      "name": "อาหารน้อย → สมดุล",
+      "index": 1,
+      "seed": 48295,
+      "n": 231,
+      "kmEnd": {
+        "age": 60,
+        "risk": 36,
+        "deaths": 0,
+        "censored": 36,
+        "s": 0.28008685086421925
+      },
+      "speed": {
+        "n": 231,
+        "mean": 60.53055142128872,
+        "min": 42.00962675176561,
+        "p10": 46.63177158869803,
+        "q1": 51.26030471222475,
+        "median": 61.27374239685014,
+        "q3": 69.76819841261022,
+        "p90": 76.0387428002432,
+        "max": 79.88077554758638,
+        "iqr": 18.507893700385466,
+        "sd": 11.046701830016422
+      },
+      "clusters": [
+        38,
+        120,
+        72
+      ],
+      "variance": [
+        0.5100429921513866,
+        0.17226885526165167
+      ],
+      "speedChildren": {
+        "n": 231,
+        "r": 0.06737225435331869
+      },
+      "insights": 6
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 0,
+      "seed": 48291,
+      "n": 242,
+      "kmEnd": {
+        "age": 60,
+        "risk": 31,
+        "deaths": 0,
+        "censored": 31,
+        "s": 0.2329947907784217
+      },
+      "speed": {
+        "n": 242,
+        "mean": 63.82102752016272,
+        "min": 42.159096045885235,
+        "p10": 46.00978251374327,
+        "q1": 54.7071118602762,
+        "median": 64.7620457878802,
+        "q3": 73.93170680850744,
+        "p90": 77.34787784237415,
+        "max": 79.97603930905461,
+        "iqr": 19.224594948231243,
+        "sd": 11.393662654744164
+      },
+      "clusters": [
+        108,
+        54,
+        78
+      ],
+      "variance": [
+        0.5074458803713172,
+        0.14959792180055184
+      ],
+      "speedChildren": {
+        "n": 242,
+        "r": 0.08061157838614606
+      },
+      "insights": 5
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 1,
+      "seed": 48291,
+      "n": 242,
+      "kmEnd": {
+        "age": 60,
+        "risk": 25,
+        "deaths": 0,
+        "censored": 25,
+        "s": 0.2071946199516332
+      },
+      "speed": {
+        "n": 242,
+        "mean": 63.50143495058518,
+        "min": 36.866222294047475,
+        "p10": 46.76692522922531,
+        "q1": 55.5098900818266,
+        "median": 64.00831232685596,
+        "q3": 73.5404442125,
+        "p90": 79.14905674243346,
+        "max": 84.69387301756069,
+        "iqr": 18.03055413067341,
+        "sd": 11.625361195543036
+      },
+      "clusters": [
+        67,
+        102,
+        73
+      ],
+      "variance": [
+        0.5303693498725589,
+        0.14838524970628011
+      ],
+      "speedChildren": {
+        "n": 242,
+        "r": 0.061228226616367974
+      },
+      "insights": 6
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 0,
+      "seed": 48292,
+      "n": 231,
+      "kmEnd": {
+        "age": 60,
+        "risk": 35,
+        "deaths": 0,
+        "censored": 35,
+        "s": 0.26408150318908585
+      },
+      "speed": {
+        "n": 231,
+        "mean": 62.1309072370016,
+        "min": 42.53545420290902,
+        "p10": 44.5151257882826,
+        "q1": 50.67142748623155,
+        "median": 62.43016808712855,
+        "q3": 72.16443300968967,
+        "p90": 77.38735565729439,
+        "max": 79.7033145679161,
+        "iqr": 21.493005523458123,
+        "sd": 11.628837390971732
+      },
+      "clusters": [
+        100,
+        75,
+        56
+      ],
+      "variance": [
+        0.5050780490073102,
+        0.17144339936651193
+      ],
+      "speedChildren": {
+        "n": 231,
+        "r": 0.07312254114018027
+      },
+      "insights": 5
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 1,
+      "seed": 48292,
+      "n": 230,
+      "kmEnd": {
+        "age": 60,
+        "risk": 37,
+        "deaths": 0,
+        "censored": 37,
+        "s": 0.28544711554433383
+      },
+      "speed": {
+        "n": 230,
+        "mean": 61.825319715386826,
+        "min": 40.566726750228554,
+        "p10": 44.51255234056153,
+        "q1": 50.06822224648204,
+        "median": 62.43016808712855,
+        "q3": 72.10795101197436,
+        "p90": 77.38735565729439,
+        "max": 79.7033145679161,
+        "iqr": 22.039728765492328,
+        "sd": 11.680254361246618
+      },
+      "clusters": [
+        94,
+        54,
+        80
+      ],
+      "variance": [
+        0.5132358404375993,
+        0.17253949033630608
+      ],
+      "speedChildren": {
+        "n": 230,
+        "r": 0.0808686657350125
+      },
+      "insights": 6
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 0,
+      "seed": 48293,
+      "n": 237,
+      "kmEnd": {
+        "age": 60,
+        "risk": 34,
+        "deaths": 0,
+        "censored": 34,
+        "s": 0.2883962322768283
+      },
+      "speed": {
+        "n": 237,
+        "mean": 61.3195443837982,
+        "min": 42.22728728642687,
+        "p10": 43.60129672335461,
+        "q1": 52.58569542877376,
+        "median": 62.36250786855817,
+        "q3": 69.52208994561806,
+        "p90": 76.50300015648827,
+        "max": 79.95777434390038,
+        "iqr": 16.936394516844302,
+        "sd": 10.964396776588126
+      },
+      "clusters": [
+        113,
+        54,
+        68
+      ],
+      "variance": [
+        0.47473818912670557,
+        0.17422896513585848
+      ],
+      "speedChildren": {
+        "n": 237,
+        "r": 0.009340284926102648
+      },
+      "insights": 5
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 1,
+      "seed": 48293,
+      "n": 231,
+      "kmEnd": {
+        "age": 60,
+        "risk": 32,
+        "deaths": 0,
+        "censored": 32,
+        "s": 0.2783613665489362
+      },
+      "speed": {
+        "n": 231,
+        "mean": 61.39569000337773,
+        "min": 36.809480792377144,
+        "p10": 45.949321136344224,
+        "q1": 52.65923305787146,
+        "median": 61.94826160930097,
+        "q3": 69.94856858765706,
+        "p90": 76.19530734559521,
+        "max": 89.63088159170002,
+        "iqr": 17.289335529785603,
+        "sd": 10.93508768663378
+      },
+      "clusters": [
+        108,
+        62,
+        60
+      ],
+      "variance": [
+        0.5260872008703817,
+        0.17023099225401234
+      ],
+      "speedChildren": {
+        "n": 231,
+        "r": 0.007454123345669319
+      },
+      "insights": 6
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 0,
+      "seed": 48294,
+      "n": 239,
+      "kmEnd": {
+        "age": 60,
+        "risk": 30,
+        "deaths": 0,
+        "censored": 30,
+        "s": 0.23437037586626333
+      },
+      "speed": {
+        "n": 239,
+        "mean": 62.74596260905765,
+        "min": 42.738169679418206,
+        "p10": 46.04269192600623,
+        "q1": 53.649197020800784,
+        "median": 63.696565880440176,
+        "q3": 73.69651388702914,
+        "p90": 77.82848824933171,
+        "max": 79.52419593511149,
+        "iqr": 20.047316866228357,
+        "sd": 11.198090892581028
+      },
+      "clusters": [
+        124,
+        32,
+        81
+      ],
+      "variance": [
+        0.4554083300824096,
+        0.2031160508290803
+      ],
+      "speedChildren": {
+        "n": 239,
+        "r": 0.03253399056272076
+      },
+      "insights": 5
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 1,
+      "seed": 48294,
+      "n": 241,
+      "kmEnd": {
+        "age": 60,
+        "risk": 39,
+        "deaths": 0,
+        "censored": 39,
+        "s": 0.2817702365585497
+      },
+      "speed": {
+        "n": 241,
+        "mean": 63.02588845676399,
+        "min": 40.87531710974872,
+        "p10": 46.55168693885207,
+        "q1": 53.911622546613216,
+        "median": 64.31068966258317,
+        "q3": 73.69651388702914,
+        "p90": 77.82848824933171,
+        "max": 80.77807461563498,
+        "iqr": 19.784891340415925,
+        "sd": 11.048584044668738
+      },
+      "clusters": [
+        122,
+        51,
+        67
+      ],
+      "variance": [
+        0.469690051793387,
+        0.17945143924542373
+      ],
+      "speedChildren": {
+        "n": 241,
+        "r": 0.03826203858047779
+      },
+      "insights": 6
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 0,
+      "seed": 48295,
+      "n": 237,
+      "kmEnd": {
+        "age": 60,
+        "risk": 36,
+        "deaths": 0,
+        "censored": 36,
+        "s": 0.28710998518950004
+      },
+      "speed": {
+        "n": 237,
+        "mean": 60.34068084971877,
+        "min": 42.00962675176561,
+        "p10": 46.63177158869803,
+        "q1": 51.26030471222475,
+        "median": 60.73527915496379,
+        "q3": 68.64464040240273,
+        "p90": 76.0387428002432,
+        "max": 79.88077554758638,
+        "iqr": 17.384335690177977,
+        "sd": 10.985594901482804
+      },
+      "clusters": [
+        117,
+        21,
+        97
+      ],
+      "variance": [
+        0.5117092541828949,
+        0.16892883452351662
+      ],
+      "speedChildren": {
+        "n": 237,
+        "r": 0.06105878009090317
+      },
+      "insights": 5
+    },
+    {
+      "name": "ยีน 0 → 25%",
+      "index": 1,
+      "seed": 48295,
+      "n": 237,
+      "kmEnd": {
+        "age": 60,
+        "risk": 33,
+        "deaths": 0,
+        "censored": 33,
+        "s": 0.25812658163571583
+      },
+      "speed": {
+        "n": 237,
+        "mean": 60.706306432780536,
+        "min": 41.281459976453334,
+        "p10": 45.57252682447434,
+        "q1": 51.13496377039701,
+        "median": 61.57087617041543,
+        "q3": 69.28075801860541,
+        "p90": 76.0387428002432,
+        "max": 91.68299255333841,
+        "iqr": 18.145794248208404,
+        "sd": 11.34317118334327
+      },
+      "clusters": [
+        84,
+        49,
+        104
+      ],
+      "variance": [
+        0.49019631860098906,
+        0.16477693945987412
+      ],
+      "speedChildren": {
+        "n": 237,
+        "r": 0.0899697861799894
+      },
+      "insights": 6
+    }
+  ]
+}

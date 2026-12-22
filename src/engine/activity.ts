@@ -68,6 +68,15 @@ export function sampleFounders(source: Network[], count: number, random: () => n
   return selected
 }
 export class Activity {
+  private origins = new Map<string, { x: number; y: number }>()
+  private archive: ReturnType<Activity['observe']>[] = []
+  private observe(o: Organism) {
+    const a = this.agents.get(o.id)!
+    return { o, origin: this.origins.get(o.id)!, counts: a.counts, brain: a.net?.network.values }
+  }
+  observations(pop: Organism[]) {
+    return [...this.archive, ...pop.map((o) => this.observe(o))]
+  }
   private agents = new Map<string, Agent>()
   private dead = new Map<string, Detail>()
   private config: WorldConfig
@@ -88,6 +97,7 @@ export class Activity {
     this.source = source ? sampleFounders(source, config.population, rng.transfer()) : undefined
   }
   birth(o: Organism, serial: number) {
+    this.origins.set(o.id, { x: o.x, y: o.y })
     const parent = o.parentIds[0]
     const agent: Agent = { id: o.id, parent, counts: counters(), window: counters(), previous: 0 }
     if (this.config.controller === 'neural') {
@@ -166,6 +176,9 @@ export class Activity {
     }
   }
   finish(o: Organism) {
+    this.archive.push(this.observe(o))
+    if (this.archive.length > 2000) this.archive.shift()
+    this.origins.delete(o.id)
     this.lifetimes[Math.min(4, Math.floor(o.age / (30 * hz)))]++
     const a = this.agents.get(o.id)!
     if (a.net) {

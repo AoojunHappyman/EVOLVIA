@@ -1,0 +1,84 @@
+.research {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 16px;
+}
+.research .filterGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+}
+.research .group {
+  flex-wrap: wrap;
+}
+.research button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+}
+.research canvas {
+  position: static;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  cursor: default;
+  touch-action: auto;
+}
+.research .records {
+  overflow: auto;
+  max-height: 410px;
+}
+.research table {
+  width: 100%;
+  white-space: nowrap;
+  font: 13px var(--mono);
+}
+.research th,
+.research td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.research th {
+  position: sticky;
+  top: 0;
+  background: var(--dark);
+  color: var(--green);
+}
+.research pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media print {
+  .body nav,
+  header,
+  .research button,
+  .research label,
+  .filterGrid {
+    display: none !important;
+  }
+  #root,
+  main,
+  .body,
+  .page,
+  .research,
+  .research .records {
+    display: block;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    color: black;
+    background: white;
+  }
+}
+.research summary {
+  cursor: pointer;
+  color: var(--green);
+  padding: 8px 0;
+}
+.research p {
+  margin: 0;
+}
+.research .filterGrid label {
+  margin: 0;
+}
