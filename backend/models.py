@@ -90,6 +90,7 @@ class Point(Model):
 class World(Model):
     id: UUID
     experimentId: UUID
+    experimentName: str | None = Field(default=None, min_length=1, max_length=100)
     runId: UUID
     name: str = Field(min_length=1, max_length=80, pattern=r"\S")
     started: AwareDatetime

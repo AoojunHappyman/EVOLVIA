@@ -10,7 +10,8 @@ import {
   select,
   useFrame,
 } from '../state'
-import { worlds } from '../storage/worlds'
+import { worlds, type Summary } from '../storage/worlds'
+import { LibraryTools, usePages } from './LibraryTools'
 import { decode, type Saved } from '../storage/contracts'
 import { Save, Play, Copy, Download, Trash2, Star } from 'lucide-react'
 
@@ -18,7 +19,15 @@ export default function Worlds() {
   const s = useLibrary(),
     nav = useNavigate(),
     id = useSelection((v) => v.id)
-  const [items, set] = useState<Saved[]>([])
+  const [items, set] = useState<Summary[]>([])
+  const { visible, index, controls } = usePages(items)
+  async function read(id: string, action: (data: Saved) => void) {
+    try {
+      action(await worlds.get(id))
+    } catch {
+      useLibrary.setState({ notice: 'เปิดข้อมูลโลกไม่ได้' })
+    }
+  }
   const tick = usePlayback((v) => v.tick)
   useEffect(() => {
     let active = true
@@ -131,8 +140,10 @@ export default function Worlds() {
       </section>
       <Backups items={items} />
       <h3>โลกในเครื่อง ({items.length})</h3>
+      {controls}
+      <LibraryTools key={index} items={visible} />
       <div className="libraryCards">
-        {items.map((item, i) => (
+        {visible.map((item, i) => (
           <section className="box" key={item.id}>
             <svg
               viewBox="0 0 300 150"
@@ -156,24 +167,29 @@ export default function Worlds() {
               {item.point.deaths}
             </p>
             <div className="group">
-              <button className="primary" disabled={s.busy} onClick={() => open(item)}>
+              <button className="primary" disabled={s.busy} onClick={() => read(item.id, open)}>
                 <Play />
-                {i ? 'เปิดโลก' : 'เล่นต่อล่าสุด'}
+                {index || i ? 'เปิดโลก' : 'เล่นต่อล่าสุด'}
               </button>
-              <button title="ทำสำเนา" onClick={() => edit(() => copy(item))}>
+              <button
+                title="ทำสำเนา"
+                onClick={() => edit(async () => copy(await worlds.get(item.id)))}
+              >
                 <Copy />
               </button>
               <button
                 title="ส่งออกโลก"
-                onClick={() => {
-                  const a = document.createElement('a')
-                  a.href = URL.createObjectURL(
-                    new Blob([JSON.stringify(item)], { type: 'application/json' }),
-                  )
-                  a.download = item.name + '.json'
-                  a.click()
-                  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-                }}
+                onClick={() =>
+                  read(item.id, (item) => {
+                    const a = document.createElement('a')
+                    a.href = URL.createObjectURL(
+                      new Blob([JSON.stringify(item)], { type: 'application/json' }),
+                    )
+                    a.download = item.name + '.json'
+                    a.click()
+                    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+                  })
+                }
               >
                 <Download />
               </button>

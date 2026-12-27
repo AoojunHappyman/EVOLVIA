@@ -16,7 +16,7 @@ import { valid } from './config'
 import { SpatialGrid, distance2 } from './grid'
 import { streams } from './streams'
 import { Lineage } from './lineage'
-import { landscape, terrain } from './world'
+import { landscape, terrain, random } from './world'
 import {
   expense,
   rules,
@@ -51,6 +51,22 @@ export class Engine {
   private growth = 0
   foodState() {
     return this.rng.food.state()
+  }
+  // Clone as one graph so grids, living agents and the population retain shared references.
+  replayCopy(): Engine {
+    const { world, controller, rng, activity, ...state } = this
+    const data = structuredClone({ ...state, activity: activity.replayData() })
+    const restored = streams(this.config.seed)
+    restored.food = random(rng.food.state())
+    return Object.assign(Object.create(Engine.prototype), data, {
+      world,
+      controller,
+      rng: restored,
+      activity: Object.assign(Object.create(Activity.prototype), data.activity, { rng: restored }),
+      neighbors: Object.setPrototypeOf(data.neighbors, SpatialGrid.prototype),
+      resources: Object.setPrototypeOf(data.resources, SpatialGrid.prototype),
+      lineage: Object.setPrototypeOf(data.lineage, Lineage.prototype),
+    })
   }
   readonly activity: Activity
   private controller: BehaviorController
@@ -345,7 +361,9 @@ export class Engine {
           '%',
         'settings',
       )
+      return true
     }
+    return false
   }
   step() {
     if (!this.organisms.length) return

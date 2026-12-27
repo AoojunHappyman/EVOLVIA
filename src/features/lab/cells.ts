@@ -28,6 +28,9 @@ export function tint(o: Organism, mode = 'behavior') {
     const v = mode === 'energy' ? o.energy / o.maxEnergy : (o.genome[k] - g.min) / g.scale
     return ramp[Math.min(7, Math.floor(v * 8))]
   }
+  return behaviorTint(o)
+}
+export function behaviorTint(o: Pick<Organism, 'energy' | 'maxEnergy' | 'behavior'>) {
   if (o.energy < o.maxEnergy * 0.25) return palette.low
   switch (o.behavior) {
     case 'SEEKING_FOOD':

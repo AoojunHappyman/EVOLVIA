@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { hz, speeds, type WorldSnapshot } from '@/engine/contracts'
+import { hz, speeds } from '@/engine/contracts'
+import type { ReplayFrame } from '@/engine/replay'
 import { useLibrary } from '@/state'
 import { worlds } from '@/storage/worlds'
 import type { Saved } from '@/storage/contracts'
 import { paintHabitat } from './lab/habitat'
-import { tint } from './lab/cells'
+import { behaviorTint, makeCells } from './lab/cells'
 
 function renderer(canvas: HTMLCanvasElement, item: Saved) {
   const c = canvas.getContext('2d')!,
@@ -16,24 +17,43 @@ function renderer(canvas: HTMLCanvasElement, item: Saved) {
   paintHabitat(bg.getContext('2d')!, config, false)
   const sx = canvas.width / config.width,
     sy = canvas.height / config.height
-  return (frame: WorldSnapshot) => {
-    c.drawImage(bg, 0, 0)
-    c.fillStyle = '#ccff82'
-    for (const f of frame.food) c.fillRect(f.x * sx - 1, f.y * sy - 1, 2, 2)
-    for (const o of frame.organisms) {
-      const x = o.x * sx,
-        y = o.y * sy
-      c.fillStyle = tint(o)
-      c.beginPath()
-      c.arc(x, y, 5, 0, Math.PI * 2)
-      c.fill()
-      c.strokeStyle = o.id === item.favorite ? 'gold' : '#edfaff'
-      c.beginPath()
-      c.moveTo(x, y)
-      c.lineTo(x + 7 * Math.cos(o.heading), y + 7 * Math.sin(o.heading))
-      c.stroke()
+  const cells = makeCells()
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let previous: ReplayFrame | undefined
+  let animation = 0
+  function draw(frame: ReplayFrame, duration: number) {
+    cancelAnimationFrame(animation)
+    const from = new Map(previous?.organisms.map((o) => [o.id, o]))
+    previous = frame
+    const start = performance.now()
+    function paint(now: number) {
+      const t = duration && !reduced ? Math.min(1, Math.max(0, (now - start) / duration)) : 1
+      c.drawImage(bg, 0, 0)
+      c.fillStyle = '#ccff82'
+      for (const f of frame.food) c.drawImage(cells.food, f.x * sx - 5, f.y * sy - 5, 10, 10)
+      for (const o of frame.organisms) {
+        const old = from.get(o.id) ?? o
+        const x = (old.x + (o.x - old.x) * t) * sx,
+          y = (old.y + (o.y - old.y) * t) * sy
+        const angle = o.heading - old.heading
+        c.save()
+        c.translate(x, y)
+        c.rotate(old.heading + Math.atan2(Math.sin(angle), Math.cos(angle)) * t)
+        const shape = o.speed > 67 ? 2 : o.speed > 54 ? 1 : 0
+        c.drawImage(cells.sprite(behaviorTint(o), shape, 14), -14, -14, 28, 28)
+        if (o.id === item.favorite) {
+          c.strokeStyle = 'gold'
+          c.beginPath()
+          c.arc(0, 0, 11, 0, Math.PI * 2)
+          c.stroke()
+        }
+        c.restore()
+      }
+      if (t < 1) animation = requestAnimationFrame(paint)
     }
+    paint(start)
   }
+  return { draw, stop: () => cancelAnimationFrame(animation) }
 }
 
 export default function ReplayPanel({ item, close }: { item: Saved; close: () => void }) {
@@ -48,12 +68,16 @@ export default function ReplayPanel({ item, close }: { item: Saved; close: () =>
     [error, fail] = useState(false),
     [notice, say] = useState('')
   const { tick } = frame
+  const current = useRef(0),
+    pending = useRef(true),
+    motion = useRef(0)
+  const [progress, report] = useState<{ progress: number; target: number }>()
   const [preview, scrub] = useState<number | null>(null)
   const dragging = useRef(false)
   useEffect(() => {
     const w = new Worker(new URL('../engine/replay.worker.ts', import.meta.url), { type: 'module' })
     worker.current = w
-    const draw = renderer(canvas.current!, item)
+    const view = renderer(canvas.current!, item)
     function abort() {
       play(false)
       fail(true)
@@ -63,6 +87,12 @@ export default function ReplayPanel({ item, close }: { item: Saved; close: () =>
     w.onerror = abort
     w.onmessage = async ({ data }) => {
       if (data.error) return abort()
+      if (data.progress !== undefined) {
+        report(data)
+        return
+      }
+      report(undefined)
+      pending.current = false
       if (data.point) {
         const now = new Date().toISOString()
         try {
@@ -81,8 +111,9 @@ export default function ReplayPanel({ item, close }: { item: Saved; close: () =>
           say('บันทึกไม่ได้ ตรวจสอบพื้นที่จัดเก็บ')
         }
       } else {
-        const snapshot: WorldSnapshot = data.snapshot
-        draw(snapshot)
+        const snapshot: ReplayFrame = data.snapshot
+        view.draw(snapshot, motion.current)
+        current.current = snapshot.tick
         set({ tick: snapshot.tick, count: snapshot.organisms.length, temp: data.temperature })
         if (snapshot.tick === end) play(false)
       }
@@ -91,22 +122,43 @@ export default function ReplayPanel({ item, close }: { item: Saved; close: () =>
     w.postMessage({ type: 'seek', point, tick: 0 })
     return () => {
       w.terminate()
+      view.stop()
       worker.current = null
     }
   }, [item, point, end])
   function seek(target: number, save = false) {
+    pending.current = true
+    motion.current = 0
     wait(true)
     say('')
     worker.current?.postMessage({ type: 'seek', tick: target, save })
   }
   useEffect(() => {
-    if (!playing || busy || error) return
-    const timer = setTimeout(
-      () => seek(Math.min(end, tick + Math.max(1, speed))),
-      1000 / (hz * Math.min(1, speed)),
-    )
-    return () => clearTimeout(timer)
-  }, [playing, busy, error, tick, end, speed])
+    if (!playing || error) return
+    let handle = 0,
+      origin = performance.now(),
+      base = current.current
+    if (base === end) base = 0
+    function resume() {
+      origin = performance.now()
+      base = current.current
+    }
+    document.addEventListener('visibilitychange', resume)
+    function advance(now: number) {
+      const target = Math.min(end, base + Math.floor(((now - origin) * speed * hz) / 1000))
+      if (!pending.current && target > current.current) {
+        motion.current = Math.min(80, (1000 * (target - current.current)) / (speed * hz))
+        pending.current = true
+        worker.current?.postMessage({ type: 'seek', tick: target })
+      }
+      handle = requestAnimationFrame(advance)
+    }
+    handle = requestAnimationFrame(advance)
+    return () => {
+      document.removeEventListener('visibilitychange', resume)
+      cancelAnimationFrame(handle)
+    }
+  }, [playing, error, end, speed])
   return (
     <div id="replay">
       <div className="group">
@@ -153,6 +205,7 @@ export default function ReplayPanel({ item, close }: { item: Saved; close: () =>
               disabled={!end || (!playing && busy)}
               onClick={() => {
                 if (tick === end) seek(0)
+                if (playing && pending.current) wait(true)
                 play(!playing)
               }}
             >
@@ -206,6 +259,13 @@ export default function ReplayPanel({ item, close }: { item: Saved; close: () =>
                 </option>
               ))}
             </select>
+          )}
+          {progress && (
+            <div className="group">
+              <progress max={progress.target} value={progress.progress} /> รอบ {progress.progress} /{' '}
+              {progress.target}
+              <button onClick={close}>ยกเลิกและปิดรีเพลย์</button>
+            </div>
           )}
           <p role="status">
             {busy && !playing ? 'กำลังจำลอง…' : notice} <Link to="/worlds">โลกของฉัน</Link>

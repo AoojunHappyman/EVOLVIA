@@ -86,9 +86,17 @@ export class Runtime {
       dots: e.organisms.map((o) => [o.x / e.config.width, o.y / e.config.height]),
     }
   }
+  replayCopy() {
+    const copy = new Runtime(() => {})
+    copy.engine = this.engine!.replayCopy()
+    copy.status = structuredClone(this.status)
+    copy.origin = this.origin
+    copy.edits = this.edits.slice()
+    return copy
+  }
   *timeline(p: Checkpoint, markers: import('./contracts').SimulationEvent[] = []) {
     const e = this.engine!
-    let i = 0
+    let i = this.edits.length
     for (;;) {
       while (i < p.edits.length && p.edits[i].tick === e.tick) {
         const edit = p.edits[i++]
@@ -310,7 +318,10 @@ export class Runtime {
           if (!this.status.mission || !assist(e, this.status.mission, c.power)) return
         } else {
           if (this.status.mission) return
-          e.update(c.config)
+          if (!e.update(c.config)) {
+            this.flush(this.lastSnapshotTick !== e.tick, true)
+            return
+          }
         }
         this.edits.push(
           c.type === 'ASSIST'

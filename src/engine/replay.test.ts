@@ -69,3 +69,38 @@ it('restores mission charges across a backward seek', () => {
   expect(replay.seek(7).checkpoint().edits).toHaveLength(0)
   expect(replay.seek(8).checkpoint().edits).toHaveLength(1)
 })
+
+it.each(['neural', 'rules', 'random'] as const)(
+  'resumes cached %s state and applies same-tick changes once',
+  (controller) => {
+    const live = new Runtime(() => {})
+    const config = { ...defaults, controller, population: 24 }
+    live.handle({ version: 1, epoch: 1, type: 'INIT', config })
+    live.runUntil(240)
+    const edit = {
+      version: 1,
+      epoch: 1,
+      type: 'UPDATE_CONFIG',
+      config: { ...config, temperature: 33 },
+    }
+    live.handle(edit)
+    live.handle(edit)
+    const at = live.checkpoint()
+    expect(at.edits).toHaveLength(1)
+    live.runUntil(310)
+    const middle = live.checkpoint()
+    live.runUntil(520)
+    const point = live.checkpoint(),
+      replay = new Replay(point)
+    replay.seek(520)
+    expect(replay.cached).toBe(2)
+    expect(replay.seek(310).checkpoint()).toEqual(middle)
+    expect(replay.resumedAt).toBeGreaterThan(0)
+    expect(replay.seek(240).checkpoint()).toEqual(at)
+    expect(replay.seek(520).checkpoint()).toEqual(point)
+    const loaded = new Runtime(() => {})
+    loaded.handle({ type: 'LOAD', point, version: 1, epoch: 1 })
+    loaded.handle(edit)
+    expect(loaded.checkpoint()).toEqual(point)
+  },
+)

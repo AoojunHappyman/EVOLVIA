@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { create } from 'zustand'
 import { Link } from 'react-router-dom'
 import { useLibrary, useDrafts } from '@/state'
-import { worlds } from '@/storage/worlds'
+import { worlds, type Summary } from '@/storage/worlds'
+import { usePages } from './LibraryTools'
 import type { Saved } from '@/storage/contracts'
 import type { ExperimentConfig } from '@/engine/contracts'
 import ReplayPanel from './ReplayPanel'
@@ -71,6 +72,7 @@ function start(draft: ExperimentConfig) {
         id: crypto.randomUUID(),
         runId: crypto.randomUUID(),
         experimentId,
+        experimentName: draft.name,
         name: draft.name.slice(0, 64) + ' · #' + (index + 1),
         started,
         updated: now,
@@ -113,7 +115,9 @@ export function DraftActions({ draft }: { draft: ExperimentConfig }) {
 
 export function Runs({ query }: { query: string }) {
   const revision = useLibrary((s) => s.revision)
-  const [items, set] = useState<Saved[]>([])
+  const [items, set] = useState<Summary[]>([])
+  const drafts = useDrafts((s) => s.items)
+  const names = new Map(drafts.map((d) => [d.experimentId, d.name]))
   const [active, select] = useState<Saved>()
   const [failed, fail] = useState(false)
   useEffect(() => {
@@ -133,16 +137,22 @@ export function Runs({ query }: { query: string }) {
       live = false
     }
   }, [revision])
-  const groups = new Map<string, Saved[]>()
-  for (const item of items) {
-    if (!item.name.toLowerCase().includes(query.trim().toLowerCase())) continue
+  const groups = new Map<string, Summary[]>()
+  const matches = items.filter((item) =>
+    [item.name, item.experimentName, names.get(item.experimentId)].some((name) =>
+      name?.toLowerCase().includes(query.trim().toLowerCase()),
+    ),
+  )
+  const { visible, controls } = usePages(matches)
+  for (const item of visible) {
     const group = groups.get(item.experimentId) ?? []
     group.push(item)
     groups.set(item.experimentId, group)
   }
   return (
     <section className="box library">
-      <h3>ผลการทดลองและจุดบันทึก · {groups.size} ชุด</h3>
+      <h3>ผลการทดลองและจุดบันทึก · {matches.length} รายการ</h3>
+      {controls}
       {active && (
         <ReplayPanel
           key={active.id + active.updated}
@@ -162,7 +172,8 @@ export function Runs({ query }: { query: string }) {
       {[...groups].map(([id, rows]) => (
         <details key={id} className="runGroup">
           <summary>
-            {rows[0].name} · {new Set(rows.map((v) => v.runId)).size} การรัน · {rows.length} จุดบันทึก
+            {rows[0].experimentName ?? names.get(id) ?? rows[0].name} ·{' '}
+            {new Set(rows.map((v) => v.runId)).size} การรัน · {rows.length} จุดบันทึกในหน้านี้
           </summary>
           <small>ชุด {id.slice(0, 8)} · เรียงตามเวลาบันทึกล่าสุด</small>
           {rows.map((row) => (
@@ -176,8 +187,13 @@ export function Runs({ query }: { query: string }) {
                 {row.point.deaths}
               </span>
               <button
-                onClick={() => {
-                  select(row)
+                onClick={async () => {
+                  try {
+                    select(await worlds.get(row.id))
+                  } catch {
+                    fail(true)
+                    return
+                  }
                   requestAnimationFrame(() =>
                     document.getElementById('replay')?.scrollIntoView({ block: 'start' }),
                   )

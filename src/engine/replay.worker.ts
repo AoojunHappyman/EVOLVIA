@@ -1,4 +1,4 @@
-import { Replay, trial } from './replay'
+import { Replay, trial, replayFrame } from './replay'
 import type { Checkpoint } from '../storage/contracts'
 import type { ExperimentConfig } from './contracts'
 
@@ -14,11 +14,13 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
       return
     }
     if (data.point) replay = new Replay(data.point)
-    const runtime = replay!.seek(data.tick)
+    const runtime = replay!.seek(data.tick, (tick) =>
+      self.postMessage({ progress: tick, target: data.tick }),
+    )
     if (data.save) self.postMessage({ point: runtime.checkpoint() })
     else
       self.postMessage({
-        snapshot: runtime.engine!.snapshot(),
+        snapshot: replayFrame(runtime.engine!),
         temperature: runtime.engine!.config.temperature,
       })
   } catch {

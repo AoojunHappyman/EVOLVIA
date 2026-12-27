@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { z } from 'zod'
 import { Cloud, CloudUpload } from 'lucide-react'
-import { worlds } from '../storage/worlds'
+import { worlds, type Summary } from '../storage/worlds'
 import { recordSchema, type Saved } from '../storage/contracts'
 import { useLibrary } from '../state'
 
@@ -16,7 +16,7 @@ const rows = z.array(
 )
 const keyName = 'evolvia.vault'
 const page = 10
-export default function Backups({ items }: { items: Saved[] }) {
+export default function Backups({ items }: { items: Summary[] }) {
   const [key, setKey] = useState(() => sessionStorage.getItem(keyName) ?? '')
   const [list, setList] = useState<z.infer<typeof rows>>([])
   const [offset, setOffset] = useState(0)
@@ -156,7 +156,7 @@ export default function Backups({ items }: { items: Saved[] }) {
                 <button
                   onClick={() =>
                     run(async () => {
-                      await request('', 'POST', item)
+                      await request('', 'POST', await worlds.get(item.id))
                       await refresh()
                     }, 'สำรองโลกแล้ว')
                   }

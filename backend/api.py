@@ -69,6 +69,8 @@ def health():
 @app.post("/api/worlds", status_code=201)
 def save(world: World, owner=Depends(vault)):
     payload = world.model_dump(mode="json", by_alias=True)
+    if world.experimentName is None:
+        del payload["experimentName"]
     if world.favorite is None:
         del payload["favorite"]
     with app.state.pool.connection() as db:

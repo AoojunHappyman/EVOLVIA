@@ -48,6 +48,7 @@ export type Checkpoint = z.infer<typeof checkpoint>
 export const recordSchema = z.object({
   id: z.uuid(),
   experimentId: z.uuid(),
+  experimentName: z.string().trim().min(1).max(100).optional(),
   runId: z.uuid(),
   name: z.string().trim().min(1).max(80),
   started: z.iso.datetime(),

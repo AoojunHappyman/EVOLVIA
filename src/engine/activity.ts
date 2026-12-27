@@ -68,6 +68,11 @@ export function sampleFounders(source: Network[], count: number, random: () => n
   return selected
 }
 export class Activity {
+  replayData() {
+    const { rng, ...data } = this
+    void rng
+    return data
+  }
   private origins = new Map<string, { x: number; y: number }>()
   private archive: ReturnType<Activity['observe']>[] = []
   private observe(o: Organism) {

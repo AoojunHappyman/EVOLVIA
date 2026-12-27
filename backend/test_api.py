@@ -48,6 +48,8 @@ def test_private_versions(client, world):
     ids = []
     try:
         for second in [1, 2]:
+            if second == 2:
+                world["experimentName"] = "ก" * 100
             world["updated"] = f"2026-01-01T00:00:0{second}Z"
             res = client.post(url, headers=mine, json=world)
             assert res.status_code == 201

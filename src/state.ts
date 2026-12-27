@@ -99,6 +99,7 @@ export const recentDeaths = new Map<string, Organism>()
 function identity() {
   return {
     experimentId: crypto.randomUUID() as string,
+    experimentName: undefined as string | undefined,
     runId: crypto.randomUUID(),
     started: new Date().toISOString(),
     name: 'โลกของฉัน',
@@ -136,18 +137,19 @@ export async function saveWorld(auto = false) {
       {
         id: auto ? s.runId : crypto.randomUUID(),
         experimentId: s.experimentId,
+        experimentName: s.experimentName,
         runId: s.runId,
         started: s.started,
         updated: now,
         ended: finished ? now : null,
         phase: !point.population ? 'EXTINCT' : finished ? 'FINISHED' : 'PAUSED',
-        name: (s.name.trim() || 'โลกของฉัน') + (auto ? ' · Auto' : ''),
+        name: (s.name.trim() || 'โลกของฉัน').slice(0, auto ? 73 : 80) + (auto ? ' · Auto' : ''),
         point,
         favorite: s.favorite,
       },
       auto,
     )
-    useLibrary.setState({ notice: 'บันทึกแล้ว', revision: s.revision + 1 })
+    useLibrary.setState((v) => ({ notice: 'บันทึกแล้ว', revision: v.revision + 1 }))
   } catch {
     useLibrary.setState({ notice: 'บันทึกไม่สำเร็จ ตรวจพื้นที่จัดเก็บและขนาดข้อมูล' })
   } finally {
@@ -195,8 +197,9 @@ export function loadWorld(item: Saved) {
       name: item.name.replace(/ · Auto$/, ''),
       favorite: item.favorite,
       experimentId: item.experimentId,
+      experimentName: item.experimentName,
       runId: crypto.randomUUID(),
-      started: item.started,
+      started: new Date().toISOString(),
     })
     candidate.onmessage?.call(candidate, event)
     useWorld.setState(event.data.config)
