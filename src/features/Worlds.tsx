@@ -117,7 +117,12 @@ export default function Worlds() {
             </button>
           )}
         </div>
-        <p>บันทึกในเบราว์เซอร์ · บันทึกอัตโนมัติทับช่องเดิมของรอบเล่น · เลือกสำรองไปยังเซิร์ฟเวอร์ได้ด้านล่าง</p>
+        <p>
+          บันทึกในเบราว์เซอร์ · บันทึกอัตโนมัติทับช่องเดิมของรอบเล่น ·{' '}
+          {import.meta.env.MODE === 'pages'
+            ? 'เวอร์ชันเว็บสาธารณะใช้ไฟล์ JSON เพื่อสำรองและย้ายโลก'
+            : 'เลือกสำรองไปยังเซิร์ฟเวอร์ได้ด้านล่าง'}
+        </p>
         <label>
           นำเข้าไฟล์โลก JSON
           <input
@@ -138,7 +143,7 @@ export default function Worlds() {
         <p role="status">{s.notice}</p>
         <button onClick={() => nav('/')}>กลับห้องจำลอง</button>
       </section>
-      <Backups items={items} />
+      {import.meta.env.MODE !== 'pages' && <Backups items={items} />}
       <h3>โลกในเครื่อง ({items.length})</h3>
       {controls}
       <LibraryTools key={index} items={visible} />

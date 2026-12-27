@@ -1,5 +1,9 @@
 # EVOLVIA
 
+[เล่น EVOLVIA บนเว็บ](https://aoojunhappyman.github.io/EVOLVIA/) · [ผลทดสอบและการเผยแพร่](https://github.com/AoojunHappyman/EVOLVIA/actions/workflows/verify.yml)
+
+GitHub Pages เก็บโลกในเบราว์เซอร์ ย้ายโลกผ่านไฟล์ JSON ในเมนูโลกของฉัน ส่วนคลัง PostgreSQL ใช้กับรุ่นติดตั้งส่วนตัว เมื่อการทดสอบบน main ผ่าน GitHub Actions จะเผยแพร่เฉพาะเว็บจาก dist-pages
+
 **Phase 8 · ทดสอบและติดตั้ง** ใช้ `npm run verify` ตรวจโค้ดและประสิทธิภาพ จากนั้นทดสอบข้ามเบราว์เซอร์และสร้างไฟล์ ZIP สำหรับใช้ในเครื่อง [การทดสอบและ GitHub Actions](docs/phase-8-report.md) · [ติดตั้งจาก ZIP](docs/deployment.md)
 
 **Phase 7.5 · รีเพลย์และคลังผลทดลอง** ย้อนจากจุดพักใกล้เคียง ดูความคืบหน้า ค้นหาจากชื่อเต็ม และจัดการหลายจุดบันทึกในโลกของฉัน [วิธีใช้และผลทดสอบ](docs/phase-7.5-report.md)
