@@ -4,7 +4,22 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from .api import app
+from .api import app, dist
+
+
+@pytest.mark.skipif(not (dist / "index.html").exists(), reason="requires npm run build")
+def test_delivery(client):
+    page = client.get("/history")
+    assert page.status_code == 200 and 'lang="th"' in page.text
+    assert page.headers["cache-control"] == "no-store"
+    path = next((dist / "assets").glob("index-*.js"))
+    asset = client.get("/assets/" + path.name, headers={"accept-encoding": "gzip"})
+    assert asset.headers["content-encoding"] == "gzip"
+    assert "immutable" in asset.headers["cache-control"]
+    assert asset.content == path.read_bytes()
+    assert client.get("/api/missing").status_code == 404
+    assert client.get("/backend/api.py").status_code == 404
+    assert client.post("/api/worlds", headers={"content-length": "50000001"}).status_code == 413
 
 
 def credentials():

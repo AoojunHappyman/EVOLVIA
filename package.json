@@ -4,6 +4,9 @@
   "description": "EVOLVIA artificial life laboratory preview",
   "scripts": {
     "test": "vitest run",
+    "test:e2e": "playwright test",
+    "budget": "node scripts/budget.mjs",
+    "verify": "npm run lint && npm test && npm run build && npm run budget",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src",
@@ -37,6 +40,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

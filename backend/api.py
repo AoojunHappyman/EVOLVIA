@@ -5,9 +5,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
+from starlette.datastructures import Headers, MutableHeaders
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.gzip import GZipMiddleware
 from psycopg import OperationalError
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -27,19 +30,49 @@ async def lifespan(app):
         yield
 
 
-app = FastAPI(title="EVOLVIA", version="6.0", lifespan=lifespan, docs_url="/api/docs",
+app = FastAPI(title="EVOLVIA", version="8.0", lifespan=lifespan, docs_url="/api/docs",
               openapi_url="/api/openapi.json", redoc_url=None)
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
+
+dist = Path(__file__).resolve().parents[1] / "dist"
+if (dist / "index.html").is_file() and (dist / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=dist / "assets"))
+
+    @app.get("/icon.svg", include_in_schema=False)
+    def icon():
+        return FileResponse(dist / "icon.svg")
+
+    def frontend():
+        return FileResponse(dist / "index.html")
+
+    for route in ("", "worlds", "analytics", "organisms", "experiments", "history", "guide", "settings"):
+        app.add_api_route("/" + route, frontend, methods=["GET"], include_in_schema=False)
 
 
-@app.middleware("http")
-async def limit(request: Request, call_next):
-    if request.method == "POST":
-        length = request.headers.get("content-length", "")
-        if not length.isdecimal() or len(length) > 9 or int(length) > 50_000_000:
-            return Response(status_code=413)
-    response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
-    return response
+class Delivery:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        if scope["method"] == "POST":
+            length = Headers(scope=scope).get("content-length", "")
+            if not length.isdecimal() or len(length) > 9 or int(length) > 50_000_000:
+                return await Response(status_code=413)(scope, receive, send)
+
+        async def with_cache(message):
+            if message["type"] == "http.response.start":
+                hashed = scope["path"].startswith("/assets/") and message["status"] == 200
+                MutableHeaders(scope=message)["Cache-Control"] = (
+                    "public, max-age=31536000, immutable" if hashed else "no-store"
+                )
+            await send(message)
+
+        await self.app(scope, receive, with_cache)
+
+
+app.add_middleware(Delivery)
 
 
 @app.exception_handler(RequestValidationError)

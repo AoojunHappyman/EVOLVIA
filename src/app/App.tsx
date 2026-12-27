@@ -12,14 +12,18 @@ import {
   Settings,
   Hexagon,
   ScanSearch,
+  Earth,
 } from 'lucide-react'
 import { phases } from '@/features/labels'
-import Guide from '@/features/Guide'
-import Worlds from '@/features/Worlds'
-import { Earth } from 'lucide-react'
 import Lab from '@/features/lab/Lab'
-import { Explorer, Experiments, Archive, SettingsPage } from '@/features/Pages'
 import { connect, usePlayback } from '@/state'
+const Guide = lazy(() => import('@/features/Guide'))
+const Worlds = lazy(() => import('@/features/Worlds'))
+const pages = () => import('@/features/Pages')
+const Explorer = lazy(() => pages().then((m) => ({ default: m.Explorer })))
+const Experiments = lazy(() => pages().then((m) => ({ default: m.Experiments })))
+const Archive = lazy(() => pages().then((m) => ({ default: m.Archive })))
+const SettingsPage = lazy(() => pages().then((m) => ({ default: m.SettingsPage })))
 const Analytics = lazy(() => import('@/features/Analytics'))
 export const routes = [
   ['/', 'ห้องจำลอง', Microscope, Lab],

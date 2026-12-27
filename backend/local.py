@@ -41,7 +41,7 @@ def main():
         raise SystemExit(pytest.main(["-q", "backend"]))
     if action == "serve":
         import uvicorn
-        uvicorn.run("backend.api:app", host="127.0.0.1", port=8000)
+        uvicorn.run("backend.api:app", host="127.0.0.1", port=int(os.getenv("EVOLVIA_PORT", "8000")))
 
 
 if __name__ == "__main__":

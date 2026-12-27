@@ -9,3 +9,6 @@ coverage/
 .local/
 __pycache__/
 .pytest_cache/
+playwright-report/
+test-results/
+release/
