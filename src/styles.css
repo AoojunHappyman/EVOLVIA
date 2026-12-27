@@ -1059,3 +1059,39 @@ aside.left {
   min-width: min(180px, 100%);
   overflow-wrap: anywhere;
 }
+.runGroup {
+  border-top: 1px solid #718fa544;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.runGroup summary {
+  cursor: pointer;
+  color: #91f1ca;
+}
+#replay {
+  padding: 0 16px 10px;
+  background: #07151e;
+  border: 1px solid #31665a;
+  border-radius: 16px;
+  scroll-margin-top: 90px;
+  overflow-wrap: anywhere;
+}
+#replay canvas {
+  display: block;
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+  border-radius: 12px;
+}
+#replay input {
+  width: 100%;
+  accent-color: #47e599;
+  cursor: pointer;
+}
+#replay select {
+  max-width: 100%;
+}
+#replay a {
+  color: #75f3bf;
+  text-decoration: underline;
+}

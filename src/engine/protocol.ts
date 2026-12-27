@@ -86,10 +86,8 @@ export class Runtime {
       dots: e.organisms.map((o) => [o.x / e.config.width, o.y / e.config.height]),
     }
   }
-  private restore(p: Checkpoint) {
-    const e = this.engine!,
-      baseline = collect(e),
-      markers: import('./contracts').SimulationEvent[] = []
+  *timeline(p: Checkpoint, markers: import('./contracts').SimulationEvent[] = []) {
+    const e = this.engine!
     let i = 0
     for (;;) {
       while (i < p.edits.length && p.edits[i].tick === e.tick) {
@@ -107,6 +105,7 @@ export class Runtime {
         }
       e.events.length = 0
       if (e.tick === p.tick) break
+      yield e.tick
       if (!e.organisms.length || this.status.mission?.finished) throw Error('Past end')
       this.step()
       if (this.pending.length > 600) this.pending.shift()
@@ -120,6 +119,16 @@ export class Runtime {
       check.births !== p.births
     )
       throw Error('Replay mismatch')
+    yield e.tick
+  }
+  private restore(p: Checkpoint) {
+    const e = this.engine!,
+      baseline = collect(e),
+      markers: import('./contracts').SimulationEvent[] = []
+    const timeline = this.timeline(p, markers)
+    while (!timeline.next().done) {
+      // Consume the same timeline that powers interactive playback.
+    }
     this.status.playing = false
     this.status.phase = 'PAUSED'
     this.status.speed = p.speed
@@ -134,6 +143,15 @@ export class Runtime {
   private frame = 0
   private publishMs = 0
   private pending: SimulationMetrics[] = []
+  runUntil(target: number) {
+    const e = this.engine!
+    while (e.tick < target && e.organisms.length && !this.status.mission?.finished) {
+      this.step()
+      e.events.length = 0
+      this.pending.length = 0
+    }
+    return e.tick
+  }
   private step() {
     const e = this.engine!
     e.step()

@@ -1,5 +1,6 @@
 import { CompareBrains } from '@/components/Brain'
 import { Runner } from './Runner'
+import { BatchStatus, DraftActions, Runs } from './Runs'
 import { recentDeaths } from '@/state'
 import { genes, registry, type Gene } from '@/engine/genetics'
 import { useState } from 'react'
@@ -7,7 +8,7 @@ import { Controls } from '@/components/Controls'
 import { Detail } from '@/components/Inspector'
 import { behavior } from './labels'
 import { useSelected } from '@/components/Inspector'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { speeds } from '@/engine/contracts'
 import {
   useSelection,
@@ -295,12 +296,17 @@ export function Explorer() {
   )
 }
 export function Experiments() {
-  const [config, set] = useState(useWorld.getState),
+  const [params] = useSearchParams()
+  const draft = useDrafts((s) => s.items.find((d) => d.experimentId === params.get('copy')))
+  const [config, set] = useState(() => draft?.world ?? useWorld.getState()),
     [message, M] = useState('')
   return (
     <>
       <Runner />
-      <p>ฉบับร่างแยกจากชุดทดลองด้านบน บันทึกไว้ในอุปกรณ์นี้ได้</p>
+      <p>
+        บันทึกฉบับร่างแล้วไปที่ <Link to="/history">ประวัติการทดลอง</Link> เพื่อรันและดูรีเพลย์ แต่ละครั้งเพิ่ม Seed ทีละ
+        1 และเริ่มจากค่าเดิมเมื่อรันชุดซ้ำ
+      </p>
       <form
         className="split"
         onChange={() => M('')}
@@ -328,19 +334,38 @@ export function Experiments() {
           <h3>รายละเอียดการทดลอง</h3>
           <label>
             ชื่อการทดลอง
-            <input name="name" required maxLength={100} />
+            <input
+              name="name"
+              required
+              maxLength={100}
+              defaultValue={draft ? draft.name.slice(0, 88) + ' · สำเนา' : ''}
+            />
           </label>
           <label>
             คำอธิบาย
-            <textarea name="description" rows={4} />
+            <textarea name="description" rows={4} defaultValue={draft?.description} />
           </label>
           <label>
             ระยะเวลา (รอบจำลอง)
-            <input type="number" name="duration" required min="1" defaultValue="1000" />
+            <input
+              type="number"
+              name="duration"
+              required
+              min="1"
+              max="1000000"
+              defaultValue={draft?.duration ?? 1000}
+            />
           </label>
           <label>
             จำนวนครั้งที่ทดลอง
-            <input name="runs" type="number" min="1" defaultValue="1" required />
+            <input
+              name="runs"
+              type="number"
+              min="1"
+              max="100"
+              defaultValue={draft?.runs ?? 1}
+              required
+            />
           </label>
           <button className="primary">บันทึกฉบับร่าง</button>
           <p role="status">{message}</p>
@@ -379,6 +404,7 @@ export function Archive() {
           <option value="Runs">การทดลอง</option>
         </select>
       </div>
+      <BatchStatus />
       {filter !== 'Runs' && (
         <section className="box">
           <h3>ฉบับร่างในอุปกรณ์นี้</h3>
@@ -386,6 +412,7 @@ export function Archive() {
             <details key={i}>
               <summary>{d.name} · ฉบับร่าง</summary>
               <p>{d.description}</p>
+              <DraftActions draft={d} />
               <code>
                 {d.runs} ครั้ง · {d.duration} รอบจำลอง · ค่าเริ่มต้นการสุ่ม {d.world.seed}
               </code>
@@ -401,12 +428,7 @@ export function Archive() {
           {!matches.length && <p>ไม่พบฉบับร่างที่ตรงกับเงื่อนไข</p>}
         </section>
       )}
-      {filter !== 'Drafts' && (
-        <section className="box">
-          <h3>ประวัติการดำเนินการทดลอง</h3>
-          <p>ยังไม่มีการทดลองแบบบันทึกผล</p>
-        </section>
-      )}
+      {filter !== 'Drafts' && <Runs query={q} />}
     </>
   )
 }
