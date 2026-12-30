@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test'
 
+test('lab HUD, camera, shortcuts and quick save', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.hud strong').first()).toHaveText('100')
+  await page.keyboard.press('Space')
+  await expect(page.locator('footer b')).not.toHaveText('000000')
+  await page.keyboard.press('Space')
+  await expect(page.locator('.play')).toHaveAttribute('title', 'เล่น')
+  await page.locator('.mini .chart').click()
+  await expect(page.locator('footer .group code')).toHaveText('180%')
+  await page.keyboard.press('h')
+  await expect(page.locator('.hud')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.hud')).toBeVisible()
+  await page.getByTitle('ตั้งค่าโลก', { exact: true }).click()
+  await expect(page.locator('.worldSettings')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('p')])
+  expect(file.suggestedFilename()).toMatch(/EVOLVIA-\d+\.png/)
+  await page.keyboard.press('s')
+  await expect(page.locator('.labToast')).toHaveText('บันทึกแล้ว')
+  await page.goto('/worlds')
+  await expect(page.locator('.libraryCards section')).toHaveCount(1)
+})
+
 test('production routes and simulation canvas', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))

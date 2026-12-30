@@ -1,0 +1,568 @@
+:root {
+  --bg: #050b11;
+  --panel: #0d1a22;
+  --dark: #081218;
+  --green: #49efaf;
+  --cyan: #46ddfa;
+  --muted: #a4bac8;
+  --line: #223742;
+  --glass: rgba(5, 18, 26, 0.89);
+  --edge: 1px solid #a1e9ec38;
+  --depth: 0 9px 28px #01091654, inset 0 1px #fff1;
+}
+header {
+  background: linear-gradient(100deg, #0d2125, #09141d 54%, #0b1820);
+  height: 60px;
+}
+.brand div {
+  filter: drop-shadow(0 0 9px #2cffad66);
+}
+nav .active {
+  background: linear-gradient(135deg, #15423a, #0d2727);
+  box-shadow:
+    inset 0 0 0 1px #4affbb4d,
+    0 0 18px #24df9120;
+}
+nav a,
+button,
+.box {
+  border-radius: 11px;
+}
+button,
+a,
+select {
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    box-shadow 0.2s,
+    transform 0.16s;
+}
+button:not(:disabled):active {
+  transform: scale(0.95);
+}
+.page {
+  background: radial-gradient(ellipse at 15% 0%, #0c282b, transparent 52%);
+}
+.page .box {
+  background: linear-gradient(135deg, #10212a, #0b161f);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.labActions {
+  gap: 12px;
+}
+.labActions .saveNow {
+  color: var(--green);
+  padding: 7px 13px;
+  background: #184b405c;
+  border: 1px solid #49efaf44;
+  font-weight: 600;
+}
+.labActions .saveNow:hover {
+  background: #195845;
+}
+.workspace {
+  position: relative;
+}
+.lab aside {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  z-index: 4;
+  background: #0a1821fa;
+  border: var(--edge);
+  border-radius: 18px;
+  box-shadow: var(--depth);
+  width: min(332px, 95%);
+  animation: surface 0.2s ease-out;
+}
+.lab aside.left {
+  left: 12px;
+}
+.lab aside.right {
+  right: 12px;
+}
+@keyframes surface {
+  from {
+    transform: translateY(6px);
+    opacity: 0.35;
+  }
+}
+.world:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#00091648, transparent 24%, transparent 72%, #00091275);
+  box-shadow: inset 0 0 60px #01091055;
+}
+.world > :not(canvas) {
+  z-index: 1;
+}
+.hud,
+.launchers,
+.world .topOverlay,
+.world .bottomOverlay .legend,
+.mini,
+.world footer,
+.showUI,
+.labToast {
+  position: absolute;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: var(--edge);
+  box-shadow: var(--depth);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+}
+.hud {
+  top: 20px;
+  left: 20px;
+  padding: 12px 0;
+  pointer-events: none;
+}
+.hud div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 11px;
+  padding: 0 19px;
+  line-height: 1.3;
+}
+.hud div + div {
+  border-left: 1px solid #9abace30;
+}
+.hud svg {
+  grid-row: 1/3;
+  width: 21px;
+  color: var(--green);
+}
+.hud div:nth-child(2) svg {
+  color: #b2ed70;
+}
+.hud div:nth-child(3) svg {
+  color: #b69aff;
+}
+.hud div:nth-child(4) svg {
+  color: #ffc376;
+}
+.hud small {
+  color: #b2c8d4;
+  font-size: 12px;
+}
+.hud strong {
+  font: 600 20px var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+.launchers {
+  left: 20px;
+  top: 101px;
+  padding: 4px;
+  border-radius: 13px;
+  gap: 3px;
+}
+.launchers button {
+  padding: 6px 11px;
+  color: #deebee;
+  font-size: 13px;
+  gap: 7px;
+}
+.launchers button:first-child {
+  color: #ffda89;
+  background: #ffbb3314;
+}
+.launchers button:hover {
+  background: #274450;
+}
+.world .topOverlay {
+  inset: 20px 20px auto auto;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  pointer-events: auto;
+}
+.world .topOverlay .group {
+  gap: 2px;
+}
+.world .topOverlay :is(span, button, .colorMode) {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color: #d5e7f1;
+  padding: 8px;
+  font-size: 13px;
+}
+.world .topOverlay span {
+  color: var(--cyan);
+  padding-right: 0;
+}
+.world .topOverlay select.colorMode {
+  width: 117px;
+}
+.world .topOverlay button:hover,
+.world .topOverlay button[aria-pressed='true'] {
+  background: #14423e;
+  color: var(--green);
+}
+.world .bottomOverlay {
+  inset: auto auto 20px 20px;
+}
+.world .bottomOverlay code {
+  display: none;
+}
+.world .bottomOverlay .legend {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  position: static;
+  gap: 6px 14px;
+  max-width: none;
+  padding: 12px 15px;
+  color: #d0e5e7;
+  font-size: 12px;
+}
+.world .bottomOverlay .legend li {
+  white-space: nowrap;
+}
+.world footer {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: auto;
+  padding: 9px 14px;
+  gap: 15px;
+  border-radius: 24px;
+  flex-wrap: nowrap;
+  justify-content: center;
+  width: max-content;
+}
+.world footer > code {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  font-size: 11px;
+  padding: 0 14px 0 3px;
+  border-right: 1px solid var(--line);
+}
+.world footer b {
+  color: var(--green);
+  font-size: 14px;
+}
+.world footer .group {
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.world footer .play {
+  background: linear-gradient(135deg, #76ffd0, #26dc95);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  box-shadow: 0 0 22px #36ffac40;
+  color: #03281d;
+}
+.world footer .play:hover {
+  box-shadow: 0 0 28px #36ffac80;
+}
+.world footer select {
+  display: none;
+}
+.speedStrip {
+  display: flex;
+  gap: 2px;
+}
+.speedStrip button {
+  font: 500 12px var(--mono);
+  padding: 0 6px;
+}
+.speedStrip button[aria-pressed='true'] {
+  color: var(--green);
+  background: #194339;
+}
+.world footer .group:last-child {
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+.mini {
+  right: 20px;
+  bottom: 20px;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 14px;
+}
+.mini button {
+  width: 100%;
+  min-height: 28px;
+  font-size: 12px;
+  gap: 7px;
+  color: #bcd7df;
+}
+.mini button svg {
+  width: 15px;
+}
+.mini button svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.mini .chart {
+  background: linear-gradient(110deg, #165d4a, #0a273c 55%, #6e3927);
+  cursor: crosshair;
+  overflow: hidden;
+}
+.mini .chart svg {
+  width: 148px;
+  height: auto;
+}
+.labToast {
+  bottom: 105px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  color: var(--green);
+  pointer-events: none;
+}
+.lab.quiet {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+}
+.quiet .world > :not(canvas, .showUI, .labToast, .worldMessage),
+.quiet aside,
+.quiet .missionBar {
+  display: none;
+}
+.showUI {
+  right: 15px;
+  top: 15px;
+  padding: 10px;
+  opacity: 0.5;
+}
+.showUI:hover {
+  opacity: 1;
+}
+@container (max-width:1060px) {
+  .world .bottomOverlay {
+    bottom: 103px;
+  }
+  .mini {
+    bottom: 103px;
+  }
+  .hud div {
+    padding: 0 12px;
+    column-gap: 6px;
+  }
+}
+@container (max-width:800px) {
+  .hud {
+    left: 10px;
+    top: 10px;
+    right: 10px;
+    justify-content: space-evenly;
+    padding: 8px 0;
+  }
+  .hud div {
+    flex: 1;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .hud svg {
+    width: 16px;
+  }
+  .hud small {
+    font-size: 10px;
+  }
+  .hud strong {
+    font-size: 16px;
+  }
+  .launchers,
+  .world .topOverlay {
+    top: 74px;
+    padding: 3px;
+    gap: 0;
+  }
+  .launchers {
+    left: 10px;
+  }
+  .world .topOverlay {
+    right: 10px;
+  }
+  .world .topOverlay span,
+  .world footer > code,
+  .speedStrip {
+    display: none;
+  }
+  .world footer select {
+    display: block;
+  }
+  .world footer {
+    padding: 7px;
+    gap: 5px;
+    bottom: 10px;
+  }
+  .world footer .group:last-child {
+    padding-left: 4px;
+  }
+  .mini {
+    bottom: 82px;
+    right: 10px;
+  }
+  .mini .chart svg {
+    width: 102px;
+  }
+  .world .bottomOverlay {
+    left: 10px;
+    bottom: 82px;
+  }
+  .world .bottomOverlay .legend {
+    font-size: 10px;
+    gap: 4px 8px;
+    padding: 9px;
+  }
+}
+@container (max-width:540px) {
+  .launchers button {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+  .world .topOverlay select.colorMode {
+    width: 94px;
+    font-size: 11px;
+  }
+  .world .topOverlay button {
+    padding: 7px;
+  }
+  .world footer .group {
+    gap: 0;
+  }
+  .world footer i,
+  .world footer .group code {
+    display: none;
+  }
+  .world footer select {
+    width: 60px;
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .world footer .play {
+    width: 40px;
+    height: 40px;
+  }
+  .world footer button {
+    min-width: 29px;
+    padding: 4px;
+  }
+}
+@media (max-width: 800px) {
+  .labActions span {
+    display: none;
+  }
+  .labActions .saveNow {
+    padding: 6px;
+  }
+  .labActions {
+    gap: 3px;
+  }
+  header {
+    height: 52px;
+  }
+  .lab aside {
+    top: 5px;
+    bottom: 5px;
+    max-width: calc(100% - 24px);
+  }
+}
+@media (max-height: 580px) {
+  .world .bottomOverlay,
+  .mini {
+    display: none;
+  }
+  .world footer {
+    bottom: 5px;
+    padding: 4px 9px;
+  }
+  .hud {
+    top: 6px;
+    padding: 4px 0;
+  }
+  .launchers,
+  .world .topOverlay {
+    top: 59px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a,
+  select,
+  .lab aside {
+    transition: none;
+    animation: none;
+  }
+}
+.hud small {
+  border: 0;
+  background: none;
+  padding: 0;
+  letter-spacing: 0;
+}
+.world .bottomOverlay .legend li:last-child {
+  border: 0;
+  padding: 0;
+}
+.lab aside {
+  background: #0b1821;
+}
+@container (min-width:750px) {
+  .workspace:has(aside.left) .world {
+    margin-left: 354px;
+  }
+  .workspace:has(aside.right) .world {
+    margin-right: 354px;
+  }
+  .lab.quiet .workspace .world {
+    margin: 0;
+  }
+}
+@container (max-width:749px) {
+  .workspace:has(aside) .world > :not(canvas, .worldMessage, .labToast, .showUI) {
+    visibility: hidden;
+  }
+  .workspace:has(aside.right) aside.right {
+    bottom: 84px;
+  }
+  .workspace:has(aside.right) .world footer {
+    visibility: visible;
+  }
+}
+@container (max-width:355px) {
+  .world .topOverlay select.colorMode {
+    width: 77px;
+  }
+  .world .topOverlay button,
+  .launchers button {
+    min-width: 27px;
+    padding: 5px;
+  }
+  .hud svg {
+    display: none;
+  }
+  .hud div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .mini .chart svg {
+    width: 80px;
+  }
+}
+@media (max-width: 360px) {
+  header .brand {
+    letter-spacing: 1px;
+    font-size: 14px;
+  }
+  .labActions {
+    gap: 0;
+  }
+  header {
+    gap: 3px;
+    padding: 0 5px;
+  }
+}

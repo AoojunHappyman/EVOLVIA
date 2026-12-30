@@ -1,5 +1,7 @@
 # EVOLVIA
 
+**Phase 9.0–9.1 · ห้องจำลองเต็มพื้นที่** เลือกภารกิจหรือตั้งค่าโลกจากมุมซ้ายบน แตะเซลล์เพื่อเปิดแผงข้อมูล แตะแผนที่ย่อเพื่อย้ายกล้อง กด Space เพื่อเล่นหรือพัก, H เพื่อซ่อนหรือแสดงแผง, S เพื่อบันทึกโลก และ P เพื่อดาวน์โหลดภาพ PNG ของแผนที่
+
 [เล่น EVOLVIA บนเว็บ](https://aoojunhappyman.github.io/EVOLVIA/) · [ผลทดสอบและการเผยแพร่](https://github.com/AoojunHappyman/EVOLVIA/actions/workflows/verify.yml)
 
 GitHub Pages เก็บโลกในเบราว์เซอร์ ย้ายโลกผ่านไฟล์ JSON ในเมนูโลกของฉัน ส่วนคลัง PostgreSQL ใช้กับรุ่นติดตั้งส่วนตัว เมื่อการทดสอบบน main ผ่าน GitHub Actions จะเผยแพร่เฉพาะเว็บจาก dist-pages

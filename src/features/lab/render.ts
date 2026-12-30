@@ -157,7 +157,7 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
       for (let i = 0; i < mapW; i += active.cellSize * u) c.fillRect(i, 0, 1 / z, mapH)
       for (let i = 0; i < mapH; i += active.cellSize * v) c.fillRect(0, i, mapW, 1 / z)
     }
-    const foodRadius = Math.max(5, Math.min(8, Math.sqrt(u * v) * 16))
+    const foodRadius = Math.max(4, Math.min(7, Math.sqrt(u * v) * 14))
     const offset = fromScreen(x, y)
     const minX = mapW / 2 - (mapW / 2 + offset.x) / z,
       minY = mapH / 2 - (mapH / 2 + offset.y) / z
@@ -186,8 +186,8 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
       const screen = toScreen(px - mapW / 2, py - mapH / 2)
       const sx = screen.x * z + w / 2 + x,
         sy = screen.y * z + h / 2 + y
-      shown.set(o.id, { x: sx, y: sy, r: o.genome.size * scale * z })
       if (sx < -100 || sy < -100 || sx > w + 100 || sy > h + 100) continue
+      shown.set(o.id, { x: sx, y: sy, r: o.genome.size * scale * z })
       c.save()
       c.translate(px, py)
       const interpolated = turn(from.heading, o.heading, t)
@@ -250,13 +250,24 @@ export function mountCanvas(canvas: HTMLCanvasElement) {
       const sprite = cells.sprite(color, shape, 2 * radius * z * d)
       if (!previous.has(o.id) && smooth) c.globalAlpha = t
       if (high && animate) {
-        const pulse = 0.042 * Math.sin(animation * 4.8 + o.genome.size * 7)
+        const pulse =
+          0.052 * Math.sin(animation * (3.2 + o.genome.speed * 0.022) + o.genome.size * 7)
         c.scale(1 + pulse, 1 - pulse)
         if (smooth && (o.velocity.x || o.velocity.y))
           c.drawImage(cells.wake(color), -4.1 * radius, -radius, 4.4 * radius, 2 * radius)
       }
       flagellum(c, o, radius, animation, color)
       c.drawImage(sprite, -2 * radius, -2 * radius, 4 * radius, 4 * radius)
+      if (high && z * radius > 13) {
+        const count = 2 + (o.generation % 5)
+        c.fillStyle = '#dcfff2c9'
+        for (let i = 0; i < count; i++) {
+          const a = (i * tau) / count + animation * 0.62
+          c.beginPath()
+          c.arc(Math.cos(a) * radius * 0.63, Math.sin(a) * radius * 0.44, 0.055 * radius, 0, tau)
+          c.fill()
+        }
+      }
       if (id === o.id) highlight = { x: px, y: py, r: radius * 1.3 + 5 / z }
       c.restore()
     }

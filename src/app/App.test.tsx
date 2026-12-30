@@ -53,7 +53,7 @@ describe('workspace', () => {
     it('renders ' + name, async () => {
       mount(path)
       expect(
-        await screen.findByText(path === '/' ? 'โลกจำลอง' : name, {}, { timeout: 3000 }),
+        await screen.findByText(path === '/' ? 'รุ่นล่าสุด' : name, {}, { timeout: 3000 }),
       ).toBeTruthy()
       expect(
         within(screen.getByRole('navigation'))
@@ -68,7 +68,7 @@ describe('workspace', () => {
     fireEvent.click(screen.getByText('ตั้งค่าโลกและคืนค่าเริ่มต้น'))
     expect(screen.getByText('สุ่มค่าใหม่').closest('details')?.open).toBe(true)
     fireEvent.click(screen.getByRole('link', { name: 'ไปห้องจำลอง' }))
-    expect(screen.getByText('โลกจำลอง')).toBeTruthy()
+    expect(screen.getByText('รุ่นล่าสุด')).toBeTruthy()
   })
   it('disconnects resources on navigation and shutdown', () => {
     const view = mount()
@@ -79,7 +79,10 @@ describe('workspace', () => {
   })
   it('temporarily hides panels in the immersive layout and restores custom visibility on Escape', () => {
     mount()
+    expect(document.querySelectorAll('aside')).toHaveLength(0)
+    fireEvent.click(screen.getByTitle('แสดงแผงข้อมูล'))
     fireEvent.click(screen.getByTitle('ซ่อนแผงข้อมูล'))
+    fireEvent.click(screen.getByTitle('แสดงแผงควบคุม'))
     fireEvent.click(screen.getByTitle('เต็มจอ'))
     expect(document.querySelector('.lab.cinema')).toBeTruthy()
     expect(document.querySelectorAll('aside')).toHaveLength(0)
@@ -194,6 +197,7 @@ it('plays a mission, saves the best score, advances and returns to the original 
   const custom = { ...defaults, temperature: 32 }
   useWorld.setState(custom)
   mount()
+  fireEvent.click(screen.getByTitle('แสดงแผงควบคุม'))
   fireEvent.click(screen.getByText('เริ่มภารกิจ'))
   expect(screen.queryByText('ตั้งค่าโลก')).toBeNull()
   fireEvent.click(screen.getByText(/โปรยอาหาร \+80/))
@@ -213,6 +217,7 @@ it('plays a mission, saves the best score, advances and returns to the original 
   expect(useRecords.getState().best[0]).toBe(best)
   fireEvent.click(screen.getByText('ด่านถัดไป'))
   expect(screen.getByText('ลดร้อน 15 วิ')).toBeTruthy()
+  fireEvent.click(screen.getByTitle('แสดงแผงควบคุม'))
   expect(screen.getByText(/ที่ 56°C/)).toBeTruthy()
   const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
   fireEvent.click(screen.getByText('กลับไปเล่นอิสระ'))

@@ -139,13 +139,14 @@ export function paintHabitat(c: Brush, config: WorldConfig, detail = true) {
           const foam = Math.max(0, 1 - Math.abs(bands - Math.floor(bands) - 0.5) * 13)
           const caustic = foam * depth * (0.22 + curl) + Math.max(0, swirl - 0.55) * 0.86
           r = 5 + grain + depth * 9 + caustic * 24 + purple * 15
-          g = 11 + grain + depth * depth * 88 + caustic * 64
-          blue = 49 + grain + depth * 140 + caustic * 55 + purple * 19
+          g = 14 + grain + depth * depth * 109 + caustic * 74
+          blue = 58 + grain + depth * 142 + caustic * 68 + purple * 19
+          r += 46 * (1-depth) * swirl
         }
         const line = clamp(1 - Math.abs(d) * 53) * (0.4 + 0.85 * vein)
         const glow = clamp(1 - Math.abs(d) * 1.85)
         r += rim * 6 + line * 60
-        g += rim * 85 + line * 122 + glow * glow * 21
+        g += rim * 92 + line * 132 + glow * glow * 24
         blue += rim * 65 + line * 85 + glow * glow * 41
       }
       const vignette = 1 - 0.34 * ((u - 0.5) ** 2 + (v - 0.5) ** 2)

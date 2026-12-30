@@ -107,6 +107,38 @@ export function atmosphere(config: WorldConfig) {
     }
   })
   const water = currents(config.seed)
+  // Static textures for broad shafts of light and a moving shore, separate from simulation RNG.
+  const light = texture(512, (c) => {
+    for (let i = 0; i < 24; i++) {
+      const x = r() * 2.6 - 1.6,
+        width = 0.015 + 0.26 * r()
+      const beam = c.createLinearGradient(0, -1, 0, 0.88)
+      beam.addColorStop(0, i % 3 ? '#54ffea18' : '#96c5ff29')
+      beam.addColorStop(1, '#3477ff00')
+      c.fillStyle = beam
+      c.beginPath()
+      c.moveTo(x, -1)
+      c.lineTo(x + width, -1)
+      c.lineTo(x + width * 1.9 + 0.55, 1)
+      c.lineTo(x + 0.45, 1)
+      c.fill()
+    }
+  })
+  const shore = texture(512, (c) => {
+    for (let i = 0; i < 420; i++) {
+      const a = r() * tau,
+        dist = 0.77 + 0.2 * Math.sqrt(r())
+      const size = 0.004 + 0.024 * r() ** 3
+      c.globalAlpha = 0.14 + 0.7 * r()
+      c.drawImage(
+        glints[i % 3 === 0 ? 2 : 0],
+        Math.cos(a) * dist - size,
+        Math.sin(a) * dist - size,
+        size * 2,
+        size * 2,
+      )
+    }
+  })
   return (
     c: CanvasRenderingContext2D,
     u: number,
@@ -117,6 +149,17 @@ export function atmosphere(config: WorldConfig) {
   ) => {
     c.save()
     c.scale(u, v)
+    if (high) {
+      c.globalAlpha = 0.65
+      c.drawImage(
+        light,
+        config.width * (-0.1 + 0.065 * Math.sin(time * 0.16)),
+        0,
+        config.width * 1.2,
+        config.height,
+      )
+      c.globalAlpha = 1
+    }
     if (heat !== 24) {
       c.fillStyle = heat > 24 ? '#ff521e' : '#377dff'
       c.globalAlpha = Math.min(0.15, Math.abs(heat - 24) * 0.0038)
@@ -129,6 +172,16 @@ export function atmosphere(config: WorldConfig) {
     c.globalAlpha = 0.45
     c.drawImage(water, -1, -1, 2, 2)
     if (high) {
+      c.drawImage(shore, -1, -1, 2, 2)
+      for (let i = 0; i < 3; i++) {
+        const wave = (time * 0.115 + i / 3) % 1
+        c.globalAlpha = Math.sin(wave * Math.PI) * 0.34
+        c.strokeStyle = '#78faff'
+        c.lineWidth = 0.008
+        c.beginPath()
+        c.arc(0, 0, 0.55 + 0.44 * wave, i * 2 + time * 0.07, i * 2 + 1.28 + time * 0.07)
+        c.stroke()
+      }
       c.rotate(-time * 0.15 + 2)
       c.globalAlpha = 0.28 + 0.1 * Math.sin(time)
       c.drawImage(water, -0.95, -0.95, 1.9, 1.9)

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { phases } from '@/features/labels'
 import Lab from '@/features/lab/Lab'
+import { Actions } from '@/features/lab/Hud'
 import { connect, usePlayback } from '@/state'
 const Guide = lazy(() => import('@/features/Guide'))
 const Worlds = lazy(() => import('@/features/Worlds'))
@@ -63,6 +64,7 @@ export default function App() {
           <b />
           {finished && phase !== 'ERROR' ? 'จบภารกิจ' : phases[phase]}
         </span>
+        {path === '/' && <Actions />}
         <i />
         <NavLink to="/settings" title="ตั้งค่า">
           <Settings size={20} />

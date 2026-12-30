@@ -5,7 +5,9 @@ import {
   SlidersHorizontal,
   PanelLeftClose,
   PanelRightClose,
-  PanelLeftOpen,
+  EyeOff,
+  Eye,
+  Trophy,
   PanelRightOpen,
   Play,
   Pause,
@@ -34,11 +36,14 @@ import {
   useCamera,
   zoom,
   home,
+  saveWorld,
 } from '@/state'
 import { speeds } from '@/engine/contracts'
 import { palette, ramp } from './cells'
 import { mountCanvas } from './render'
-import { MissionPanel, MissionBar, QuickBar, launch } from './Missions'
+import { MissionPanel, MissionBar, launch } from './Missions'
+import { Hud, MiniMap, Notice, snapshot } from './Hud'
+import './immersive.css'
 function World() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => mountCanvas(ref.current!), [])
@@ -80,6 +85,17 @@ function Toolbar({ full, toggle }: { full: boolean; toggle: () => void }) {
           <StepForward />
         </button>
         <i />
+        <div className="speedStrip">
+          {speeds.map((n) => (
+            <button
+              key={n}
+              aria-pressed={speed === n}
+              onClick={() => command({ type: 'SET_SPEED', speed: n })}
+            >
+              {n}×
+            </button>
+          ))}
+        </div>
         <select
           aria-label="ความเร็วในการเล่น"
           value={speed}
@@ -126,8 +142,9 @@ export default function Lab() {
   const config = useWorld(),
     grid = usePrefs((s) => s.grid),
     error = usePlayback((s) => s.error)
-  const [left, L] = useState(() => innerWidth > 1020),
-    [right, R] = useState(() => innerWidth > 800),
+  const [left, L] = useState(false),
+    [right, R] = useState(false),
+    [quiet, Q] = useState(false),
     [full, F] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const panels = useRef<{ left: boolean; right: boolean; width: number } | null>(null)
@@ -136,8 +153,8 @@ export default function Lab() {
     if (!saved) return
     panels.current = null
     F(false)
-    L(saved.width === innerWidth ? saved.left : innerWidth > 1020)
-    R(saved.width === innerWidth ? saved.right : innerWidth > 800)
+    L(saved.width === innerWidth && saved.left)
+    R(saved.width === innerWidth && saved.right)
   }
   function toggleFull() {
     if (full) {
@@ -157,15 +174,15 @@ export default function Lab() {
   function openPlay() {
     showSettings(false)
     L(true)
-    if (innerWidth <= 1020) R(false)
+    R(false)
   }
   useLayoutEffect(() => {
     const narrow = matchMedia('(max-width: 1020px)'),
       mobile = matchMedia('(max-width: 800px)')
     function resize() {
       if (panels.current) return
-      L(!narrow.matches)
-      R(!mobile.matches)
+      L(false)
+      R(false)
     }
     narrow.addEventListener('change', resize)
     mobile.addEventListener('change', resize)
@@ -173,6 +190,32 @@ export default function Lab() {
       if (!document.fullscreenElement) restorePanels()
     }
     const escape = (event: KeyboardEvent) => {
+      if (
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.repeat ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest('input,select,textarea,[contenteditable]'))
+      )
+        return
+      const key = event.key.toLowerCase()
+      const state = usePlayback.getState()
+      if (key === ' ' && !(event.target instanceof HTMLButtonElement)) {
+        event.preventDefault()
+        if (!state.mission?.finished && state.phase !== 'EXTINCT' && state.phase !== 'ERROR')
+          command({ type: state.playing ? 'PAUSE' : 'START' })
+      }
+      if (key === 's') void saveWorld()
+      if (key === 'p') snapshot()
+      if (key === 'h') Q((v) => !v)
+      if (key === '+' || key === '=') zoom(0.1)
+      if (key === '-') zoom(-0.1)
+      if (key === 'escape') {
+        Q(false)
+        L(false)
+        R(false)
+      }
       if (event.key === 'Escape' && !document.fullscreenElement) restorePanels()
     }
     document.addEventListener('keydown', escape)
@@ -180,7 +223,7 @@ export default function Lab() {
     const off = useSelection.subscribe((s, prev) => {
       if (s.id && (s.id !== prev.id || s.final !== prev.final)) {
         R(true)
-        if (innerWidth <= 1020) L(false)
+        L(false)
       }
     })
     return () => {
@@ -192,7 +235,7 @@ export default function Lab() {
     }
   }, [])
   return (
-    <div className={full ? 'lab cinema' : 'lab'} ref={root}>
+    <div className={'lab' + (full ? ' cinema' : '') + (quiet ? ' quiet' : '')} ref={root}>
       <div className="workspace">
         {left && (
           <aside className="left">
@@ -222,7 +265,7 @@ export default function Lab() {
               <MissionPanel
                 key={run?.index ?? 'free'}
                 close={() => {
-                  if (innerWidth <= 1020) L(false)
+                  L(false)
                 }}
               />
             )}
@@ -262,22 +305,37 @@ export default function Lab() {
         )}
         <section className="world">
           <World />
+          <Notice />
+          <Hud />
+          <MiniMap />
+          {quiet && (
+            <button className="showUI" title="แสดงแผงควบคุม (H)" onClick={() => Q(false)}>
+              <Eye />
+            </button>
+          )}
+          <div className="launchers">
+            <button onClick={openPlay} title="แสดงแผงควบคุม" aria-label="เลือกภารกิจ">
+              <Trophy />
+              ภารกิจ
+            </button>
+            {!run && (
+              <button
+                title="ตั้งค่าโลก"
+                onClick={() => {
+                  showSettings(true)
+                  L(true)
+                  R(false)
+                }}
+              >
+                <SlidersHorizontal />
+                ตั้งค่าโลก
+              </button>
+            )}
+          </div>
           <div className="topOverlay row">
             <div className="group">
-              {!left && (
-                <button
-                  title="แสดงแผงควบคุม"
-                  onClick={() => {
-                    L(true)
-                    if (innerWidth <= 1020) R(false)
-                  }}
-                >
-                  <PanelLeftOpen />
-                </button>
-              )}
-              <span>
+              <span title="การแสดงสี">
                 <Layers size={15} />
-                โลกจำลอง
                 {active.controller !== 'rules' &&
                   ` · ${active.controller === 'neural' ? 'Neural' : 'Random'} ${active.decisionHz} Hz`}
               </span>
@@ -301,6 +359,9 @@ export default function Lab() {
               </select>
             </div>
             <div className="group">
+              <button title="ซ่อนหน้าจอควบคุม (H)" onClick={() => Q(true)}>
+                <EyeOff />
+              </button>
               <button
                 aria-pressed={debug}
                 title="แสดงระยะมองเห็น ทิศทาง และเป้าหมายของตัวที่เลือก"
@@ -320,7 +381,7 @@ export default function Lab() {
                   title="แสดงแผงข้อมูล"
                   onClick={() => {
                     R(true)
-                    if (innerWidth <= 1020) L(false)
+                    L(false)
                   }}
                 >
                   <PanelRightOpen />
@@ -372,6 +433,7 @@ export default function Lab() {
               )}
             </code>
           </div>
+          <Toolbar full={full} toggle={toggleFull} />
         </section>
         {right && (
           <aside className="right">
@@ -382,13 +444,7 @@ export default function Lab() {
           </aside>
         )}
       </div>
-      {!error &&
-        (run ? (
-          <MissionBar run={run} open={openPlay} />
-        ) : (
-          !left && !full && <QuickBar open={openPlay} />
-        ))}
-      <Toolbar full={full} toggle={toggleFull} />
+      {!error && run && <MissionBar run={run} open={openPlay} />}
     </div>
   )
 }
